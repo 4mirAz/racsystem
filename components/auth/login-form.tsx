@@ -1,15 +1,18 @@
 "use client";
 
-import { LogIn, UserRound } from "lucide-react";
+import { Check, LogIn, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { signIn } from "@/actions/auth";
 import { SubmitButton } from "@/components/auth/submit-button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import type { Role } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 export type DemoAccountOption = { role: Role; email: string; password: string };
 
@@ -61,12 +64,16 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
       </form>
 
       {demoAccounts.length > 0 && (
-        <section aria-labelledby="demo-accounts-title" className="rounded-lg border border-border bg-surface-muted p-4">
-          <h2 id="demo-accounts-title" className="text-sm font-semibold">
-            {t("demoTitle")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("demoHelp")}</p>
-          <ul className="mt-3 flex flex-col gap-2">
+        <section aria-labelledby="demo-accounts-title" className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <Separator className="flex-1" />
+            <h2 id="demo-accounts-title" className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {t("demoTitle")}
+            </h2>
+            <Separator className="flex-1" />
+          </div>
+          <p className="text-center text-sm text-muted-foreground">{t("demoHelp")}</p>
+          <ul className="flex flex-col gap-2">
             {demoAccounts.map((account) => {
               const isSelected = email === account.email;
               return (
@@ -78,13 +85,22 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
                       setEmail(account.email);
                       setPassword(account.password);
                     }}
-                    className="flex min-h-11 w-full items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-left outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-primary"
+                    className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-left transition-colors outline-none hover:border-primary hover:bg-primary-soft/40 focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary-soft"
                   >
-                    <UserRound aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">{t(`demoRole.${account.role}`)}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{account.email}</span>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted-foreground">
+                      <UserRound aria-hidden className="size-4" />
                     </span>
+                    <span className="min-w-0 flex-1 truncate text-sm">{account.email}</span>
+                    <Badge
+                      variant="secondary"
+                      className={cn(account.role === "admin" && "bg-primary-soft text-primary")}
+                    >
+                      {t(`demoRole.${account.role}`)}
+                    </Badge>
+                    <Check
+                      aria-hidden
+                      className={cn("size-4 shrink-0 text-primary", isSelected ? "opacity-100" : "opacity-0")}
+                    />
                   </button>
                 </li>
               );

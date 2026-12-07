@@ -62,7 +62,7 @@
     "demoTitle": "Akaun demo",
     "demoHelp": "Klik satu akaun untuk isi emel dan kata laluan, kemudian tekan Log masuk.",
     "demoRole": {
-      "admin": "Pentadbir (Admin)",
+      "admin": "Admin",
       "staff": "Staf"
     }
   },

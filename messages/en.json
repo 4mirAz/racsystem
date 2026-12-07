@@ -62,7 +62,7 @@
     "demoTitle": "Demo accounts",
     "demoHelp": "Click an account to fill in the email and password, then press Sign in.",
     "demoRole": {
-      "admin": "Administrator (Admin)",
+      "admin": "Admin",
       "staff": "Staff"
     }
   },
