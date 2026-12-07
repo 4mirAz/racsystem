@@ -10,7 +10,7 @@ const LOGO_HEIGHT = 143;
 // Dark Mode: plat putih di belakang logo supaya biru gelap kekal jelas. Logo tidak diubah.
 export function BrandLogo({ height = 32, alt = "", className }: { height?: number; alt?: string; className?: string }) {
   return (
-    <span className={cn("inline-flex shrink-0 rounded-md dark:bg-white dark:px-1.5 dark:py-1", className)}>
+    <span className={cn("inline-flex w-fit shrink-0 rounded-md dark:bg-white dark:px-1.5 dark:py-1", className)}>
       <Image
         src="/rac-logo.png"
         alt={alt}

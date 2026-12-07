@@ -7,6 +7,7 @@ import { useTransition } from "react";
 import { setLanguage } from "@/actions/profile";
 import { Button } from "@/components/ui/button";
 import { LOCALES, type Locale } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 const LABEL_KEYS = { ms: "localeMs", en: "localeEn" } as const satisfies Record<Locale, string>;
 
@@ -41,7 +42,7 @@ export function LocaleToggle() {
             aria-pressed={isActive}
             disabled={isPending}
             onClick={() => selectLocale(locale)}
-            className={isActive ? "font-semibold" : "text-muted-foreground"}
+            className={cn("pointer-coarse:h-10 pointer-coarse:px-3", isActive ? "font-semibold" : "text-muted-foreground")}
           >
             {t(LABEL_KEYS[locale])}
           </Button>

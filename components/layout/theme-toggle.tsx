@@ -27,7 +27,7 @@ export function ThemeToggle({ savedTheme }: { savedTheme?: Theme }) {
   }
 
   return (
-    <Button variant="ghost" size="icon" aria-label={t("toggleTheme")} title={t("toggleTheme")} onClick={toggle}>
+    <Button variant="ghost" size="icon" className="pointer-coarse:size-11" aria-label={t("toggleTheme")} title={t("toggleTheme")} onClick={toggle}>
       <Moon className="dark:hidden" aria-hidden />
       <Sun className="hidden dark:block" aria-hidden />
     </Button>

@@ -41,7 +41,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   ];
 
   return (
-    <div className="grid min-h-full flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid min-h-full flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Panel maklumat: desktop sahaja */}
       <aside className="hidden flex-col border-r border-border bg-surface-muted lg:flex">
         <div className="h-1 bg-primary" aria-hidden />
@@ -67,13 +67,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
       </aside>
 
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         <div className="flex justify-end gap-2 p-4">
           <LocaleToggle />
           <ThemeToggle />
         </div>
 
-        <main className="flex flex-1 items-center justify-center px-4 pb-16">
+        <main className="flex flex-1 items-center justify-center px-4 pb-10 sm:px-6 sm:pb-16">
           <div className="w-full max-w-md">
             {/* Jenama untuk mobile dan tablet */}
             <div className="mb-6 flex flex-col items-center gap-3 text-center lg:hidden">
@@ -81,7 +81,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               <p className="font-semibold text-balance">{t("app.name")}</p>
             </div>
 
-            <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+            <Card className="shadow-sm [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(8)]">
               <CardContent>
                 <h1 className="text-2xl font-semibold tracking-tight">{t("login.title")}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{t("login.help")}</p>

@@ -36,7 +36,7 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
             placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-11"
+            className="h-11 md:text-base"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -44,7 +44,7 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
             <Label htmlFor="password">{t("passwordLabel")}</Label>
             <Link
               href="/forgot-password"
-              className="rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="-my-2 inline-flex min-h-9 items-center rounded-sm text-sm font-medium pointer-coarse:-my-3 pointer-coarse:min-h-11 text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {t("forgotPassword")}
             </Link>
@@ -57,7 +57,7 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="h-11"
+            className="h-11 md:text-base"
           />
         </div>
         <SubmitButton icon={<LogIn aria-hidden />} label={t("button")} pendingLabel={t("signingIn")} />
@@ -87,8 +87,13 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
                     }}
                     className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-left transition-colors outline-none hover:border-primary hover:bg-primary-soft/40 focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary-soft"
                   >
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted-foreground">
-                      <UserRound aria-hidden className="size-4" />
+                    <span
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-full max-[379px]:hidden",
+                        isSelected ? "bg-primary text-primary-foreground" : "bg-surface-muted text-muted-foreground",
+                      )}
+                    >
+                      {isSelected ? <Check aria-hidden className="size-4" /> : <UserRound aria-hidden className="size-4" />}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm">{account.email}</span>
                     <Badge
@@ -97,10 +102,6 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
                     >
                       {t(`demoRole.${account.role}`)}
                     </Badge>
-                    <Check
-                      aria-hidden
-                      className={cn("size-4 shrink-0 text-primary", isSelected ? "opacity-100" : "opacity-0")}
-                    />
                   </button>
                 </li>
               );
