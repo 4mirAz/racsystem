@@ -18,6 +18,7 @@ Buka SQL Editor, kemudian tampal dan Run setiap fail ikut turutan:
 4. `supabase/seed.sql`
 5. `supabase/migrations/20261209000100_booking_functions.sql` (Fasa 2)
 6. `supabase/migrations/20261209000200_workflow_functions.sql` (Fasa 3 dan 4: kelulusan, batal, Confirm Return, waiting list)
+7. `supabase/migrations/20261209000300_grants.sql` (hak akses table untuk Data API. Wajib: projek Supabase baharu tidak beri hak automatik)
 
 Semak di Table Editor: `rooms` ada 10 baris dan `equipments` ada 5 baris. `seed.sql` selamat dijalankan semula.
 
