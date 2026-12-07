@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.17 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.16)
+Versi PRD: 2.18 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.17)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -53,6 +53,8 @@ Perubahan v2.15 (8 Disember 2026, disahkan pemilik projek): mod pratonton, login
 Perubahan v2.16 (8 Disember 2026, disahkan pemilik projek): SSO Google Workspace dibuang. Log masuk guna emel @rac.gov.my dan kata laluan melalui Supabase Auth (FR1.1, FR1.2). Tiada halaman daftar: akaun dicipta oleh Admin di Supabase Dashboard dan pendaftaran awam dimatikan. Tiada tukar kata laluan dan tiada lupa kata laluan dalam sistem; Admin set semula kata laluan di Supabase Dashboard. Kata laluan disimpan dan di-hash oleh Supabase Auth, bukan oleh sistem. Keputusan v2.11 (Google Workspace) diganti.
 
 Perubahan v2.17 (8 Disember 2026, disahkan pemilik projek): /login ada pautan "Lupa kata laluan?" ke halaman /forgot-password. Halaman itu hanya beri arahan untuk hubungi pentadbir sistem, yang set semula kata laluan di Supabase Dashboard. Tiada emel dihantar dan tiada reset kata laluan sendiri (FR1.1).
+
+Perubahan v2.18 (8 Disember 2026, disahkan pemilik projek): untuk demo, /login boleh papar senarai akaun demo (1 Admin, 2 Staff). Klik akaun isi emel dan kata laluan. Senarai dibaca dari pemboleh ubah persekitaran DEMO_ACCOUNTS (.env.local dan Vercel), bukan dari kod, dan tidak dipapar bila pemboleh ubah itu kosong. Akaun dicipta oleh `npm run dev:accounts create` dengan kata laluan rawak. Selepas demo: kosongkan DEMO_ACCOUNTS di Vercel dan jalankan `npm run dev:accounts reset`. Risiko diterima pemilik: sesiapa yang buka laman semasa DEMO_ACCOUNTS diisi boleh log masuk sebagai Admin. Pautan sekali guna (v2.12) dan /auth/callback dibuang; skrip kini cipta akaun dengan kata laluan.
 
 ## 1. Latar Belakang dan Masalah
 

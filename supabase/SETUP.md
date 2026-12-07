@@ -51,7 +51,17 @@ Lupa kata laluan: Admin buka Authentication > Users, pilih pengguna, kemudian te
 
 Sistem tidak berjalan tanpa `.env.local`.
 
-## 6. Tetapkan Admin pertama
+## 6. Akaun demo (pilihan, PRD v2.18)
+
+1. Isi `SUPABASE_SERVICE_ROLE_KEY` dalam `.env.local` (Project Settings > API Keys > secret key).
+2. Jalankan `npm run dev:accounts create`. Skrip cipta `admin.demo@rac.gov.my`, `staf1.demo@rac.gov.my` dan `staf2.demo@rac.gov.my` dengan kata laluan rawak, beserta tempahan contoh, dan tulis senarai itu ke `DEMO_ACCOUNTS` dalam `.env.local`.
+3. Restart `Buka-Sistem.bat`. `/login` papar senarai akaun demo; klik satu akaun untuk isi borang.
+4. Untuk Vercel: salin nilai `DEMO_ACCOUNTS` (teks JSON di antara petikan tunggal) ke Vercel > Settings > Environment Variables, kemudian Redeploy.
+5. Selepas demo: padam `DEMO_ACCOUNTS` di Vercel dan Redeploy, kemudian jalankan `npm run dev:accounts reset`.
+
+Setiap kali `create` dijalankan, kata laluan baharu dijana. Kemas kini `DEMO_ACCOUNTS` di Vercel jika anda jalankan semula.
+
+## 7. Tetapkan Admin pertama
 
 1. Cipta akaun anda (bahagian 4). Profil Staff dicipta automatik.
 2. SQL Editor, gantikan dengan emel sebenar:
@@ -64,7 +74,7 @@ update public.profiles set role = 'admin' where email = 'nama@rac.gov.my';
 
 Tiada UI untuk tukar peranan (PRD BR1).
 
-## 7. Uji ringkas
+## 8. Uji ringkas
 
 - Login dengan akaun @rac.gov.my dan kata laluan betul: masuk ke Kalendar sebagai Staff.
 - Kata laluan salah: mesej "Emel atau kata laluan salah".

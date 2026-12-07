@@ -28,7 +28,7 @@ Jangan buat langsung, walaupun nampak logik:
 - Kelulusan akaun, status pending atau suspended untuk pengguna
 - Modul Urus Pengguna, /admin/users
 - Peranan it_admin
-- Reset kata laluan sendiri atau melalui emel (halaman arahan /forgot-password dibenarkan, PRD v2.17), tukar kata laluan dalam sistem, akaun demo hardcode, kata laluan hardcode (login emel + kata laluan dibenarkan mulai PRD v2.16)
+- Reset kata laluan sendiri atau melalui emel (halaman arahan /forgot-password dibenarkan, PRD v2.17), tukar kata laluan dalam sistem, akaun demo atau kata laluan hardcode dalam kod (senarai akaun demo dari DEMO_ACCOUNTS dibenarkan, PRD v2.18) (login emel + kata laluan dibenarkan mulai PRD v2.16)
 - Notifikasi emel, WhatsApp, SMS
 - Hantar semula bahagian yang ditolak. Staff buat tempahan baharu.
 - Bayaran, denda, invoicing
@@ -59,7 +59,7 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - Kalendar Week default, boleh tukar Day dan Month.
 - Toggle BM/EN dan Dark Mode berfungsi di semua halaman utama.
 - Laporan dan CSV hanya Admin. Booking Conflict Rate dikira sebenar, bukan nilai tetap 0.
-- Tiada kata laluan atau akaun demo hardcode dalam kod.
+- Tiada kata laluan atau akaun demo hardcode dalam kod. Akaun demo hanya dari DEMO_ACCOUNTS (PRD v2.18).
 
 ## 5. Cara Kerja - Satu Fasa Pada Satu Masa
 

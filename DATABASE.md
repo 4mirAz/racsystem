@@ -362,7 +362,7 @@ Seed mesti idempotent. Jalankan sekali sahaja. Jika seed sudah wujud, jangan cip
 - 10 bilik ikut Section 3.
 - 5 equipment ikut Section 4.
 - Tiada seed pengguna, tiada seed tempahan demo, tiada akaun demo.
-- Pengecualian sementara (PRD v2.12, development sahaja): akaun ujian dan tempahan dummy dicipta oleh scripts/dev/test-accounts.mjs, bukan oleh seed.sql. Dipadam dengan npm run dev:accounts reset dalam Fasa 6.
+- Pengecualian (PRD v2.12, v2.18): 3 akaun demo dan tempahan dummy dicipta oleh scripts/dev/test-accounts.mjs, bukan oleh seed.sql. Dipadam dengan npm run dev:accounts reset dalam Fasa 6.
 
 ## 15. Peraturan Data Yang Mesti Dikuatkuasa di Database atau Server
 

@@ -58,7 +58,13 @@
     "forgotStep2": "Give them your @rac.gov.my email. Do not share your old password.",
     "forgotStep3": "The administrator will set a new password and give it to you.",
     "forgotStep4": "Sign in with the new password.",
-    "backToLogin": "Back to Sign In"
+    "backToLogin": "Back to Sign In",
+    "demoTitle": "Demo accounts",
+    "demoHelp": "Click an account to fill in the email and password, then press Sign in.",
+    "demoRole": {
+      "admin": "Administrator (Admin)",
+      "staff": "Staff"
+    }
   },
   "common": {
     "saved": "Saved.",

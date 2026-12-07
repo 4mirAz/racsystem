@@ -58,7 +58,13 @@
     "forgotStep2": "Berikan emel @rac.gov.my anda. Jangan kongsi kata laluan lama.",
     "forgotStep3": "Pentadbir akan tetapkan kata laluan baharu dan memberikannya kepada anda.",
     "forgotStep4": "Log masuk dengan kata laluan baharu itu.",
-    "backToLogin": "Kembali ke Log Masuk"
+    "backToLogin": "Kembali ke Log Masuk",
+    "demoTitle": "Akaun demo",
+    "demoHelp": "Klik satu akaun untuk isi emel dan kata laluan, kemudian tekan Log masuk.",
+    "demoRole": {
+      "admin": "Pentadbir (Admin)",
+      "staff": "Staf"
+    }
   },
   "common": {
     "saved": "Disimpan.",

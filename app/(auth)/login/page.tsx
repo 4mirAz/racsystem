@@ -1,16 +1,13 @@
-import { CalendarCheck, CircleAlert, DoorOpen, LogIn, Projector } from "lucide-react";
-import Link from "next/link";
+import { CalendarCheck, CircleAlert, DoorOpen, Projector } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { signIn } from "@/actions/auth";
-import { SubmitButton } from "@/components/auth/submit-button";
+import { LoginForm } from "@/components/auth/login-form";
 import { BrandLogo } from "@/components/layout/brand";
 import { LocaleToggle } from "@/components/layout/locale-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { listDemoAccounts } from "@/lib/demo-accounts";
 import { homePathFor } from "@/lib/navigation";
 import { getCurrentUser } from "@/lib/session";
 
@@ -92,33 +89,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </Alert>
             )}
 
-            <form action={signIn} className="mt-6 flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email">{t("login.emailLabel")}</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="username"
-                  placeholder={t("login.emailPlaceholder")}
-                  className="h-11"
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="password">{t("login.passwordLabel")}</Label>
-                  <Link
-                    href="/forgot-password"
-                    className="rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {t("login.forgotPassword")}
-                  </Link>
-                </div>
-                <Input id="password" name="password" type="password" required autoComplete="current-password" className="h-11" />
-              </div>
-              <SubmitButton icon={<LogIn aria-hidden />} label={t("login.button")} pendingLabel={t("login.signingIn")} />
-            </form>
+            <LoginForm demoAccounts={listDemoAccounts()} />
           </div>
         </main>
       </div>

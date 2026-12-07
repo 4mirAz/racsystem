@@ -1,22 +1,24 @@
-// Akaun ujian DEVELOPMENT sahaja (PRD v2.12). Dibuang dalam Fasa 6 bersama `npm run dev:accounts reset`.
-// Pemilik projek tiada emel @rac.gov.my sebenar, jadi skrip ini cipta akaun ujian dalam domain itu
-// dan jana pautan log masuk sekali guna. Tiada kata laluan. Perlukan SUPABASE_SERVICE_ROLE_KEY dalam .env.local.
+// Akaun demo (PRD v2.12, v2.18): 1 Admin dan 2 Staff dengan kata laluan rawak.
+// Kata laluan tidak ditulis dalam kod: skrip simpan senarai akaun dalam DEMO_ACCOUNTS di .env.local,
+// dan /login papar senarai itu. Perlukan SUPABASE_SERVICE_ROLE_KEY dalam .env.local.
 //
-//   npm run dev:accounts create           cipta 3 akaun ujian + tempahan dummy (selamat diulang)
-//   npm run dev:accounts login <akaun>    pautan log masuk sekali guna: staf1, staf2 atau admin
-//   npm run dev:accounts reset            padam semua akaun dan data ujian
+//   npm run dev:accounts create   cipta atau kemas kini 3 akaun + tempahan dummy, kata laluan baharu setiap kali
+//   npm run dev:accounts reset    padam semua akaun dan data demo, kosongkan DEMO_ACCOUNTS
+
+import { randomBytes } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 
 import { createClient } from "@supabase/supabase-js";
 
-const SITE_URL = "http://localhost:3000";
+const ENV_FILE = ".env.local";
 
 const ACCOUNTS = {
-  staf1: { email: "ujian.staf1@rac.gov.my", fullName: "Staf Ujian Satu", role: "staff" },
-  staf2: { email: "ujian.staf2@rac.gov.my", fullName: "Staf Ujian Dua", role: "staff" },
-  admin: { email: "ujian.admin@rac.gov.my", fullName: "Admin Ujian", role: "admin" },
+  admin: { email: "admin.demo@rac.gov.my", fullName: "Pentadbir Demo", role: "admin" },
+  staf1: { email: "staf1.demo@rac.gov.my", fullName: "Staf Demo Satu", role: "staff" },
+  staf2: { email: "staf2.demo@rac.gov.my", fullName: "Staf Demo Dua", role: "staff" },
 };
 
-process.loadEnvFile(".env.local");
+process.loadEnvFile(ENV_FILE);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !serviceKey) {
@@ -27,26 +29,35 @@ const supabase = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const [command, accountKey] = process.argv.slice(2);
+const [command] = process.argv.slice(2);
 if (command === "create") await create();
-else if (command === "login") await login(accountKey);
 else if (command === "reset") await reset();
-else fail("Arahan: create | login <staf1|staf2|admin> | reset");
+else fail("Arahan: create | reset");
 
 // ---------------------------------------------------------------------------
 
 async function create() {
   const ids = {};
+  const demoAccounts = [];
   for (const [key, account] of Object.entries(ACCOUNTS)) {
-    ids[key] = (await findUserId(account.email)) ?? (await createUser(account));
+    // Kata laluan rawak baharu setiap kali, supaya kata laluan lama tidak boleh dipakai lagi
+    const password = randomBytes(12).toString("base64url");
+    const existingId = await findUserId(account.email);
+    ids[key] = existingId ?? (await createUser(account, password));
+    if (existingId) {
+      check((await supabase.auth.admin.updateUserById(existingId, { password })).error, `kata laluan ${account.email}`);
+    }
+    demoAccounts.push({ role: account.role, email: account.email, password });
     // Profil dicipta oleh trigger handle_new_user sebagai staff. Admin ditetapkan di database (BR1).
     const { error } = await supabase
       .from("profiles")
-      .update({ role: account.role, department: "Ujian Sistem" })
+      .update({ role: account.role, department: "Demo Sistem" })
       .eq("id", ids[key]);
     check(error, `kemas kini profil ${account.email}`);
     console.log(`Akaun: ${account.email} (${account.role})`);
   }
+  writeDemoAccounts(JSON.stringify(demoAccounts));
+  console.log(`Kata laluan disimpan dalam DEMO_ACCOUNTS di ${ENV_FILE}. Restart Buka-Sistem.bat untuk papar di /login.`);
 
   const testIds = Object.values(ids);
   const { count } = await supabase
@@ -161,7 +172,7 @@ async function seedBookings(ids) {
     console.log(`Tempahan: ${reservation.reference_number} ${title} (${outcome})`);
   }
 
-  // Waiting list: Staf Ujian Dua tunggu slot BM-06 yang sudah diluluskan untuk Staf Ujian Satu
+  // Waiting list: Staf Demo Dua tunggu slot BM-06 yang sudah diluluskan untuk Staf Demo Satu
   const date = malaysiaDate(2);
   check(
     (
@@ -176,23 +187,7 @@ async function seedBookings(ids) {
     ).error,
     "waiting list",
   );
-  console.log("Waiting list: Staf Ujian Dua untuk BM-06");
-}
-
-async function login(key) {
-  const account = ACCOUNTS[key];
-  if (!account) fail("Pilih akaun: staf1, staf2 atau admin");
-  if (!(await findUserId(account.email))) fail("Akaun belum wujud. Jalankan create dahulu.");
-
-  const { data, error } = await supabase.auth.admin.generateLink({
-    type: "magiclink",
-    email: account.email,
-  });
-  check(error, "jana pautan");
-  const link = new URL("/auth/callback", SITE_URL);
-  link.searchParams.set("token_hash", data.properties.hashed_token);
-  link.searchParams.set("type", "magiclink");
-  console.log(`\nBuka pautan ini dalam pelayar (sekali guna, tamat dalam 1 jam):\n\n${link}\n`);
+  console.log("Waiting list: Staf Demo Dua untuk BM-06");
 }
 
 async function reset() {
@@ -202,7 +197,7 @@ async function reset() {
     if (id) ids.push(id);
   }
   if (!ids.length) {
-    console.log("Tiada akaun ujian.");
+    console.log("Tiada akaun demo.");
     return;
   }
 
@@ -218,7 +213,8 @@ async function reset() {
   for (const id of ids) {
     check((await supabase.auth.admin.deleteUser(id)).error, "padam akaun");
   }
-  console.log(`Dipadam: ${ids.length} akaun ujian, ${reservationIds.length} tempahan.`);
+  writeDemoAccounts("");
+  console.log(`Dipadam: ${ids.length} akaun demo, ${reservationIds.length} tempahan.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -229,9 +225,10 @@ async function findUserId(email) {
   return data?.id ?? null;
 }
 
-async function createUser(account) {
+async function createUser(account, password) {
   const { data, error } = await supabase.auth.admin.createUser({
     email: account.email,
+    password,
     email_confirm: true,
     user_metadata: { full_name: account.fullName },
   });
@@ -249,6 +246,16 @@ async function lookup(table, keyColumn) {
 function malaysiaDate(dayOffset) {
   const date = new Date(Date.now() + dayOffset * 86_400_000);
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(date);
+}
+
+// Tulis atau ganti baris DEMO_ACCOUNTS dalam .env.local. Nilai JSON dibalut petikan tunggal.
+function writeDemoAccounts(value) {
+  const line = `DEMO_ACCOUNTS=${value ? `'${value}'` : ""}`;
+  const content = readFileSync(ENV_FILE, "utf8");
+  const next = /^DEMO_ACCOUNTS=.*$/m.test(content)
+    ? content.replace(/^DEMO_ACCOUNTS=.*$/m, line)
+    : `${content.replace(/\n?$/, "\n")}${line}\n`;
+  writeFileSync(ENV_FILE, next);
 }
 
 function check(error, label) {
