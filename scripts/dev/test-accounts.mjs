@@ -126,7 +126,18 @@ async function seedBookings(ids) {
     );
 
     const rows = [];
-    if (roomCode) rows.push({ reservation_id: reservation.id, resource_type: "room", room_id: rooms[roomCode] });
+    // Insert berbilang baris guna gabungan semua lajur, jadi setiap baris mesti ada lajur yang sama
+    if (roomCode) {
+      rows.push({
+        reservation_id: reservation.id,
+        resource_type: "room",
+        room_id: rooms[roomCode],
+        quantity: 1,
+        return_status: "not_required",
+        returned_at: null,
+        returned_confirmed_by: null,
+      });
+    }
     for (const [name, quantity] of items) {
       rows.push({
         reservation_id: reservation.id,
