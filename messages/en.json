@@ -49,7 +49,16 @@
     "emailPlaceholder": "name@rac.gov.my",
     "passwordLabel": "Password",
     "errorCredentialsTitle": "Wrong email or password",
-    "errorCredentials": "Check your email and password, then try again. If you forgot your password, contact the system administrator."
+    "errorCredentials": "Check your email and password, then try again. If you forgot your password, contact the system administrator.",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Forgot password",
+    "forgotHelp": "Passwords are managed by the system administrator. This system does not send password reset emails.",
+    "forgotStepsTitle": "How to get a new password",
+    "forgotStep1": "Contact the system administrator in your division.",
+    "forgotStep2": "Give them your @rac.gov.my email. Do not share your old password.",
+    "forgotStep3": "The administrator will set a new password and give it to you.",
+    "forgotStep4": "Sign in with the new password.",
+    "backToLogin": "Back to Sign In"
   },
   "common": {
     "saved": "Saved.",

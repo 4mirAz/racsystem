@@ -28,7 +28,7 @@ Jangan buat langsung, walaupun nampak logik:
 - Kelulusan akaun, status pending atau suspended untuk pengguna
 - Modul Urus Pengguna, /admin/users
 - Peranan it_admin
-- Lupa kata laluan, tukar kata laluan dalam sistem, akaun demo hardcode, kata laluan hardcode (login emel + kata laluan dibenarkan mulai PRD v2.16)
+- Reset kata laluan sendiri atau melalui emel (halaman arahan /forgot-password dibenarkan, PRD v2.17), tukar kata laluan dalam sistem, akaun demo hardcode, kata laluan hardcode (login emel + kata laluan dibenarkan mulai PRD v2.16)
 - Notifikasi emel, WhatsApp, SMS
 - Hantar semula bahagian yang ditolak. Staff buat tempahan baharu.
 - Bayaran, denda, invoicing

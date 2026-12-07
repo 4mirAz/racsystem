@@ -1,4 +1,5 @@
 import { CalendarCheck, CircleAlert, DoorOpen, LogIn, Projector } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -13,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { homePathFor } from "@/lib/navigation";
 import { getCurrentUser } from "@/lib/session";
 
-// FR1.1 (PRD v2.16): emel dan kata laluan. Tiada pautan daftar, tiada lupa kata laluan.
+// FR1.1 (PRD v2.17): emel dan kata laluan. Tiada pautan daftar. Lupa kata laluan: halaman arahan sahaja.
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const user = await getCurrentUser();
   if (user) {
@@ -105,7 +106,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="password">{t("login.passwordLabel")}</Label>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="password">{t("login.passwordLabel")}</Label>
+                  <Link
+                    href="/forgot-password"
+                    className="rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {t("login.forgotPassword")}
+                  </Link>
+                </div>
                 <Input id="password" name="password" type="password" required autoComplete="current-password" className="h-11" />
               </div>
               <SubmitButton icon={<LogIn aria-hidden />} label={t("login.button")} pendingLabel={t("login.signingIn")} />

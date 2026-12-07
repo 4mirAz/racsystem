@@ -49,7 +49,16 @@
     "emailPlaceholder": "nama@rac.gov.my",
     "passwordLabel": "Kata laluan",
     "errorCredentialsTitle": "Emel atau kata laluan salah",
-    "errorCredentials": "Semak emel dan kata laluan, kemudian cuba lagi. Jika terlupa kata laluan, hubungi pentadbir sistem."
+    "errorCredentials": "Semak emel dan kata laluan, kemudian cuba lagi. Jika terlupa kata laluan, hubungi pentadbir sistem.",
+    "forgotPassword": "Lupa kata laluan?",
+    "forgotTitle": "Lupa kata laluan",
+    "forgotHelp": "Kata laluan diurus oleh pentadbir sistem. Sistem ini tidak menghantar emel untuk set semula kata laluan.",
+    "forgotStepsTitle": "Cara dapatkan kata laluan baharu",
+    "forgotStep1": "Hubungi pentadbir sistem di bahagian anda.",
+    "forgotStep2": "Berikan emel @rac.gov.my anda. Jangan kongsi kata laluan lama.",
+    "forgotStep3": "Pentadbir akan tetapkan kata laluan baharu dan memberikannya kepada anda.",
+    "forgotStep4": "Log masuk dengan kata laluan baharu itu.",
+    "backToLogin": "Kembali ke Log Masuk"
   },
   "common": {
     "saved": "Disimpan.",

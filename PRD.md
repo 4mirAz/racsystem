@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.16 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.15)
+Versi PRD: 2.17 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.16)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -51,6 +51,8 @@ Perubahan v2.14 (8 Disember 2026, disahkan pemilik projek): dalam mod demo, semu
 Perubahan v2.15 (8 Disember 2026, disahkan pemilik projek): mod pratonton, login demo (v2.13) dan stor memori demo (v2.14) dibuang. Sistem hanya berjalan dengan Supabase dan login SSO Google Workspace. Skrip akaun ujian dev (v2.12) dikekalkan untuk ujian tanpa akaun @rac.gov.my sebenar, dan tidak menjadi sebahagian aplikasi.
 
 Perubahan v2.16 (8 Disember 2026, disahkan pemilik projek): SSO Google Workspace dibuang. Log masuk guna emel @rac.gov.my dan kata laluan melalui Supabase Auth (FR1.1, FR1.2). Tiada halaman daftar: akaun dicipta oleh Admin di Supabase Dashboard dan pendaftaran awam dimatikan. Tiada tukar kata laluan dan tiada lupa kata laluan dalam sistem; Admin set semula kata laluan di Supabase Dashboard. Kata laluan disimpan dan di-hash oleh Supabase Auth, bukan oleh sistem. Keputusan v2.11 (Google Workspace) diganti.
+
+Perubahan v2.17 (8 Disember 2026, disahkan pemilik projek): /login ada pautan "Lupa kata laluan?" ke halaman /forgot-password. Halaman itu hanya beri arahan untuk hubungi pentadbir sistem, yang set semula kata laluan di Supabase Dashboard. Tiada emel dihantar dan tiada reset kata laluan sendiri (FR1.1).
 
 ## 1. Latar Belakang dan Masalah
 
@@ -171,7 +173,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 | UC10 | Generate Usage Report | Admin |
 
 ### FR1 - Login (UC01)
-- FR1.1 Halaman /login ada borang emel dan kata laluan. Tiada pautan daftar, tiada lupa kata laluan (v2.16).
+- FR1.1 Halaman /login ada borang emel dan kata laluan. Tiada pautan daftar. Pautan "Lupa kata laluan?" buka /forgot-password yang hanya beri arahan hubungi pentadbir sistem; tiada emel reset dan tiada reset sendiri (v2.17).
 - FR1.2 Supabase Auth sahkan emel dan kata laluan. Akaun dicipta oleh Admin di Supabase Dashboard; pendaftaran awam dimatikan (v2.16).
 - FR1.3 Sistem semak emel berakhir @rac.gov.my. Jika tidak, tunjuk ralat dan tamatkan sesi.
 - FR1.4 Pada log masuk pertama, trigger handle_new_user cipta profil dengan peranan staff.
