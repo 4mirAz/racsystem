@@ -1,0 +1,39 @@
+import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+
+import { AppHeader } from "@/components/layout/app-header";
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { SIDEBAR_COOKIE } from "@/lib/constants";
+import type { Profile } from "@/lib/types";
+
+type AppShellProps = {
+  user: Profile;
+  unreadCount: number;
+  children: ReactNode;
+};
+
+export async function AppShell({ user, unreadCount, children }: AppShellProps) {
+  const t = await getTranslations("common");
+  const isSidebarCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
+
+  return (
+    <div className="flex min-h-full flex-1 flex-col">
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {t("skipToContent")}
+      </a>
+      <AppHeader user={user} unreadCount={unreadCount} />
+      <div className="flex flex-1">
+        <SidebarNav role={user.role} defaultCollapsed={isSidebarCollapsed} />
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-20 outline-none lg:pb-0">
+          <div className="mx-auto w-full max-w-[1280px] p-4 md:p-6">{children}</div>
+        </main>
+      </div>
+      <MobileNav role={user.role} />
+    </div>
+  );
+}

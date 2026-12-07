@@ -1,0 +1,343 @@
+# PRD - Shared Resource Reservation System for RAC
+## Railway Assets Corporation (RAC)
+
+Nama Projek: Shared Resource Reservation System for RAC
+Versi PRD: 2.16 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.15)
+Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
+Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
+Kaedah: RAD - Prototype, Uji, Baiki, Ulang
+
+Arahan untuk AI Agent: Ikut fail ini 100%. Jangan tambah feature luar dari PRD ini. Kalau ada yang bercanggah, PRD ini yang menang. Rujuk ARCHITECTURE.md, DATABASE.md, API_CONTRACT.md, DESIGN_SYSTEM.md, AGENTS.md.
+
+Perubahan besar daripada PRD v1.0: (1) tiada daftar akaun dan tiada kelulusan akaun, pengguna log masuk dengan emel RAC sedia ada (SSO); (2) hanya 2 peranan, Staff dan Admin (IT Admin dibuang); (3) tiada modul Urus Pengguna; (4) notifikasi dalam sistem sahaja (tiada emel); (5) pemulangan peralatan disahkan oleh Admin sahaja; (6) tiada ciri hantar semula bahagian yang ditolak.
+
+Perubahan v2.1 (7 Disember 2026, disahkan pemilik projek): status partially_approved dibuang. Penolakan satu bahagian tidak lagi menolak seluruh tempahan; bahagian yang diluluskan kekal. Status keseluruhan hanya pending, approved atau rejected (lihat BR7, FR9.6, FR9.7).
+
+Perubahan v2.2 (7 Disember 2026, disahkan pemilik projek): Dashboard Staff dibuang, Kalendar jadi halaman utama Staff. Tempahan bilik dibuat dari halaman bilik dengan pemilih slot masa, dan peralatan IT ditambah sebagai add-on. Tempahan peralatan sahaja guna borang berasingan tanpa pilihan bilik (lihat FR3.1, FR4.5, FR11.1).
+
+Perubahan v2.3 (7 Disember 2026, disahkan pemilik projek): tempahan bilik untuk beberapa tarikh dalam satu permohonan (FR3.8). Setiap tarikh jadi satu tempahan biasa. Corak berulang automatik (mingguan, bulanan) kekal luar skop. Dilanjutkan ke borang peralatan sahaja pada hari yang sama atas permintaan pemilik.
+
+Perubahan v2.4 (7 Disember 2026, disahkan pemilik projek): kalendar default Semua bilik, bukan bilik pertama. Klik slot kosong pilih bilik yang kosong atau peralatan sahaja (lihat FR6.1, FR6.3).
+
+Perubahan v2.5 (7 Disember 2026, disahkan pemilik projek): katalog bilik boleh ditapis ikut kapasiti minimum (FR4.5). Equipment yang belum dipulangkan selepas tempahan tamat kekal dikira dipinjam sehingga Admin Confirm Return (BR5).
+
+Perubahan v2.6 (7 Disember 2026, disahkan pemilik projek): halaman utama Admin ialah Laporan. Dashboard Admin digabungkan ke dalam Laporan dan /dashboard dibuang. Katalog /resources untuk Staff sahaja; Admin guna Urus Sumber yang kini tunjuk status semasa (lihat FR1.5, FR4.5, FR8, FR11.2).
+
+Perubahan v2.7 (7 Disember 2026, disahkan pemilik projek): log aktiviti tidak lagi dipaparkan kepada Admin; ia direkod sahaja untuk kiraan laporan dan jejak audit dalam database (FR9.8). Laporan tunjuk 5 tempahan terbaru; senarai penuh melalui Export CSV (FR10.3).
+
+Perubahan v2.8 (7 Disember 2026, disahkan pemilik projek): tempahan bilik ada medan pilihan Makan/Minum disediakan oleh (FR3.9). Katalog bilik boleh ditapis ikut kemudahan (FR4.5).
+
+Perubahan v2.9 (8 Disember 2026, disahkan pemilik projek): laporan boleh ditapis ikut satu bulan, 6 bulan atau satu tahun (FR10.1).
+
+Perubahan v2.10 (8 Disember 2026, disahkan pemilik projek): tiga tab /admin/approvals digabung jadi satu senarai Perlu Tindakan dengan penapis jenis. Fungsi FR9.1 hingga FR9.3 dan BR9 tidak berubah.
+
+Perubahan v2.11 (8 Disember 2026, disahkan pemilik projek): platform SSO ialah Google Workspace (emel @rac.gov.my), melalui Supabase Auth provider Google (FR1.2). Semasa pembangunan sahaja, mod pratonton dengan profil contoh kekal bila Supabase belum dipasang. Ia tidak aktif dalam production dan tidak aktif bila Supabase dipasang. Mod ini dibuang sepenuhnya dalam Fasa 6 sebelum semakan Definition of Done.
+
+Perubahan v2.12 (8 Disember 2026, disahkan pemilik projek): pemilik projek tiada emel @rac.gov.my untuk ujian. Pengecualian sementara untuk BR1 dan DATABASE.md Section 14, development sahaja:
+- Skrip scripts/dev/test-accounts.mjs cipta 3 akaun ujian @rac.gov.my (2 Staff, 1 Admin) dan tempahan dummy dalam Supabase.
+- Log masuk akaun ujian guna pautan sekali guna yang dijana oleh skrip dengan service role key. Tiada kata laluan.
+- /auth/callback terima pautan ini bila NODE_ENV bukan production sahaja. Semakan @rac.gov.my dan profil kekal sama.
+- Dalam Fasa 6, jalankan npm run dev:accounts reset, padam skrip, dan buang laluan token_hash dari /auth/callback.
+
+Perubahan v2.13 (8 Disember 2026, disahkan pemilik projek): pengecualian demo untuk FR1.1, dalam mod pratonton sahaja (tiada Supabase, bukan production):
+- /login tunjuk borang emel menggantikan butang SSO. Taip emel @rac.gov.my untuk terus masuk tanpa pengesahan.
+- Emel akaun demo masuk sebagai profil demo itu. Emel @rac.gov.my lain masuk sebagai Staff baharu.
+- Emel bukan @rac.gov.my ditolak.
+- Tidak selamat untuk kegunaan sebenar, kerana sesiapa boleh taip emel orang lain. Bila Supabase dipasang atau dalam production, hanya butang SSO dipaparkan.
+- Dibuang dalam Fasa 6 bersama mod pratonton.
+
+Perubahan v2.14 (8 Disember 2026, disahkan pemilik projek): dalam mod demo, semua tindakan disimpan dalam memori server dan dikongsi antara akaun demo. Contohnya, tempahan Staff terus muncul di Kelulusan Admin. Peraturan PRD (BR2 hingga BR10, BR7 dan notifikasi dalam sistem) dijalankan sama seperti sistem sebenar. Data hilang bila server ditutup, dan Supabase kekal sumber data sebenar mulai Fasa 2. Dibuang dalam Fasa 6.
+
+Perubahan v2.15 (8 Disember 2026, disahkan pemilik projek): mod pratonton, login demo (v2.13) dan stor memori demo (v2.14) dibuang. Sistem hanya berjalan dengan Supabase dan login SSO Google Workspace. Skrip akaun ujian dev (v2.12) dikekalkan untuk ujian tanpa akaun @rac.gov.my sebenar, dan tidak menjadi sebahagian aplikasi.
+
+Perubahan v2.16 (8 Disember 2026, disahkan pemilik projek): SSO Google Workspace dibuang. Log masuk guna emel @rac.gov.my dan kata laluan melalui Supabase Auth (FR1.1, FR1.2). Tiada halaman daftar: akaun dicipta oleh Admin di Supabase Dashboard dan pendaftaran awam dimatikan. Tiada tukar kata laluan dan tiada lupa kata laluan dalam sistem; Admin set semula kata laluan di Supabase Dashboard. Kata laluan disimpan dan di-hash oleh Supabase Auth, bukan oleh sistem. Keputusan v2.11 (Google Workspace) diganti.
+
+## 1. Latar Belakang dan Masalah
+
+RAC sekarang tempah resource secara manual:
+- Staff WhatsApp admin officer atau text kawan untuk tanya bilik kosong ke tak, atau jalan pergi tengok bilik.
+- Pernah berlaku double-booking Bilik Mesyuarat A sebab seorang book ikut text, seorang lagi tulis dalam logbook fizikal.
+- Kalau aktiviti perlukan bilik + projector, kena contact Admin untuk bilik, lepas tu pergi kaunter IT isi borang lain untuk projector. Kalau jadual berubah, kena maklum dua-dua pihak manual.
+- Rekod dalam logbook kertas, kadang hilang, susah nak trace siapa pinjam laptop apa dan bila patut pulang.
+- Management nak laporan penggunaan untuk buat keputusan beli equipment baru, tapi data atas kertas tiada nombor yang boleh dipercayai.
+
+Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah di atas. Ibu pejabat RAC terletak di Kuala Lumpur.
+
+## 2. Objektif
+
+1. Bina sistem web berpusat untuk tempah bilik mesyuarat dan peralatan IT, dengan paparan availability dan conflict detection.
+2. Automatikkan lifecycle tempahan: hantar, lulus, batal, pulang, dengan role-based access, approval workflow dan notifikasi dalam sistem.
+3. Nilai keberkesanan melalui ujian pengguna (SUS, masa nak book, kadar double-booking, masa approval).
+
+## 3. Skop
+
+### Dalam Skop (MVP)
+- Log masuk dengan emel RAC (@rac.gov.my) dan kata laluan. Akaun dicipta oleh Admin. Tiada borang daftar (v2.16).
+- Tempah 10 Bilik Mesyuarat + Peralatan IT (Projector, Laptop, Kamera, Green Screen, Lampu)
+- Satu tempahan boleh campur 1 bilik + banyak equipment dalam satu borang
+- Kalendar Week (default) / Day / Month. Staff nampak slot orang lain sebagai Reserved sahaja.
+- Admin lulus / tolak bahagian bilik dan bahagian equipment secara berasingan
+- Waiting list (FIFO) + notifikasi bila slot kosong
+- Cancel, Mohon Batal (kurang 2 jam), Pemulangan equipment (disahkan Admin), Laporan asas + export CSV
+- Notifikasi dalam sistem sahaja
+- Dwibahasa BM / EN dengan toggle, Dark Mode
+- Ringkasan hari ini dalam Laporan (Admin), carian dan tapis tempahan, gambar sumber (pilihan), log aktiviti untuk audit
+- Responsive mobile + desktop
+
+### Luar Skop (Jangan Buat)
+- Daftar akaun, kelulusan / pengaktifan akaun, modul Urus Pengguna, kata laluan berasingan, lupa kata laluan
+- Peranan IT Admin
+- Notifikasi emel, WhatsApp, SMS
+- Hantar semula bahagian yang ditolak (Staff buat tempahan baharu)
+- Bayaran, denda, invoicing
+- Integrasi Google Calendar, Outlook
+- Recurring booking automatik, contohnya setiap Isnin atau setiap bulan (Phase 2). Pilihan beberapa tarikh secara manual dibenarkan (FR3.8).
+- Booking untuk pihak luar RAC / public
+- Chat dalam sistem, video call
+- App iOS / Android native
+
+## 4. Pengguna dan Peranan
+
+Hanya dua peranan.
+
+| Peranan | Siapa | Apa Boleh Buat |
+| --- | --- | --- |
+| Staff | Staff RAC dengan emel @rac.gov.my | Log masuk, edit profil, tengok kalendar (Reserved sahaja untuk tempahan orang lain), semak availability, buat tempahan, tengok tempahan sendiri, cancel / mohon batal ikut rule, waiting list (join / claim / leave), baca notifikasi, tukar bahasa dan tema |
+| Admin | Pegawai RAC yang ditetapkan | Edit profil, tengok kalendar dengan semua butiran, baca notifikasi, lulus / tolak bahagian bilik dan bahagian equipment, sahkan permohonan batal, sahkan pemulangan equipment, batalkan mana-mana tempahan, urus bilik dan equipment, tengok laporan, eksport CSV |
+
+Peraturan penting:
+- Profil dicipta automatik dengan peranan staff bila akaun dicipta (database trigger handle_new_user). Tiada pendaftaran, tiada kelulusan akaun.
+- Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Tiada skrin urus pengguna.
+- Staff yang meninggalkan RAC hilang akses apabila akaun emel syarikat dinyahaktifkan.
+- Staff TIDAK nampak butiran tempahan orang lain (nama, tajuk). Kalendar Staff tunjuk Reserved sahaja. Tempahan sendiri nampak penuh.
+- Admin nampak semua butiran tempahan. Admin tidak buat tempahan dari kalendar.
+- Hanya domain @rac.gov.my dibenarkan. Emel domain lain ditolak dan sesi ditamatkan.
+
+## 5. Senarai Resource (Seed Data)
+
+### 5.1 Bilik Mesyuarat - 10 Bilik
+
+| ID | Nama | Kapasiti | Nota |
+| --- | --- | --- | --- |
+| BM-01 | Bilik Mesyuarat 1 | 6 | Kecil |
+| BM-02 | Bilik Mesyuarat 2 | 8 | Kecil |
+| BM-03 | Bilik Mesyuarat 3 | 8 | Kecil |
+| BM-04 | Bilik Mesyuarat 4 | 10 | Sederhana |
+| BM-05 | Bilik Mesyuarat 5 | 10 | Sederhana |
+| BM-06 | Bilik Mesyuarat 6 | 12 | Sederhana |
+| BM-07 | Bilik Mesyuarat 7 | 12 | Sederhana |
+| BM-08 | Bilik Mesyuarat 8 | 20 | Besar |
+| BM-09 | Bilik Mesyuarat 9 | 30 | Besar |
+| BM-10 | Bilik Mesyuarat 10 / Dewan | 50 | Dewan |
+
+Setiap bilik ada: nama, kapasiti, lokasi / aras (Aras 1 hingga 4), kemudahan (contoh: whiteboard, TV), gambar (pilihan), status active / maintenance / damaged / inactive.
+
+### 5.2 Peralatan IT
+
+| Equipment | Kuantiti Awal | Unit |
+| --- | --- | --- |
+| Projector | 5 | unit |
+| Laptop | 8 | unit |
+| Kamera | 3 | unit |
+| Green Screen | 2 | unit |
+| Lampu / Lighting Kit | 4 | set |
+
+Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenance / damaged / inactive, gambar (pilihan). Kuantiti tersedia dikira daripada jumlah unit tolak unit dalam tempahan aktif yang bertindih dan belum dipulangkan. Satu tempahan boleh minta 1 hingga baki unit tersedia bagi setiap equipment.
+
+## 6. User Stories Utama
+
+1. Sebagai Staff, saya nak log masuk dengan emel RAC saya tanpa daftar akaun.
+2. Sebagai Staff, saya nak tengok kalendar minggu ni dan terus nampak slot mana kosong, supaya saya tak payah WhatsApp admin.
+3. Sebagai Staff, saya nak buat satu tempahan untuk bilik + projector + laptop dalam satu borang, supaya saya tak payah isi dua borang.
+4. Sebagai Staff, saya nak tahu status tempahan saya (menunggu, lulus sebahagian, diluluskan, ditolak dan sebab ditolak).
+5. Sebagai Admin, saya nak lulus / tolak bahagian bilik dan bahagian equipment secara berasingan dalam satu skrin.
+6. Sebagai Admin, saya nak sahkan equipment dah dipulangkan.
+7. Sebagai Staff, kalau resource penuh, saya nak masuk waiting list dan dapat notifikasi bila ada slot kosong.
+8. Sebagai Admin, saya nak tengok laporan: tempahan ikut bulan, resource paling kerap guna, masa approval purata, dan eksport CSV.
+
+## 7. Functional Requirements
+
+| UC | Nama Use Case | Pelakon |
+| --- | --- | --- |
+| UC01 | Login | Staff, Admin |
+| UC02 | Manage Profile | Staff, Admin |
+| UC03 | Manage Reservation | Staff |
+| UC04 | Check Resource Availability | Staff (sistem) |
+| UC05 | Manage Waiting List | Staff |
+| UC06 | View Reservation Calendar | Staff, Admin |
+| UC07 | View Notifications | Staff, Admin |
+| UC08 | Manage Resources | Admin |
+| UC09 | Process Reservation | Admin |
+| UC10 | Generate Usage Report | Admin |
+
+### FR1 - Login (UC01)
+- FR1.1 Halaman /login ada borang emel dan kata laluan. Tiada pautan daftar, tiada lupa kata laluan (v2.16).
+- FR1.2 Supabase Auth sahkan emel dan kata laluan. Akaun dicipta oleh Admin di Supabase Dashboard; pendaftaran awam dimatikan (v2.16).
+- FR1.3 Sistem semak emel berakhir @rac.gov.my. Jika tidak, tunjuk ralat dan tamatkan sesi.
+- FR1.4 Pada log masuk pertama, trigger handle_new_user cipta profil dengan peranan staff.
+- FR1.5 Redirect: Staff ke /calendar, Admin ke /reports.
+- FR1.6 Sign Out dari menu pengguna tamatkan sesi. Semua laluan selain /login perlukan sesi. /admin/* dan /reports perlukan peranan admin.
+- FR1.7 Peranan disimpan dalam table profiles, bukan dalam metadata Auth sahaja. RLS ikut peranan.
+
+### FR2 - Manage Profile (UC02)
+- FR2.1 Profil: nama penuh (min. 2 aksara), emel (baca sahaja), jabatan, telefon (pilihan), bahasa pilihan (BM/EN), tema (Light/Dark). Peranan dipaparkan (baca sahaja).
+- FR2.2 Bahasa dan tema bertukar serta-merta apabila ditukar dan disimpan dalam profil.
+
+### FR3 - Manage Reservation (UC03)
+- FR3.1 Dua aliran tempahan (BR3 kekal: paling banyak 1 bilik, sekurang-kurangnya 1 resource):
+  - Tempah bilik (/bookings/new/room/[id]): pilih tarikh, kemudian pilih slot masa 30 minit yang kosong (klik slot mula, kemudian slot tamat). Slot yang sudah ditempah dan masa lepas tidak boleh dipilih; klik slot penuh tunjuk pilihan Join Waiting List. Peralatan IT ditambah sebagai add-on (pilihan) melalui dialog dengan carian dan stepper kuantiti. Tajuk wajib, Tujuan pilihan.
+  - Tempah peralatan sahaja (/bookings/new/equipment): Tajuk, Tujuan, Tarikh, Masa Mula, Masa Tamat (langkah 30 minit) dan sekurang-kurangnya 1 peralatan dengan kuantiti. Tiada pilihan bilik.
+- FR3.2 Validasi mengikut urutan: tajuk, tarikh tidak lepas, tempoh 30 minit hingga 8 jam, sekurang-kurangnya 1 resource, availability (UC04). Bilik berstatus bukan active dilumpuhkan.
+- FR3.3 Selepas hantar: status pending, nombor rujukan RAC-YYYY-XXXX (contoh RAC-2026-0042). Satu bahagian kelulusan dicipta untuk bilik (jika ada) dan satu untuk equipment (jika ada). Admin dan peminta dapat notifikasi.
+- FR3.4 My Bookings: jadual rujukan, tajuk, tarikh/masa, resource, status. Tab: All, Pending Approval, Approved, Rejected, Cancelled, Completed. Ada carian ikut rujukan, tajuk dan resource, dan tapis ikut tarikh dan jenis resource.
+- FR3.5 Butiran tempahan: peminta, masa, tujuan, status keseluruhan, kad setiap bahagian (keputusan, sebab tolak, siapa dan bila membuat keputusan, status pemulangan setiap equipment).
+- FR3.6 Cancel (BR9): lebih 2 jam sebelum mula, Cancel Reservation terus jadi cancelled. Kurang 2 jam, butang jadi Request Cancellation (< 2 Hours) dengan sebab wajib, dan Admin sahkan. Admin boleh batalkan bila-bila masa. Hanya tempahan aktif (pending, approved) yang belum tamat boleh dibatalkan.
+- FR3.7 Selepas pembatalan, sistem proses waiting list (UC05).
+- FR3.8 Beberapa tarikh (halaman bilik dan borang peralatan sahaja): Staff boleh pilih sehingga 10 tarikh (jalur tarikh di halaman bilik, kalendar pilih banyak di borang peralatan) dengan slot masa yang sama. Satu Hantar cipta satu tempahan biasa bagi setiap tarikh, dengan nombor rujukan sendiri dan batch_id yang sama. Setiap tempahan ikut BR2 hingga BR10 secara berasingan (kelulusan, pembatalan, waiting list). Jika mana-mana tarikh bertindih atau gagal semakan, tiada tempahan dicipta dan tarikh bermasalah ditunjukkan (semua atau tiada).
+- FR3.9 Makan/Minum (tempahan bilik sahaja, pilihan): Makan/Minum disediakan oleh salah satu: PO Unit Pentadbiran, PO Unit Kewangan, PO Unit Hartanah, PO Unit Pembangunan, Urus Setia Mesyuarat. Default Tiada. Dipapar dalam ringkasan, butiran tempahan dan kad kelulusan Admin. Server tolak nilai ini jika tempahan tiada bilik. Maklumat sahaja: tiada notifikasi kepada unit berkenaan (FR7.1).
+
+### FR4 - Check Resource Availability (UC04)
+- FR4.1 Dipanggil sebagai include semasa UC03. Bilik: konflik jika tempahan lain berstatus pending atau approved, dan bahagian bilik tempahan itu tidak ditolak, bertindih dengan [mula, tamat) (BR4).
+- FR4.2 Equipment: kuantiti diminta mesti kurang atau sama dengan jumlah unit tolak unit dalam tempahan aktif bertindih (bahagian equipment tidak ditolak) yang belum dipulangkan (BR5).
+- FR4.3 Resource mesti berstatus active (BR6).
+- FR4.4 Jika konflik, tunjuk Schedule Conflict Detected! dengan sebab dan butang Join Waiting List. Equipment tunjuk baki unit.
+- FR4.5 Katalog Resources: kad dengan nama, kapasiti / unit, lokasi, kemudahan, penunjuk free now / busy now atau x/y units, butang Book dan View Calendar. Book pada bilik buka halaman slot bilik itu (FR3.1); Book pada peralatan buka borang peralatan sahaja. Tapis jenis, carian nama, kapasiti minimum bilik (bilik terkecil yang muat dipapar dahulu) dan kemudahan bilik (bilik mesti ada semua kemudahan dipilih; pilihan diambil dari data bilik). Equipment tunjuk unit belum dipulangkan jika ada. Resource inactive disembunyikan.
+- FR4.6 Pemeriksaan bertindih mesti dibuat di peringkat database (transaksi + semakan overlap dalam Server Action), bukan frontend sahaja.
+
+### FR5 - Manage Waiting List (UC05)
+- FR5.1 Join Waiting List dari mesej konflik. Entri: resource, slot diingini, status waiting. Slot sama tidak boleh disertai dua kali. Kedudukan queue dipaparkan.
+- FR5.2 FIFO ikut masa cipta (BR10).
+- FR5.3 Bila slot kosong (batal, tolak), entri waiting pertama jadi notified dengan expires_at = sekarang + 2 jam, dan notifikasi waiting_list_available dihantar.
+- FR5.4 Claim & Book Now dalam 2 jam: entri claimed dan borang tempahan dibuka dengan butiran diisi. Selepas 2 jam: expired dan orang seterusnya dimaklumkan.
+- FR5.5 Leave Queue: entri left. Jika entri notified, orang seterusnya dimaklumkan.
+- FR5.6 Halaman Waiting List: resource, slot, kedudukan, status (In Queue, Notified (2 Hours), Claimed, Expired, Left) dengan baki masa.
+
+### FR6 - View Reservation Calendar (UC06)
+- FR6.1 Kalendar default Week, boleh tukar Day / Month. Waktu 07:00 hingga 21:00. Pemilih resource dengan pilihan default Semua bilik, diikuti setiap bilik dan equipment. Dalam Semua bilik, Day view tunjuk satu lajur bagi setiap bilik, Week dan Month tunjuk kod bilik pada setiap tempahan. Butang Previous / Today / Next. Garis merah tanda masa semasa, masa lepas dikelabukan.
+- FR6.2 Blok berwarna ikut status bahagian kelulusan resource itu (pending, approved). Bahagian yang ditolak tidak dipaparkan.
+- FR6.3 Staff: slot kosong akan datang boleh diklik untuk buka borang tempahan. Dalam Semua bilik (Week), klik slot kosong tunjuk senarai bilik aktif yang kosong pada masa itu dan pilihan Tempah peralatan sahaja. Tempahan sendiri diserlahkan dan boleh dibuka. Tempahan orang lain tunjuk Reserved sahaja. Klik slot sibuk tunjuk pilihan Join Waiting List.
+- FR6.4 Admin: nampak semua tajuk dan peminta, tidak boleh buat tempahan dari kalendar.
+- FR6.5 Resource bukan active tunjuk notis dan tidak boleh ditempah. Untuk equipment, blok tidak bermakna penuh, slot boleh ditempah selagi ada unit.
+- FR6.6 Mobile (360px) auto guna Day view, desktop guna Week.
+
+### FR7 - View Notifications (UC07)
+- FR7.1 Notifikasi dalam sistem sahaja. Tiada emel, WhatsApp atau SMS.
+- FR7.2 Enam jenis sahaja: booking_submitted, booking_approved, booking_rejected, booking_cancelled, cancel_request, waiting_list_available.
+- FR7.3 Senarai terbaru dahulu, belum dibaca diserlahkan. Loceng header tunjuk bilangan belum dibaca. Klik tandakan baca dan buka tempahan / waiting list berkaitan. Butang Mark all as read.
+- FR7.4 Gunakan Realtime Supabase hanya untuk notifikasi / status tempahan.
+
+### FR8 - Manage Resources (UC08)
+- FR8.1 Dua tab: Meeting Rooms, IT Equipment. Tambah, edit, padam.
+- FR8.2 Medan: Nama (wajib), Kapasiti (bilik) / Jumlah Unit (equipment) (integer lebih 0, wajib), Lokasi, Kemudahan / Spesifikasi, Status (wajib), Gambar (pilihan, mampat kurang 1MB).
+- FR8.3 Padam = soft delete: status jadi inactive supaya sejarah tempahan kekal. Resource bukan active tidak boleh ditempah (BR6).
+
+### FR9 - Process Reservation (UC09)
+Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kelulusan / Permohonan Batal / Pulangan. Susunan paling mendesak dahulu: permohonan batal, pulangan lewat, kelulusan (paling lama dihantar dahulu), pulangan dalam tempoh. Jenis item:
+- FR9.1 Pending Approval: setiap tempahan tunjuk peminta, masa, tujuan dan kad setiap bahagian. Approve atau Reject Request dibuat setiap bahagian (bilik dan equipment bebas). Tolak WAJIB isi Rejection Reason (BR8). Selepas setiap keputusan, status keseluruhan dikira semula (BR7) dan peminta dimaklumkan.
+- FR9.2 Cancellation Requests: Confirm Cancellation batalkan tempahan, maklumkan peminta dan proses waiting list.
+- FR9.3 Equipment Returns: equipment dalam bahagian yang diluluskan dan belum dipulangkan. Confirm Return rekod pemulangan. Bila semua equipment dipulangkan dan tempahan sudah tamat, status jadi completed. Item lewat ditandakan amaran (tiada notifikasi tambahan).
+- FR9.4 Bilik tiada proses pemulangan. Tempahan bilik sahaja jadi completed bila masa tamat lepas.
+- FR9.5 Setiap keputusan direkod: siapa, bila, nota.
+- FR9.6 Status keseluruhan (BR7): selagi ada bahagian pending, status pending; bila semua bahagian sudah diputuskan, jika sekurang-kurangnya satu bahagian lulus jadi approved, jika semua ditolak jadi rejected. Bahagian yang ditolak dipaparkan dengan sebabnya dalam butiran tempahan.
+- FR9.7 Penolakan satu bahagian melepaskan slot resource bahagian itu sahaja (bahagian lain kekal) dan waiting list untuk resource itu diproses.
+- FR9.8 Log aktiviti: rekod siapa lulus / tolak / batal / sahkan pulang dan bila, untuk kiraan laporan (contoh Booking Conflict Rate, Average Approval Time) dan jejak audit dalam database. Tidak dipaparkan dalam UI (PRD v2.7).
+
+### FR10 - Generate Usage Report (UC10)
+- FR10.1 Halaman /reports (Admin sahaja). Tapis tempoh dan resource. Tempoh: satu bulan (12 bulan terkini), 6 bulan berakhir pada bulan dipilih, atau satu tahun (tahun semasa dan 2 tahun sebelumnya). Semua penunjuk, carta, jadual dan CSV ikut tempoh dipilih. Carta trend untuk satu bulan tunjuk 6 bulan hingga bulan itu.
+- FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend.
+- FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Hanya CSV, tiada PDF. Halaman Laporan tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV.
+- FR10.4 getReport dan exportReportCSV mesti semak peranan Admin di server.
+
+### FR11 - Dashboard Ringkas
+- FR11.1 Staff: tiada dashboard berasingan. Kalendar (FR6) ialah halaman utama Staff.
+- FR11.2 Admin: tiada dashboard berasingan. Halaman Laporan (FR10) ialah halaman utama Admin dan bermula dengan ringkasan hari ini: baris gilir kelulusan, tempahan hari ini, resource dalam penyelenggaraan, waiting list aktif dan aktiviti terkini.
+
+### FR12 - Dwibahasa dan Tema
+- FR12.1 Toggle BM / EN di header. Default ikut bahasa pelayar, jika tiada, BM.
+- FR12.2 Semua string UI dalam ms.json / en.json. Jangan hardcode string dalam komponen.
+- FR12.3 Pilihan bahasa dan tema disimpan dalam profil dan kekal selepas log masuk semula.
+- FR12.4 Dark Mode toggle. Warna ikut DESIGN_SYSTEM.md. Default Light.
+
+## 8. Business Rules
+
+| ID | Peraturan |
+| --- | --- |
+| BR1 | Hanya pengguna yang log masuk dengan emel RAC rasmi (@rac.gov.my) boleh guna sistem. Profil pengguna pertama kali dicipta automatik dengan peranan Staff. Peranan Admin ditetapkan oleh pentadbir sistem dalam database. |
+| BR2 | Tempahan 30 minit hingga 8 jam dan tidak boleh bermula pada masa lepas. |
+| BR3 | Satu tempahan ada paling banyak 1 bilik dan sebarang bilangan equipment (sekurang-kurangnya 1 resource). |
+| BR4 | Bilik tidak boleh ditempah jika tempahan lain berstatus pending atau approved bertindih, kecuali bahagian bilik tempahan itu ditolak. |
+| BR5 | Kuantiti equipment diminta kurang atau sama dengan jumlah unit tolak unit sudah ditempah pada julat masa itu. Unit yang belum dipulangkan selepas tempahan tamat kekal dikira dipinjam sehingga Admin Confirm Return. |
+| BR6 | Resource berstatus maintenance, damaged atau inactive tidak boleh ditempah. |
+| BR7 | Status keseluruhan dikira daripada bahagian (lihat FR9.6). Penolakan satu bahagian tidak menolak bahagian lain. |
+| BR8 | Penolakan wajib ada sebab. |
+| BR9 | Batal terus jika lebih 2 jam sebelum mula. Dalam 2 jam, Staff hantar permohonan dengan sebab dan Admin sahkan. Admin boleh batal bila-bila masa. |
+| BR10 | Waiting list FIFO. Bila slot kosong, orang pertama dimaklumkan dan ada 2 jam untuk claim, selepas itu entri tamat dan orang seterusnya dimaklumkan. |
+
+## 9. Kitar Status
+
+Tempahan: pending ke approved ke completed; pending ke rejected (semua bahagian ditolak); mana-mana status aktif (pending, approved) ke cancelled.
+Bahagian kelulusan: pending, approved, rejected (sebab wajib).
+Waiting list: waiting ke notified ke claimed; notified ke expired; waiting / notified ke left.
+Tiada kitar status akaun pengguna.
+
+## 10. Non-Functional Requirements
+
+- NFR1 Prestasi: Kalendar Week load kurang 2 saat dalam rangkaian biasa. Conflict check kurang 500ms.
+- NFR2 Keselamatan: Supabase RLS ON untuk semua table. Staff tak boleh baca butiran tempahan orang lain. Semua query ikut auth.uid(). Pengesahan identiti melalui Supabase Auth (emel dan kata laluan, di-hash oleh Supabase). Sistem tidak simpan kata laluan dalam table sendiri. Semua route dan Server Action semak peranan.
+- NFR3 Free Tier: Mesti muat dalam Supabase Free + Vercel Hobby. Elak query N+1. Realtime hanya untuk notifikasi / status tempahan. Elak cron berat.
+- NFR4 Responsive: Mobile 360px hingga desktop 1440px.
+- NFR5 Kebolehcapaian: Kontras ikut WCAG, semua butang ada label, fokus keyboard boleh guna.
+- NFR6 Kebolehpercayaan: Double-booking mesti mustahil di peringkat database, guna transaction + semakan overlap dalam Server Action, bukan frontend sahaja.
+
+## 11. Aliran Tempahan - Ringkasan
+
+1. Staff Sign in with RAC email (UC01). Profil Staff dicipta automatik jika kali pertama.
+2. Staff tengok Kalendar Week (UC06), klik slot kosong, isi borang bilik + equipment (UC03).
+3. Sistem semak availability (UC04). Jika overlap, block dan tawarkan Join Waiting List (UC05).
+4. Hantar: status pending, notifikasi ke Admin dan Staff (UC07).
+5. Admin lulus / tolak bahagian bilik dan bahagian equipment berasingan (UC09).
+6. Semua lulus: status approved, Staff dimaklumkan.
+7. Bila tempahan tamat, bilik completed. Equipment menunggu Confirm Return oleh Admin.
+8. Bila cancel / tolak: proses waiting list (UC05).
+9. Admin lihat laporan dan eksport CSV (UC10).
+
+## 12. Kriteria Penerimaan (Definition of Done)
+
+- Hanya emel @rac.gov.my boleh log masuk. Tiada halaman daftar. Profil Staff dicipta automatik.
+- Admin ditetapkan dalam database. Tiada /admin/users. Tiada peranan it_admin.
+- Tak boleh buat tempahan bertindih untuk resource yang sama, diuji dengan 2 tempahan serentak.
+- Tempahan campur bilik + equipment ada dua bahagian kelulusan dan status keseluruhan betul (BR7).
+- Staff hanya nampak Reserved untuk tempahan orang lain.
+- Rejection tanpa sebab ditolak oleh sistem.
+- Waiting list: orang pertama dapat notifikasi, ada 2 jam untuk claim, kemudian orang seterusnya.
+- Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
+- Hanya Admin boleh Confirm Return.
+- Resource bukan active tidak boleh ditempah (termasuk semakan di server).
+- 6 jenis notifikasi dalam sistem berfungsi, tiada emel dihantar.
+- Kalendar Week default, boleh tukar Day / Month.
+- Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.
+- Laporan dan CSV boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar (bukan nilai tetap 0), dan hanya Admin boleh akses.
+- Tiada kata laluan atau akaun demo hardcode dalam kod.
+
+## 13. Penilaian FYP
+
+Sistem mesti boleh ukur: masa nak siapkan satu tempahan, kadar double-booking sebelum vs selepas, masa approval purata, skor SUS. Sebab itu, simpan created_at, decided_at / approved_at, cancelled_at untuk setiap tempahan dan bahagian kelulusan.
+
+## 14. Andaian dan Risiko
+
+- Andaian: Semua Staff ada emel @rac.gov.my yang aktif.
+- Andaian: Senarai 10 bilik dan kuantiti equipment adalah nilai awal, Admin boleh betulkan dalam sistem.
+- Keputusan (v2.16): Log masuk emel dan kata laluan melalui Supabase Auth, menggantikan SSO Google Workspace (v2.11).
+- Risiko: Supabase Free Tier limit, mitigasi dengan query cekap dan gambar resource dimampat kurang 1MB.
+- Risiko: Tiada emel, jadi pengguna mesti buka sistem untuk lihat notifikasi. Mitigasi: loceng dengan badge belum dibaca yang jelas.
+
+## 15. Nota Penjajaran
+
+Ciri berikut dalam PRD ini tiada dalam prototaip / UCD (ditambah atas pilihan anda). Jika disahkan tidak perlu, buang supaya selaras dengan SRS:
+- Kalendar Day / Month (prototaip Week sahaja)
+- Dashboard Admin (FR11)
+- Carian dan tapis tempahan (FR3.4)
+- Gambar resource (pilihan) dan log aktiviti untuk audit, tidak dipaparkan (FR9.8)
+- Dark Mode (FR12.4)
+
+Perkara dalam kod Next.js sedia ada yang mesti diubah mengikut PRD ini: buang daftar akaun, kelulusan akaun (pending / suspended), /register, /admin/users, peranan it_admin, kelayakan admin demo hardcode dalam actions/auth.ts; tambah semakan peranan pada getReport dan exportReportCSV; gantikan doubleBookingCount = 0 dengan pengiraan sebenar; tambah semakan BR6 dalam createBooking.

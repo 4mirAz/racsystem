@@ -1,0 +1,268 @@
+# DESIGN_SYSTEM.md - Shared Resource Reservation System for RAC
+
+Versi: 2.0
+Sumber utama: PRD.md dan ARCHITECTURE.md
+UI dwibahasa BM / EN. Semua string dari messages/ms.json dan en.json. Jangan hardcode string dalam komponen.
+
+## 1. Prinsip Reka Bentuk
+
+1. Jelas dulu, cantik kemudian. Staff mesti nampak slot kosong dalam 3 saat.
+2. Satu skrin, satu tugas utama. Borang tempahan, kelulusan admin dan kalendar jangan campur.
+3. Warna bawa maksud status. Jangan guna warna sama untuk maksud berbeza.
+4. Mobile dulu untuk kalendar Day, desktop untuk Week. Julat 360px hingga 1440px.
+5. Boleh guna dengan keyboard sahaja. Semua butang ada label yang jelas.
+
+## 2. Palet Warna
+
+Guna CSS variables supaya Dark Mode hanya tukar nilai, bukan komponen.
+
+### Light Mode - Default
+
+| Token | Nilai | Guna untuk |
+| --- | --- | --- |
+| --background | #F8FAFC | Latar halaman |
+| --surface | #FFFFFF | Kad, dialog, jadual |
+| --surface-muted | #F1F5F9 | Latar sekunder, bar kalendar |
+| --border | #E2E8F0 | Garis kad dan input |
+| --text | #0F172A | Teks utama |
+| --text-muted | #64748B | Teks sekunder, label |
+| --primary | #1D4ED8 | Butang utama, pautan, aktif |
+| --primary-hover | #1E40AF | Hover butang utama |
+| --primary-soft | #DBEAFE | Latar lembut untuk pilihan aktif |
+| --success | #15803D | Approved, Completed, free now |
+| --warning | #B45309 | Pending, Notified, lewat |
+| --danger | #DC2626 | Rejected, Cancelled, ralat |
+| --info | #0284C7 | Reserved |
+
+### Dark Mode
+
+| Token | Nilai | Guna untuk |
+| --- | --- | --- |
+| --background | #0F172A | Latar halaman |
+| --surface | #1E293B | Kad, dialog, jadual |
+| --surface-muted | #334155 | Latar sekunder |
+| --border | #334155 | Garis kad dan input |
+| --text | #F8FAFC | Teks utama |
+| --text-muted | #94A3B8 | Teks sekunder |
+| --primary | #60A5FA | Butang utama |
+| --primary-hover | #93C5FD | Hover |
+| --primary-soft | #1E3A8A | Latar lembut |
+| --success | #4ADE80 | Approved |
+| --warning | #FBBF24 | Pending |
+| --danger | #F87171 | Rejected |
+| --info | #38BDF8 | Reserved |
+
+Kontras ikut WCAG. Teks utama atas latar mesti cukup jelas. Jangan guna teks kelabu cair atas latar putih.
+
+## 3. Tipografi
+
+- Font: Inter, fallback system-ui, sans-serif.
+- Tajuk halaman: 24px, semibold, untuk desktop. 20px untuk mobile.
+- Tajuk kad: 16px, semibold.
+- Teks badan: 14px, regular, line height 1.5.
+- Label borang: 13px, medium.
+- Teks kecil: 12px untuk bantuan, masa dan badge.
+- Nombor rujukan RAC-YYYY-XXXX guna font mono, 13px, semibold supaya senang salin.
+
+## 4. Layout
+
+### Header
+
+- Kiri: logo RAC ringkas + nama sistem Shared Resource Reservation
+- Tengah atau kanan: toggle BM / EN, toggle Light / Dark, loceng notifikasi dengan badge bilangan belum dibaca, menu pengguna dengan nama, peranan dan Sign Out
+- Tinggi 64px, sticky, latar surface, garis bawah border
+
+### Navigasi
+
+- Desktop: sidebar kiri atau top nav ikut kesesuaian. Pautan: Dashboard, Calendar, My Bookings, Resources, Waiting List, Notifications, Profile. Admin tambah: Approvals, Manage Resources, Reports.
+- Mobile: bottom nav atau hamburger. Kalendar auto Day view.
+- Pautan aktif guna primary-soft + teks primary + penunjuk kiri atau bawah.
+
+### Kandungan
+
+- Lebar maksimum 1280px, padding 16px mobile, 24px desktop.
+- Kad dengan radius 12px, border 1px, shadow lembut sahaja.
+- Jarak antara seksyen 24px.
+
+## 5. Komponen shadcn/ui Yang Dibenarkan
+
+Guna komponen ini sahaja bila boleh. Jangan cipta komponen baru yang sama fungsi.
+
+Button, Card, Dialog, Input, Select, Textarea, Badge, Tabs, Table, Calendar, Popover, Toast atau Sonner, DropdownMenu, Avatar, Skeleton, Alert, Separator, Switch, Tooltip.
+
+Butang:
+
+- Primary: latar primary, teks putih, radius 8px, tinggi 40px.
+- Secondary: latar surface, border, teks utama.
+- Danger: latar danger untuk Reject, Cancel dan Delete.
+- Ghost: untuk aksi kecil seperti View.
+- Disabled: untuk resource bukan active dan slot lepas.
+
+Borang:
+
+- Label atas input, mesej ralat merah di bawah input, contoh format di bawah input bila perlu.
+- Input fokus: garis primary + ring lembut.
+- Select untuk bilik, equipment dan status.
+
+## 6. Warna Status - Mesti Konsisten
+
+| Status | Badge | Warna Blok Kalendar |
+| --- | --- | --- |
+| pending | Kuning ambar, teks gelap | Latar ambar lembut, garis kiri ambar |
+| approved | Hijau | Latar hijau lembut, garis kiri hijau |
+| rejected | Merah | Latar merah lembut, teks merah gelap |
+| cancelled | Kelabu | Latar kelabu, teks dicoret |
+| completed | Hijau teal | Latar teal lembut |
+| waiting | Kelabu biru | Badge kelabu |
+| notified | Kuning ambar, berdenyut lembut | Badge kuning + baki masa |
+| claimed | Hijau | Badge hijau |
+| expired | Kelabu | Badge kelabu |
+| left | Kelabu cair | Badge kelabu cair |
+
+Jangan tukar warna status ikut suka. Warna yang sama mesti muncul di kalendar, My Bookings, Approvals dan Reports.
+
+## 7. Kalendar
+
+- Header kalendar: Previous, Today, Next, tajuk minggu atau bulan, pemilih Day / Week / Month, pemilih resource.
+- Grid masa 07:00 hingga 21:00. Garis merah untuk masa semasa. Masa lepas dikelabukan 40 peratus.
+- Blok tempahan: radius 8px, padding 8px, tajuk 13px semibold, masa 12px.
+- Staff: blok orang lain tunjuk Reserved sahaja, tiada nama dan tajuk, klik tunjuk pilihan Join Waiting List.
+- Staff: blok sendiri diserlahkan dengan garis tebal dan label My Booking.
+- Admin: blok tunjuk tajuk + peminta + resource.
+- Slot kosong akan datang: hover tunjuk latar primary-soft + kursor pointer. Klik buka borang dengan tarikh dan masa dah isi.
+- Mobile 360px: Day view sahaja, satu lajur, blok penuh lebar.
+- Desktop: Week view, 7 lajur.
+
+## 8. Borang Tempahan
+
+### Tempah bilik (halaman bilik)
+
+1. Maklumat bilik - nama, kapasiti, aras, kemudahan
+2. Jalur tarikh - 14 hari bermula hari ini, satu baris boleh skrol mendatar
+3. Grid slot masa - slot 30 minit 07:00 hingga 21:00. Kosong boleh dipilih, penuh tunjuk Reserved, masa lepas dikelabukan. Klik slot mula, kemudian slot tamat
+4. Add-on peralatan IT - butang Tambah Peralatan buka dialog dengan carian, stepper kuantiti dan baki unit. Yang dipilih tunjuk sebagai senarai padat
+5. Tajuk (wajib) dan Tujuan (pilihan)
+6. Ringkasan dan butang Hantar - melekat di sisi pada desktop
+
+### Tempah peralatan sahaja
+
+1. Tajuk - wajib
+2. Tujuan - pilihan, textarea
+3. Tarikh - date picker
+4. Masa Mula dan Masa Tamat - langkah 30 minit, papar tempoh automatik contoh 2 jam
+5. Peralatan - senarai padat yang dipilih + butang Tambah Peralatan (dialog sama seperti add-on), tunjuk baki unit contoh 3 / 5 units
+6. Ringkasan - equipment + tempoh + amaran konflik jika ada
+7. Butang Submit dan Cancel
+
+Jika konflik:
+
+- Kotak amaran merah: Schedule Conflict Detected!
+- Tunjuk sebab: bilik bertindih atau equipment tidak cukup
+- Butang Join Waiting List dan butang Ubah Masa
+
+## 9. Halaman Admin Approvals
+
+Satu senarai Perlu Tindakan (PRD v2.10) dengan penapis: Semua, Kelulusan, Permohonan Batal, Pulangan. Paling mendesak di atas.
+
+Kad tindakan:
+
+- Atas: label jenis (dengan ikon), tanda Lewat jika pulangan lewat, rujukan, tajuk, peminta + jabatan, tarikh dan masa
+- Permohonan batal dan pulangan lewat: garis kad warna warning
+- Tengah: kad bahagian bilik dan kad bahagian equipment, setiap satu ada status, keputusan dan butang Approve atau Reject Request
+- Bawah: sebab tolak, siapa dan bila buat keputusan, status pulangan
+
+Reject mesti buka dialog dengan textarea Rejection Reason wajib. Butang Confirm Reject dilumpuhkan selagi kosong.
+
+Equipment Returns:
+
+- Satu kad bagi setiap tempahan, senarai item equipment dengan nama dan kuantiti, tarikh sepatutnya pulang, tanda amaran jika lewat
+- Butang Confirm Return untuk setiap item. Hanya Admin nampak butang ini.
+
+## 10. My Bookings, Resources, Waiting List, Notifications
+
+### My Bookings
+
+- Tab: All, Pending Approval, Approved, Rejected, Cancelled, Completed
+- Carian ikut rujukan, tajuk dan resource
+- Tapis ikut tarikh dan jenis resource
+- Jadual: Rujukan, Tajuk, Tarikh Masa, Resource, Status, Tindakan View
+- Klik baris buka butiran penuh
+
+### Resources
+
+- Kad grid 2 lajur desktop, 1 lajur mobile
+- Kad tunjuk gambar pilihan, nama, kapasiti atau unit, lokasi, kemudahan, penunjuk free now atau busy now atau x/y units
+- Butang Book dan View Calendar
+- Tapis jenis dan carian nama
+
+### Waiting List
+
+- Senarai dengan resource, slot, kedudukan contoh Queue #2, status, baki masa untuk notified
+- Butang Claim and Book Now untuk notified, Leave Queue untuk waiting dan notified
+
+### Notifications
+
+- Senarai terbaru dahulu
+- Belum dibaca: latar primary-soft + titik biru + teks semibold
+- Sudah dibaca: latar biasa
+- Klik tandakan baca dan buka tempahan atau waiting list berkaitan
+- Butang Mark all as read di atas
+
+## 11. Dashboard Ringkas
+
+### Staff
+
+- Kad: Tempahan Akan Datang, Tempahan Menunggu, Notifikasi Terbaru
+- Senarai 5 teratas, pautan View All
+
+### Admin
+
+- Kad: Baris Gilir Kelulusan, Tempahan Hari Ini, Resource Dalam Penyelenggaraan, Waiting List Aktif
+- Setiap kad tunjuk nombor dan pautan ke halaman berkaitan
+
+## 12. Reports
+
+- Tapis bulan dan resource di atas
+- 6 kad penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend
+- Graf bar ringkas untuk trend 6 bulan
+- Butang Export Report (CSV) di kanan atas
+- Jadual ringkas dengan lajur: Rujukan, Tajuk, Peminta, Jabatan, Mula, Tamat, Status, Resource, Tarikh Cipta
+
+## 13. Keadaan Kosong, Loading dan Ralat
+
+- Kosong: ikon ringkas, tajuk Tiada tempahan lagi atau No bookings yet, teks bantuan, butang Buat Tempahan
+- Loading: skeleton untuk kad dan jadual, bukan spinner penuh halaman
+- Ralat: alert merah dengan mesej jelas dalam bahasa dipilih, butang Cuba Lagi
+- Tiada akses: mesej Anda tiada akses ke halaman ini, butang Kembali ke Calendar
+
+## 14. Kebolehcapaian
+
+- Semua butang ada label teks atau aria-label
+- Fokus keyboard nampak dengan ring primary
+- Kontras ikut WCAG AA
+- Input ada label yang dikaitkan dengan id
+- Dialog boleh tutup dengan Esc dan fokus kembali ke butang asal
+- Jangan guna warna sahaja untuk bezakan status. Tambah teks status dan ikon.
+
+## 15. Dwibahasa - Contoh Kunci
+
+Semua kunci dalam ms.json dan en.json. Contoh:
+
+- nav.calendar: Kalendar / Calendar
+- booking.title: Tajuk / Title
+- booking.submit: Hantar Tempahan / Submit Booking
+- booking.conflict: Schedule Conflict Detected! / Schedule Conflict Detected!
+- approval.approve: Lulus / Approve
+- approval.reject: Tolak / Reject
+- waiting.join: Join Waiting List / Join Waiting List
+- common.cancel: Batal / Cancel
+- common.save: Simpan / Save
+
+Jangan campur BM dan EN dalam satu ayat UI. Jika kunci tiada, fallback ke BM.
+
+## 16. Gambar
+
+- Gambar resource pilihan, nisbah 16:9, radius 12px
+- Jika tiada gambar, tunjuk placeholder dengan ikon bilik atau equipment dan nama
+- Mampat kurang 1MB sebelum upload
+- Alt text ikut nama resource dalam bahasa dipilih

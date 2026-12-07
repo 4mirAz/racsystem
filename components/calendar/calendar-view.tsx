@@ -1,0 +1,119 @@
+"use client";
+
+import { CircleAlert, Info } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+
+import { StatusBadge } from "@/components/bookings/status-badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ACTIVE_BOOKING_STATUSES, type Role } from "@/lib/constants";
+import { type CalendarScope, type CalendarView as View, calendarHref, visibleDays } from "@/lib/calendar-view";
+import type { LocalDate } from "@/lib/datetime";
+import type { CalendarEvent } from "@/lib/types";
+
+import { CalendarToolbar } from "./calendar-toolbar";
+import { MonthGrid } from "./month-grid";
+import { TimeGrid } from "./time-grid";
+import type { CalendarResourceOption } from "./types";
+import { useNow } from "./use-now";
+
+type CalendarViewProps = {
+  view: View;
+  isViewExplicit: boolean;
+  date: LocalDate;
+  today: LocalDate;
+  nowIso: string;
+  scope: CalendarScope;
+  selected: CalendarResourceOption | null; // null bila skop Semua bilik
+  resources: CalendarResourceOption[];
+  events: CalendarEvent[];
+  viewerRole: Role;
+};
+
+const MOBILE_QUERY = "(max-width: 767px)";
+
+export function CalendarView({
+  view,
+  isViewExplicit,
+  date,
+  today,
+  nowIso,
+  scope,
+  selected,
+  resources,
+  events,
+  viewerRole,
+}: CalendarViewProps) {
+  const t = useTranslations();
+  const router = useRouter();
+  const now = useNow(nowIso);
+  const rooms = resources.filter((option) => option.ref.type === "room");
+
+  // FR6.6: mobile 360px auto guna Day view jika pengguna belum pilih paparan
+  useEffect(() => {
+    if (!isViewExplicit && view !== "day" && window.matchMedia(MOBILE_QUERY).matches) {
+      router.replace(calendarHref("day", date, scope));
+    }
+  }, [isViewExplicit, view, date, scope, router]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <CalendarToolbar view={view} date={date} today={today} scope={scope} resources={resources} />
+
+      {selected && selected.status !== "active" && (
+        <Alert className="border-warning/40 bg-warning/10">
+          <CircleAlert aria-hidden />
+          <AlertTitle>{t("calendar.notBookableTitle")}</AlertTitle>
+          <AlertDescription>
+            {t("calendar.notBookable", { status: t(`resourceStatus.${selected.status}`) })}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {(viewerRole === "admin" || scope.type !== "room") && (
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {viewerRole === "admin"
+            ? t("calendar.adminNote")
+            : scope.type === "equipment"
+              ? t("calendar.equipmentNote")
+              : t("calendar.allRoomsNote")}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2" aria-label={t("calendar.legend")} role="group">
+        {ACTIVE_BOOKING_STATUSES.map((status) => (
+          <StatusBadge key={status} status={status} />
+        ))}
+        {viewerRole === "staff" && (
+          <span className="inline-flex h-5 items-center rounded-4xl px-2 text-xs font-medium ring-2 ring-primary">
+            {t("calendar.myBooking")}
+          </span>
+        )}
+      </div>
+
+      {view === "month" ? (
+        <MonthGrid
+          days={visibleDays("month", date)}
+          monthKey={date.slice(0, 7)}
+          today={today}
+          events={events}
+          scope={scope}
+          rooms={rooms}
+        />
+      ) : (
+        <TimeGrid
+          days={visibleDays(view, date)}
+          today={today}
+          now={now}
+          events={events}
+          scope={scope}
+          selected={selected}
+          rooms={rooms}
+          viewerRole={viewerRole}
+        />
+      )}
+    </div>
+  );
+}

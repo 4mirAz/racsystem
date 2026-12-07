@@ -1,0 +1,160 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Token warna ikut DESIGN_SYSTEM.md Section 2 dan 6.
+ * Nama shadcn (background, card, muted...) dipetakan ke token DESIGN_SYSTEM
+ * supaya komponen shadcn ikut palet RAC tanpa ubah API komponen.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--primary-soft);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--danger);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  /* Warna status - DESIGN_SYSTEM Section 6. Guna di kalendar, My Bookings, Approvals, Reports. */
+  --color-status-pending: var(--warning);
+  --color-status-approved: var(--success);
+  --color-status-rejected: var(--danger);
+  --color-status-cancelled: var(--status-gray);
+  --color-status-completed: var(--status-teal);
+  --color-status-waiting: var(--status-slate);
+  --color-status-notified: var(--warning);
+  --color-status-claimed: var(--success);
+  --color-status-expired: var(--status-gray);
+  --color-status-left: var(--status-gray-light);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Butang dan input 8px, kad 12px - DESIGN_SYSTEM Section 4 dan 5 */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1e40af;
+  --primary-soft: #dbeafe;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --info: #0284c7;
+
+  /* Status tanpa token khas dalam Section 2: kelabu, kelabu biru, teal */
+  --status-gray: #64748b;
+  --status-gray-light: #94a3b8;
+  --status-slate: #475569;
+  --status-teal: #0f766e;
+}
+
+.dark {
+  --background: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #334155;
+  --border: #334155;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --primary: #60a5fa;
+  --primary-foreground: #0f172a;
+  --primary-hover: #93c5fd;
+  --primary-soft: #1e3a8a;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #38bdf8;
+
+  --status-gray: #94a3b8;
+  --status-gray-light: #64748b;
+  --status-slate: #cbd5e1;
+  --status-teal: #2dd4bf;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground text-sm leading-normal;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Kawalan yang boleh diklik tunjuk pointer; yang dilumpuhkan tunjuk not-allowed */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"]:not([data-disabled]),
+  [role="option"]:not([data-disabled]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Hormati tetapan sistem: matikan animasi dan peralihan bila pengguna minta kurang gerakan */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

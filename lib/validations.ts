@@ -1,0 +1,176 @@
+import { z } from "zod";
+
+import {
+  ALLOWED_EMAIL_DOMAIN,
+  BOOKING_MAX_MINUTES,
+  BOOKING_MIN_MINUTES,
+  LOCALES,
+  MAX_BOOKING_DATES,
+  REFRESHMENT_PROVIDERS,
+  RESOURCE_STATUSES,
+  THEMES,
+  TIME_STEP_MINUTES,
+} from "@/lib/constants";
+import { isLocalDate, localToInstant, toLocalDate } from "@/lib/datetime";
+
+// Dikongsi oleh borang (klien) dan Server Action (server). Server sentiasa validasi semula.
+
+// BR1: hanya emel @rac.gov.my. Huruf besar kecil diabaikan, mesti ada satu @ sahaja.
+export function isRacEmail(email: string | null | undefined): boolean {
+  const normalized = email?.trim().toLowerCase() ?? "";
+  const localPart = normalized.slice(0, -ALLOWED_EMAIL_DOMAIN.length);
+  return (
+    normalized.endsWith(ALLOWED_EMAIL_DOMAIN) &&
+    localPart.length > 0 &&
+    !localPart.includes("@") &&
+    !/\s/.test(localPart)
+  );
+}
+
+export const TITLE_MAX_LENGTH = 150;
+export const PURPOSE_MAX_LENGTH = 1000;
+export const MAX_EQUIPMENT_LINES = 20;
+
+const minutesOfDay = z
+  .number()
+  .int()
+  .min(0)
+  .max(24 * 60)
+  .refine((value) => value % TIME_STEP_MINUTES === 0);
+
+export const bookingRequestSchema = z.object({
+  title: z.string().max(TITLE_MAX_LENGTH),
+  purpose: z.string().max(PURPOSE_MAX_LENGTH),
+  date: z.string().refine(isLocalDate),
+  startMinutes: minutesOfDay,
+  endMinutes: minutesOfDay,
+  roomId: z.uuid().nullable(),
+  refreshmentProvider: z.enum(REFRESHMENT_PROVIDERS).nullable().optional(), // FR3.9
+  equipment: z
+    .array(z.object({ equipmentId: z.uuid(), quantity: z.number().int().min(1).max(999) }))
+    .max(MAX_EQUIPMENT_LINES),
+});
+
+export type BookingRequest = z.infer<typeof bookingRequestSchema>;
+
+// FR3.8: slot dan sumber yang sama untuk beberapa tarikh unik; setiap tarikh disemak sebagai tempahan biasa
+export const batchBookingRequestSchema = bookingRequestSchema
+  .omit({ date: true })
+  .extend({ dates: z.array(z.string().refine(isLocalDate)).min(1).max(MAX_BOOKING_DATES) })
+  .refine((request) => new Set(request.dates).size === request.dates.length);
+export type BatchBookingRequest = z.infer<typeof batchBookingRequestSchema>;
+
+export type BookingField = "title" | "date" | "time" | "resources";
+
+export type BookingRuleError = { field: BookingField; messageKey: BookingErrorKey };
+
+export type BookingErrorKey =
+  | "titleRequired"
+  | "datePast"
+  | "startPast"
+  | "endBeforeStart"
+  | "durationTooShort"
+  | "durationTooLong"
+  | "resourceRequired";
+
+// FR3.2: pulangkan ralat pertama sahaja supaya mesej ikut urutan PRD.
+// Availability (UC04) disemak selepas ini.
+export function checkBookingRules(request: BookingRequest, now: Date): BookingRuleError | null {
+  if (request.title.trim().length === 0) {
+    return { field: "title", messageKey: "titleRequired" };
+  }
+
+  if (request.date < toLocalDate(now)) {
+    return { field: "date", messageKey: "datePast" };
+  }
+  if (localToInstant(request.date, request.startMinutes) <= now) {
+    return { field: "time", messageKey: "startPast" };
+  }
+
+  const duration = request.endMinutes - request.startMinutes;
+  if (duration <= 0) {
+    return { field: "time", messageKey: "endBeforeStart" };
+  }
+  if (duration < BOOKING_MIN_MINUTES) {
+    return { field: "time", messageKey: "durationTooShort" };
+  }
+  if (duration > BOOKING_MAX_MINUTES) {
+    return { field: "time", messageKey: "durationTooLong" };
+  }
+
+  // BR3: paling banyak 1 bilik (roomId tunggal), sekurang-kurangnya 1 resource
+  if (request.roomId === null && request.equipment.length === 0) {
+    return { field: "resources", messageKey: "resourceRequired" };
+  }
+
+  return null;
+}
+
+// FR2.1: nama penuh min 2 aksara. Emel dan peranan tiada di sini kerana tidak boleh diubah.
+export const profileUpdateSchema = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  department: z.string().trim().max(100),
+  phone: z.string().trim().regex(/^[0-9+\-\s]{0,20}$/),
+  language: z.enum(LOCALES),
+  theme: z.enum(THEMES),
+});
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
+
+// FR8.2: nama wajib, kapasiti / jumlah unit integer lebih 0, status wajib
+const resourceBase = {
+  id: z.uuid().nullable(),
+  name: z.string().trim().min(1).max(100),
+  status: z.enum(RESOURCE_STATUSES),
+};
+export const resourceFormSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...resourceBase,
+    type: z.literal("room"),
+    capacity: z.number().int().min(1).max(1000),
+    floor: z.number().int().min(1).max(4),
+    location: z.string().trim().max(100),
+    facilities: z.array(z.string().trim().min(1).max(50)).max(20),
+  }),
+  z.object({
+    ...resourceBase,
+    type: z.literal("equipment"),
+    totalUnits: z.number().int().min(1).max(1000),
+    specs: z.string().trim().max(300),
+  }),
+]);
+export type ResourceForm = z.infer<typeof resourceFormSchema>;
+
+// ---------------------------------------------------------------------------
+// Input Server Action aliran kerja (Fasa 3 dan 4).
+// ---------------------------------------------------------------------------
+const reasonText = z.string().trim().max(1000);
+
+// FR9.1 / BR8: sebab wajib untuk tolak disemak dalam action dan di database
+export const decideSectionSchema = z.object({
+  sectionId: z.uuid(),
+  decision: z.enum(["approved", "rejected"]),
+  reason: reasonText,
+});
+
+// BR9: batal, mohon batal, dan Admin sahkan batal
+export const reservationReasonSchema = z.object({ reservationId: z.uuid(), reason: reasonText });
+
+export const confirmReturnSchema = z.object({ itemId: z.uuid() });
+
+// FR5.1: satu entri bagi setiap resource
+export const waitingListJoinSchema = z.object({
+  date: z.string().refine(isLocalDate),
+  startMinutes: z.number().int().min(0).max(24 * 60),
+  endMinutes: z.number().int().min(0).max(24 * 60),
+  resources: z
+    .array(z.object({ type: z.enum(["room", "equipment"]), id: z.uuid() }))
+    .min(1)
+    .max(MAX_EQUIPMENT_LINES + 1),
+});
+
+export const waitingListActionSchema = z.object({ entryId: z.uuid(), action: z.enum(["claim", "leave"]) });
+
+// null = tandakan semua
+export const markNotificationsSchema = z.object({ notificationId: z.uuid().nullable() });
+
+export const deactivateResourceSchema = z.object({ type: z.enum(["room", "equipment"]), id: z.uuid() });

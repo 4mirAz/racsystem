@@ -1,0 +1,26 @@
+-- Seed awal ikut DATABASE.md Section 3, 4 dan 14.
+-- Idempotent: boleh dijalankan semula tanpa cipta pendua dan tanpa tulis ganti perubahan Admin.
+-- Tiada seed pengguna, tiada tempahan demo, tiada akaun demo.
+
+insert into public.rooms (code, name, capacity, floor, location, facilities)
+values
+  ('BM-01', 'Bilik Mesyuarat 1', 6, 1, 'Aras 1', array['Whiteboard', 'TV']),
+  ('BM-02', 'Bilik Mesyuarat 2', 8, 1, 'Aras 1', array['Whiteboard']),
+  ('BM-03', 'Bilik Mesyuarat 3', 8, 2, 'Aras 2', array['Whiteboard', 'TV']),
+  ('BM-04', 'Bilik Mesyuarat 4', 10, 2, 'Aras 2', array['Whiteboard', 'TV']),
+  ('BM-05', 'Bilik Mesyuarat 5', 10, 2, 'Aras 2', array['TV']),
+  ('BM-06', 'Bilik Mesyuarat 6', 12, 3, 'Aras 3', array['Whiteboard', 'TV', 'Sidang video']),
+  ('BM-07', 'Bilik Mesyuarat 7', 12, 3, 'Aras 3', array['Whiteboard']),
+  ('BM-08', 'Bilik Mesyuarat 8', 20, 3, 'Aras 3', array['Whiteboard', 'TV', 'Sistem PA']),
+  ('BM-09', 'Bilik Mesyuarat 9', 30, 4, 'Aras 4', array['TV', 'Sistem PA', 'Sidang video']),
+  ('BM-10', 'Bilik Mesyuarat 10 / Dewan', 50, 4, 'Aras 4', array['Pentas', 'Sistem PA', 'Projektor siling'])
+on conflict (code) do nothing;
+
+insert into public.equipments (name, total_units, specs)
+values
+  ('Projector', 5, 'HDMI, 3500 lumen'),
+  ('Laptop', 8, 'Windows 11, Microsoft Office'),
+  ('Kamera', 3, 'DSLR dengan tripod'),
+  ('Green Screen', 2, '2m x 2.5m, dengan rangka'),
+  ('Lampu / Lighting Kit', 4, 'Set 3 lampu LED')
+on conflict (name) do nothing;

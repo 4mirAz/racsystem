@@ -1,0 +1,376 @@
+# DATABASE.md - Shared Resource Reservation System for RAC
+
+Versi: 2.0
+Sumber utama: PRD.md dan ARCHITECTURE.md
+Database: Supabase Postgres. Semua masa simpan sebagai timestamptz UTC.
+
+## 1. Ringkasan Table
+
+| Table | Tujuan |
+| --- | --- |
+| profiles | Profil pengguna, peranan staff atau admin |
+| rooms | 10 Bilik Mesyuarat |
+| equipments | Peralatan IT |
+| reservations | Tempahan utama |
+| approval_sections | Bahagian kelulusan bilik dan equipment |
+| reservation_items | Butiran resource dalam tempahan + status pulangan |
+| waiting_list | Senarai menunggu FIFO |
+| notifications | Notifikasi dalam sistem sahaja |
+| activity_logs | Log aktiviti ringkas |
+
+Tiada table users tambahan. Tiada table untuk kelulusan akaun. Tiada table untuk peranan it_admin.
+
+## 2. profiles
+
+Dicipta automatik oleh trigger handle_new_user bila akaun dicipta dalam Supabase Auth (PRD v2.16).
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK | FK ke auth.users.id |
+| email | text unique not null | Mesti berakhir @rac.gov.my, baca sahaja di UI |
+| full_name | text not null | Min 2 aksara |
+| department | text | Boleh kosong pada awal, boleh edit |
+| phone | text nullable | Pilihan |
+| language | text not null default ms | ms atau en |
+| theme | text not null default light | light atau dark |
+| role | text not null default staff | staff atau admin sahaja |
+| created_at | timestamptz default now() | |
+| updated_at | timestamptz default now() | |
+
+Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI untuk ubah peranan.
+
+## 3. rooms - Seed 10 Bilik
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| code | text unique not null | BM-01 hingga BM-10 |
+| name | text not null | Contoh: Bilik Mesyuarat 1 |
+| capacity | int not null | Lebih 0 |
+| floor | int not null | 1 hingga 4 |
+| location | text | Contoh: Aras 2, Blok A |
+| facilities | text[] default {} | Contoh: whiteboard, TV |
+| image_url | text nullable | Pilihan, kurang 1MB selepas mampat |
+| status | text not null default active | active, maintenance, damaged, inactive |
+| created_at | timestamptz default now() | |
+| updated_at | timestamptz default now() | |
+
+Seed awal:
+
+| Code | Nama | Kapasiti | Nota |
+| --- | --- | --- | --- |
+| BM-01 | Bilik Mesyuarat 1 | 6 | Kecil |
+| BM-02 | Bilik Mesyuarat 2 | 8 | Kecil |
+| BM-03 | Bilik Mesyuarat 3 | 8 | Kecil |
+| BM-04 | Bilik Mesyuarat 4 | 10 | Sederhana |
+| BM-05 | Bilik Mesyuarat 5 | 10 | Sederhana |
+| BM-06 | Bilik Mesyuarat 6 | 12 | Sederhana |
+| BM-07 | Bilik Mesyuarat 7 | 12 | Sederhana |
+| BM-08 | Bilik Mesyuarat 8 | 20 | Besar |
+| BM-09 | Bilik Mesyuarat 9 | 30 | Besar |
+| BM-10 | Bilik Mesyuarat 10 / Dewan | 50 | Dewan |
+
+Padam = soft delete. Status jadi inactive supaya sejarah kekal.
+
+## 4. equipments - Seed Peralatan IT
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| name | text unique not null | Projector, Laptop, Kamera, Green Screen, Lampu |
+| total_units | int not null | Lebih 0 |
+| specs | text | Spesifikasi ringkas |
+| image_url | text nullable | Pilihan, kurang 1MB |
+| status | text not null default active | active, maintenance, damaged, inactive |
+| created_at | timestamptz default now() | |
+| updated_at | timestamptz default now() | |
+
+Seed awal:
+
+| Nama | Kuantiti Awal | Unit |
+| --- | --- | --- |
+| Projector | 5 | unit |
+| Laptop | 8 | unit |
+| Kamera | 3 | unit |
+| Green Screen | 2 | unit |
+| Lampu / Lighting Kit | 4 | set |
+
+Kuantiti tersedia dikira: total_units tolak jumlah unit dalam tempahan aktif yang bertindih dan belum dipulangkan. Jangan simpan baki sebagai lajur tetap.
+
+## 5. reservations
+
+Satu tempahan ada paling banyak 1 bilik dan sebarang bilangan equipment, sekurang kurangnya 1 resource.
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| reference_number | text unique not null | Format RAC-YYYY-XXXX, contoh RAC-2026-0042 |
+| requester_id | uuid not null FK profiles.id | |
+| title | text not null | Tajuk tempahan |
+| purpose | text nullable | Tujuan |
+| refreshment_provider | text nullable, check in ('admin_unit','finance_unit','property_unit','development_unit','meeting_secretariat') | Makan/Minum disediakan oleh (PRD FR3.9). Mesti null jika tempahan tiada bilik |
+| start_at | timestamptz not null | |
+| end_at | timestamptz not null | end_at lebih besar dari start_at, tempoh 30 minit hingga 8 jam |
+| batch_id | uuid nullable | Sama untuk tempahan yang dihantar bersama (PRD FR3.8). Null untuk tempahan satu tarikh |
+| status | text not null default pending | pending, approved, rejected, cancelled, completed |
+| cancel_reason | text nullable | Sebab batal terus atau sebab Admin batal |
+| cancel_request_reason | text nullable | Sebab mohon batal kurang 2 jam |
+| cancel_requested_at | timestamptz nullable | Bila mohon batal dihantar |
+| cancelled_at | timestamptz nullable | Untuk ukur FYP |
+| cancelled_by | uuid nullable FK profiles.id | |
+| created_at | timestamptz default now() | Untuk ukur masa booking dan approval |
+| updated_at | timestamptz default now() | |
+
+Status keseluruhan dikira dari approval_sections, lihat BR7 di PRD:
+
+- Ada bahagian pending jadi pending
+- Semua bahagian sudah diputuskan dan sekurang-kurangnya satu approved jadi approved
+- Semua bahagian rejected jadi rejected
+- Penolakan satu bahagian tidak menolak bahagian lain (PRD v2.1)
+
+Cancelled dan completed ditetapkan oleh aliran batal dan pulangan, bukan oleh approval_sections.
+
+## 6. approval_sections
+
+Satu bahagian untuk bilik jika ada bilik, satu bahagian untuk equipment jika ada equipment. Tempahan campur ada 2 baris.
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| reservation_id | uuid not null FK reservations.id | |
+| section_type | text not null | room atau equipment |
+| status | text not null default pending | pending, approved, rejected |
+| decided_by | uuid nullable FK profiles.id | Siapa buat keputusan |
+| decided_at | timestamptz nullable | Untuk Average Approval Time |
+| rejection_reason | text nullable | Wajib jika rejected, ikut BR8 |
+| decision_note | text nullable | Nota pilihan untuk approved |
+| created_at | timestamptz default now() | |
+| updated_at | timestamptz default now() | |
+
+Constraint: unique(reservation_id, section_type). Satu tempahan tidak boleh ada dua section bilik.
+
+## 7. reservation_items
+
+Butiran setiap resource dalam tempahan. Untuk pulangan equipment.
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| reservation_id | uuid not null FK reservations.id | |
+| resource_type | text not null | room atau equipment |
+| room_id | uuid nullable FK rooms.id | Wajib jika resource_type room |
+| equipment_id | uuid nullable FK equipments.id | Wajib jika resource_type equipment |
+| quantity | int not null default 1 | Bilik sentiasa 1. Equipment 1 hingga baki tersedia |
+| return_status | text not null default not_required | not_required, pending, returned |
+| returned_at | timestamptz nullable | |
+| returned_confirmed_by | uuid nullable FK profiles.id | Hanya Admin |
+| created_at | timestamptz default now() | |
+
+Peraturan pulangan:
+
+- Item bilik: return_status sentiasa not_required. Bilik tiada proses pulangan.
+- Item equipment: return_status mula pending jika tempahan diluluskan. Bila Admin tekan Confirm Return, jadi returned.
+- Bila semua item equipment returned dan tempahan sudah tamat, reservation status jadi completed.
+- Tempahan bilik sahaja jadi completed bila masa tamat lepas.
+
+## 8. waiting_list
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| user_id | uuid not null FK profiles.id | |
+| resource_type | text not null | room atau equipment |
+| room_id | uuid nullable FK rooms.id | |
+| equipment_id | uuid nullable FK equipments.id | |
+| desired_start_at | timestamptz not null | Slot diingini |
+| desired_end_at | timestamptz not null | |
+| desired_quantity | int not null default 1 | Untuk equipment |
+| desired_title | text nullable | Tajuk cadangan untuk isi borang claim |
+| status | text not null default waiting | waiting, notified, claimed, expired, left |
+| notified_at | timestamptz nullable | |
+| expires_at | timestamptz nullable | notified_at + 2 jam |
+| claimed_at | timestamptz nullable | |
+| created_at | timestamptz default now() | Asas FIFO |
+| updated_at | timestamptz default now() | |
+
+Constraint: slot sama tidak boleh disertai dua kali oleh pengguna sama selagi status waiting atau notified. Guna unique separa atau semakan di Server Action.
+
+Kedudukan queue dikira ikut created_at dalam kumpulan resource + slot yang sama.
+
+## 9. notifications
+
+Dalam sistem sahaja. Tiada emel.
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| recipient_id | uuid not null FK profiles.id | |
+| type | text not null | 6 jenis sahaja, lihat bawah |
+| reservation_id | uuid nullable FK reservations.id | |
+| waiting_list_id | uuid nullable FK waiting_list.id | |
+| title_ms | text not null | |
+| title_en | text not null | |
+| message_ms | text not null | |
+| message_en | text not null | |
+| is_read | boolean not null default false | |
+| created_at | timestamptz default now() | |
+
+6 jenis sahaja:
+
+| Jenis | Penerima | Pencetus |
+| --- | --- | --- |
+| booking_submitted | Admin dan peminta | Tempahan baharu dihantar |
+| booking_approved | Peminta | Satu bahagian diluluskan |
+| booking_rejected | Peminta | Satu bahagian ditolak dengan sebab |
+| booking_cancelled | Peminta | Tempahan dibatalkan |
+| cancel_request | Admin | Staff mohon batal kurang 2 jam |
+| waiting_list_available | Pengguna waiting list | Slot kosong, 2 jam untuk claim |
+
+## 10. activity_logs
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| actor_id | uuid not null FK profiles.id | Siapa buat |
+| action | text not null | Contoh: booking_created, section_approved, section_rejected, booking_cancelled, cancel_requested, return_confirmed, resource_created |
+| reservation_id | uuid nullable FK reservations.id | |
+| section_id | uuid nullable FK approval_sections.id | |
+| waiting_list_id | uuid nullable FK waiting_list.id | |
+| details | jsonb nullable | Nota ringkas, sebab tolak, kuantiti |
+| created_at | timestamptz default now() | |
+
+Admin boleh lihat senarai ringkas. Staff tidak nampak log orang lain.
+
+## 11. Fungsi dan Trigger Penting
+
+### handle_new_user()
+
+Trigger pada auth.users selepas insert. Cipta baris profiles dengan email dari new.email, full_name dari metadata atau bahagian sebelum @, role staff, language ms, theme light. Jika email bukan @rac.gov.my, jangan cipta profil dan sesi mesti ditamatkan di lapisan aplikasi.
+
+### generate_reference_number()
+
+Jana RAC-YYYY-XXXX. YYYY tahun semasa dari created_at. XXXX nombor urutan bermula 0001 untuk tahun itu, dengan pad 4 digit. Mesti unik dan selamat untuk panggilan serentak. Guna transaction dan lock atau sequence ikut tahun.
+
+### check_room_conflict(p_room_id, p_start, p_end, p_exclude_reservation_id)
+
+Pulangkan true jika wujud reservation_items bilik yang sama dengan reservation status dalam pending, approved, approval_sections bilik tempahan itu bukan rejected, dan overlap [mula, tamat). Formula overlap: start_at lebih kecil dari p_end DAN end_at lebih besar dari p_start. Guna [mula, tamat), jadi tempahan tamat tepat 10:00 dan mula 10:00 tidak dikira konflik.
+
+### check_equipment_available(p_equipment_id, p_start, p_end, p_exclude_reservation_id)
+
+Kira unit sudah ditempah: SUM quantity dari reservation_items equipment yang sama, reservation status aktif, approval_sections equipment tempahan itu bukan rejected, return_status bukan returned, dan overlap masa. Item dengan return_status pending yang end_at sudah lepas dianggap masih dipinjam (end dikira tiada had) sehingga Confirm Return (BR5, PRD v2.5). Baki = total_units tolak sudah ditempah. Pulangkan baki.
+
+### recalculate_reservation_status(p_reservation_id)
+
+Baca semua approval_sections untuk tempahan. Kira ikut BR7. Jangan ubah status jika reservation sudah cancelled atau completed.
+
+### process_waiting_list(p_resource_type, p_room_id, p_equipment_id, p_start, p_end)
+
+Cari entri waiting pertama untuk resource dan slot yang sepadan. Jika ada, ubah ke notified, set notified_at = now(), expires_at = now() + 2 jam, cipta notification waiting_list_available. Jika entri notified sudah lepas expires_at, tandakan expired dan proses orang seterusnya.
+
+Semua fungsi di atas mesti dipanggil dari Server Action dalam transaction, bukan dari frontend.
+
+### list_holdings(p_from, p_to) - Fasa 2
+
+Senarai item yang memegang slot dalam [p_from, p_to), termasuk peralatan lewat dipulangkan (BR5 v2.5).
+- Pegang slot bermaksud tempahan pending atau approved, dan bahagian resource itu bukan rejected.
+- Satu sumber untuk kalendar, availability dan status semasa katalog.
+- Ia security definer. Untuk tempahan orang lain, reservation_id, reference_number, title, requester_name dan requester_department dipulangkan null kecuali kepada Admin. Staff hanya nampak Reserved (FR6.4).
+
+### create_reservations(p_booking jsonb) - Fasa 2
+
+Cipta satu tempahan bagi setiap slot dalam satu transaction (FR3, FR3.8). Langkah:
+- Semak peminta ialah Staff, tajuk, 1 hingga 10 slot, BR2, BR6, refreshment_provider hanya dengan bilik, dan satu baris bagi setiap peralatan.
+- Kunci advisory bagi setiap bilik dan peralatan, ikut susunan tetap. Dua tempahan serentak untuk resource sama diproses satu demi satu (BR4, BR5).
+- Semak semua slot dahulu, kemudian cipta reservations, approval_sections, reservation_items, activity_logs dan notifikasi booking_submitted kepada peminta dan semua Admin.
+- Slot lebih dari satu berkongsi batch_id.
+- Ralat: RAC_NOT_STAFF, RAC_INVALID, RAC_PAST, RAC_DURATION, RAC_NOT_ACTIVE, RAC_CONFLICT.
+- Bila RAC_CONFLICT, Server Action tulis activity_logs booking_conflict supaya Booking Conflict Rate dikira dari data sebenar (FR10.2).
+
+### Fungsi aliran kerja - Fasa 3 dan 4
+
+Fail `20261209000200_workflow_functions.sql`. Semua security definer, semak peranan sendiri, tulis activity_logs dan notifikasi dalam satu transaction.
+
+| Fungsi | Siapa | Peraturan |
+|---|---|---|
+| decide_section(p_section_id, p_decision, p_reason) | Admin | FR9.1, BR7, BR8. Tolak tanpa sebab: RAC_REASON_REQUIRED. Bahagian ditolak bebaskan slot kepada waiting list. Pulangkan status keseluruhan. |
+| cancel_booking(p_reservation_id, p_reason) | Staff pemilik | BR9: lebih 2 jam sebelum mula. Jika tidak: RAC_MUST_REQUEST. |
+| request_cancellation(p_reservation_id, p_reason) | Staff pemilik | BR9: sebab wajib, notifikasi cancel_request kepada semua Admin. |
+| admin_cancel(p_reservation_id, p_reason) | Admin | FR9.2: sahkan permohonan atau batal tempahan aktif. Sebab ambil dari permohonan jika kosong. |
+| confirm_return(p_item_id) | Admin | FR9.3: rekod pemulangan. Semua pulang dan tamat: completed. Proses waiting list peralatan. |
+| join_waiting_list(p_start, p_end, p_resources) | Staff | FR5.1: satu entri bagi setiap resource, entri aktif sama tidak digandakan. |
+| waiting_list_action(p_entry_id, p_action) | Staff pemilik | FR5.4, FR5.5: claim (notified dan belum tamat) atau leave. Leave semasa notified: orang seterusnya dimaklumkan. |
+| my_waiting_list_positions() | Staff | Kedudukan FIFO entri sendiri tanpa dedahkan entri orang lain. |
+| run_maintenance() | Sesiapa yang login | Proses malas: notified lepas 2 jam jadi expired dan orang seterusnya dimaklumkan (BR10). Tempahan approved yang tamat tanpa peralatan belum pulang jadi completed (FR9.3, FR9.4). Dipanggil dari layout, paling kerap sekali seminit. |
+
+Pembantu dalaman, tiada hak laksana untuk client: rac_notify, rac_release_reservation, rac_cancel_reservation.
+
+Ralat tambahan: RAC_NOT_ADMIN, RAC_NO_ACCESS, RAC_REASON_REQUIRED, RAC_ALREADY_DECIDED, RAC_NOT_CANCELLABLE, RAC_MUST_REQUEST, RAC_ALREADY_RETURNED, RAC_NOT_CLAIMABLE, RAC_NOT_IN_QUEUE.
+
+### Fungsi bantuan (Fasa 1)
+
+- is_admin(): true jika auth.uid() ada peranan admin dalam profiles. Diguna oleh semua polisi RLS.
+- set_updated_at(): trigger kemas kini updated_at.
+- set_reference_number(): trigger sebelum insert reservations, panggil generate_reference_number jika reference_number kosong.
+- hook_restrict_rac_domain(event): Supabase Auth Hook Before User Created. Tolak emel bukan @rac.gov.my dengan http 403.
+
+Nota pelaksanaan:
+
+- generate_reference_number guna pg_advisory_xact_lock ikut tahun (waktu Asia/Kuala_Lumpur). Ia security definer supaya kiraan nampak semua tempahan.
+- check_room_conflict, check_equipment_available dan process_waiting_list ialah security definer supaya Staff boleh semak slot tanpa baca butiran tempahan orang lain. Fungsi ini pulangkan boolean, nombor atau id sahaja.
+- recalculate_reservation_status ialah security invoker. Hanya Admin lulus RLS update. Ia juga tukar return_status item equipment ke pending bila bahagian equipment diluluskan.
+- process_waiting_list semak semula slot sebelum memaklumkan, dan tunggu jika masih ada entri notified yang belum tamat untuk slot bertindih.
+
+## 12. Index
+
+Buat index untuk prestasi:
+
+- reservations(requester_id, created_at)
+- reservations(start_at, end_at, status)
+- reservation_items(room_id), reservation_items(equipment_id), reservation_items(reservation_id)
+- approval_sections(reservation_id)
+- waiting_list(user_id, status), waiting_list(room_id, equipment_id, status, created_at)
+- notifications(recipient_id, is_read, created_at)
+- activity_logs(reservation_id, created_at)
+- rooms(status), equipments(status)
+
+## 13. Row Level Security - Ringkasan
+
+RLS ON untuk semua table. Pola asas:
+
+- profiles: pengguna boleh baca profil sendiri. Admin boleh baca semua profil untuk papar nama peminta dan jabatan. Pengguna boleh kemas kini profil sendiri sahaja, kecuali role dan email yang tidak boleh diubah dari client.
+- rooms, equipments: semua pengguna login boleh baca yang status bukan inactive untuk katalog. Hanya admin boleh insert, update, delete soft.
+- reservations: peminta boleh baca tempahan sendiri. Admin boleh baca semua. Staff tidak boleh baca tempahan orang lain. Insert hanya pemilik. Update hanya melalui Server Action yang semak peranan.
+- approval_sections, reservation_items: ikut akses reservation induk. Staff hanya nampak item tempahan sendiri. Admin nampak semua.
+- waiting_list: pengguna boleh baca dan urus entri sendiri sahaja. Admin boleh baca untuk kiraan dashboard.
+- notifications: recipient sahaja boleh baca dan tandakan baca. Tiada orang lain boleh baca.
+- activity_logs: admin boleh baca semua. Staff boleh baca log tempahan sendiri sahaja jika perlu, jika tidak, admin sahaja.
+
+Semua polisi mesti guna auth.uid() dan semakan role dari profiles, bukan dari JWT sahaja.
+
+Tambahan pelaksanaan (Fasa 1):
+
+- anon tiada hak pada mana-mana table.
+- Hak lajur: profiles hanya full_name, department, phone, language, theme boleh dikemas kini oleh pengguna. notifications hanya is_read. waiting_list hanya status (left atau claimed) dan claimed_at.
+- Tiada delete dari client pada mana-mana table.
+- Kekangan database: BR2 (tempoh), BR3 (unique index satu bilik), BR8 (sebab tolak), refreshment_provider, satu entri aktif waiting list bagi setiap pengguna dan slot.
+- Fail SQL: supabase/migrations/ (skema, fungsi, RLS) dan supabase/seed.sql. Langkah pasang dalam supabase/SETUP.md.
+
+## 14. Seed Data
+
+Seed mesti idempotent. Jalankan sekali sahaja. Jika seed sudah wujud, jangan cipta pendua.
+
+- 10 bilik ikut Section 3.
+- 5 equipment ikut Section 4.
+- Tiada seed pengguna, tiada seed tempahan demo, tiada akaun demo.
+- Pengecualian sementara (PRD v2.12, development sahaja): akaun ujian dan tempahan dummy dicipta oleh scripts/dev/test-accounts.mjs, bukan oleh seed.sql. Dipadam dengan npm run dev:accounts reset dalam Fasa 6.
+
+## 15. Peraturan Data Yang Mesti Dikuatkuasa di Database atau Server
+
+- BR2: tempoh 30 minit hingga 8 jam, tidak boleh mula pada masa lepas.
+- BR3: paling banyak 1 bilik, sekurang kurangnya 1 resource.
+- BR4: bilik tidak boleh overlap untuk status aktif.
+- BR5: kuantiti equipment tidak melebihi baki.
+- BR6: resource bukan active tidak boleh ditempah.
+- BR8: reject wajib ada sebab.
+- BR9: batal ikut peraturan 2 jam.
+- BR10: FIFO waiting list.
