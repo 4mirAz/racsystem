@@ -17,7 +17,8 @@ const demoAccountSchema = z.object({
 export type DemoAccount = z.infer<typeof demoAccountSchema>;
 
 export function listDemoAccounts(): DemoAccount[] {
-  const raw = process.env.DEMO_ACCOUNTS?.trim();
+  // Petikan pembalut dari .env.local ('[...]' atau "[...]") dibuang jika tersalin sekali ke Vercel
+  const raw = process.env.DEMO_ACCOUNTS?.trim().replace(/^(['"])([\s\S]*)\1$/, "$2").trim();
   if (!raw) return [];
   try {
     const parsed = z.array(demoAccountSchema).max(10).safeParse(JSON.parse(raw));
