@@ -24,3 +24,20 @@ values
   ('Green Screen', 2, '2m x 2.5m, dengan rangka'),
   ('Lampu / Lighting Kit', 4, 'Set 3 lampu LED')
 on conflict (name) do nothing;
+
+-- Gambar contoh (public/resources, lesen CC0 / domain awam, sumber dalam public/resources/SUMBER.md).
+-- Hanya isi yang masih kosong supaya gambar yang Admin tetapkan tidak ditimpa.
+update public.rooms r
+set image_url = '/resources/rooms/' || lower(r.code) || '.jpg'
+where r.image_url is null and r.code in ('BM-01','BM-02','BM-03','BM-04','BM-05','BM-06','BM-07','BM-08','BM-09','BM-10');
+
+update public.equipments e
+set image_url = v.url
+from (values
+  ('Projector', '/resources/equipment/projector.jpg'),
+  ('Laptop', '/resources/equipment/laptop.jpg'),
+  ('Kamera', '/resources/equipment/kamera.jpg'),
+  ('Green Screen', '/resources/equipment/green-screen.jpg'),
+  ('Lampu / Lighting Kit', '/resources/equipment/lampu.jpg')
+) as v(name, url)
+where e.name = v.name and e.image_url is null;
