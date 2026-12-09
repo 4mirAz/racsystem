@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { submitBooking, submitBookingBatch } from "@/actions/bookings";
+import { BookingSubmittedDialog } from "@/components/bookings/booking-submitted-dialog";
 import { joinWaitingList } from "@/actions/waiting-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,6 +76,8 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
   const format = useFormatter();
   const router = useRouter();
   const [isSubmitting, startSubmit] = useTransition();
+  // FR3.3: nombor rujukan tempahan yang baru dihantar; bukan null = dialog dibuka
+  const [submittedReferences, setSubmittedReferences] = useState<string[] | null>(null);
   const [isJoining, startJoin] = useTransition();
 
   const [title, setTitle] = useState(initial.title);
@@ -156,12 +159,7 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
           ? await submitBooking(requests[0])
           : await submitBookingBatch({ ...shared, dates });
       if (result.ok) {
-        toast.success(
-          requests.length === 1
-            ? t("booking.submitted")
-            : t("booking.submittedBatch", { count: requests.length }),
-        );
-        router.push("/bookings");
+        setSubmittedReferences(result.data.referenceNumbers);
       } else {
         toast.error(t(result.errorKey));
       }
@@ -332,6 +330,14 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
           </Link>
         </div>
       </div>
+      <BookingSubmittedDialog
+        referenceNumbers={submittedReferences}
+        onClose={() => {
+          // Borang sudah dihantar: kembali ke Kalendar supaya tempahan sama tidak dihantar dua kali
+          setSubmittedReferences(null);
+          router.push("/calendar");
+        }}
+      />
     </form>
   );
 }

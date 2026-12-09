@@ -8,6 +8,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { submitBooking, submitBookingBatch } from "@/actions/bookings";
+import { BookingSubmittedDialog } from "@/components/bookings/booking-submitted-dialog";
 import { joinWaitingList } from "@/actions/waiting-list";
 import { useNow } from "@/components/calendar/use-now";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -110,6 +111,8 @@ export function RoomBookingFlow({
   const router = useRouter();
   const now = useNow(nowIso);
   const [isSubmitting, startSubmit] = useTransition();
+  // FR3.3: nombor rujukan tempahan yang baru dihantar; bukan null = dialog dibuka
+  const [submittedReferences, setSubmittedReferences] = useState<string[] | null>(null);
   const [isJoining, startJoin] = useTransition();
 
   const [selectedDates, setSelectedDates] = useState<LocalDate[]>([
@@ -311,12 +314,7 @@ export function RoomBookingFlow({
               dates: selectedDates,
             });
       if (result.ok) {
-        toast.success(
-          requests.length === 1
-            ? t("booking.submitted")
-            : t("booking.submittedBatch", { count: requests.length }),
-        );
-        router.push("/bookings");
+        setSubmittedReferences(result.data.referenceNumbers);
       } else {
         toast.error(t(result.errorKey));
       }
@@ -589,6 +587,14 @@ export function RoomBookingFlow({
           </Link>
         </div>
       </div>
+      <BookingSubmittedDialog
+        referenceNumbers={submittedReferences}
+        onClose={() => {
+          // Borang sudah dihantar: kembali ke Kalendar supaya tempahan sama tidak dihantar dua kali
+          setSubmittedReferences(null);
+          router.push("/calendar");
+        }}
+      />
     </form>
   );
 }

@@ -189,7 +189,6 @@
     "conflictRoom": "{name} is already booked at this time.",
     "conflictEquipment": "{name}: requested {requested}, {remaining} units left.",
     "changeTime": "Change Time",
-    "submitted": "Booking submitted. Waiting for Admin approval.",
     "errors": {
       "titleRequired": "Title is required.",
       "datePast": "Date cannot be in the past.",
@@ -241,11 +240,15 @@
     "datesCount": "Dates ({count})",
     "busySlotMany": "This slot is already booked on {count} dates",
     "conflictDates": "Conflicts on: {dates}",
-    "submittedBatch": "{count} bookings submitted. Waiting for Admin approval.",
     "equipmentOnlyLink": "Book equipment only",
     "datesSelected": "{count} dates selected",
     "refreshment": "Food and drinks provided by",
-    "refreshmentNone": "None"
+    "refreshmentNone": "None",
+    "submittedTitle": "Reservation Submitted",
+    "submittedHelp": "Your request has been sent to the RAC Admin for approval.",
+    "submittedHelpBatch": "{count} reservations have been sent to the RAC Admin for approval.",
+    "referenceNumbers": "Reference numbers",
+    "viewMyBookings": "View My Bookings"
   },
   "waiting": {
     "join": "Join Waiting List",

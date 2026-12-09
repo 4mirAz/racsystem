@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 import type { ActionResult } from "@/lib/action-result";
 import { localToInstant } from "@/lib/datetime";
@@ -18,18 +19,22 @@ import {
 // FR3: hantar tempahan. Semak sesi, peranan dan Zod di sini, kemudian create_reservations buat semakan muktamad
 // (BR2 hingga BR6) dan cipta tempahan, bahagian kelulusan, log aktiviti dan notifikasi dalam satu transaction.
 
-export async function submitBooking(input: unknown): Promise<ActionResult> {
+// Pulangan create_reservations: satu baris bagi setiap tempahan yang dicipta (FR3.3)
+const createdReservationsSchema = z.array(z.object({ id: z.string(), reference_number: z.string() }));
+
+export type SubmittedBookings = { referenceNumbers: string[] };
+
+export async function submitBooking(input: unknown): Promise<ActionResult<SubmittedBookings>> {
   const parsed = bookingRequestSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, errorKey: "errors.invalidInput" };
   }
   const { date, ...shared } = parsed.data;
-  const result = await createReservations(shared, [date]);
-  return result.ok ? { ok: true, data: undefined } : result;
+  return createReservations(shared, [date]);
 }
 
 // FR3.8: beberapa tarikh, semua atau tiada, satu batch_id
-export async function submitBookingBatch(input: unknown): Promise<ActionResult<{ count: number }>> {
+export async function submitBookingBatch(input: unknown): Promise<ActionResult<SubmittedBookings>> {
   const parsed = batchBookingRequestSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, errorKey: "errors.invalidInput" };
@@ -41,7 +46,7 @@ export async function submitBookingBatch(input: unknown): Promise<ActionResult<{
 async function createReservations(
   shared: Omit<BookingRequest, "date">,
   dates: BookingRequest["date"][],
-): Promise<ActionResult<{ count: number }>> {
+): Promise<ActionResult<SubmittedBookings>> {
   const user = await requireUser();
   // Admin tidak menempah (PRD Section 4)
   if (user.role !== "staff") {
@@ -60,7 +65,7 @@ async function createReservations(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_reservations", {
+  const { data, error } = await supabase.rpc("create_reservations", {
     p_booking: {
       title: shared.title,
       purpose: shared.purpose,
@@ -82,7 +87,9 @@ async function createReservations(
   }
 
   revalidatePath("/", "layout");
-  return { ok: true, data: { count: sortedDates.length } };
+  // Tempahan sudah dicipta; jika bentuk pulangan tidak dijangka, dialog tunjuk mesej tanpa nombor rujukan
+  const created = createdReservationsSchema.safeParse(data);
+  return { ok: true, data: { referenceNumbers: created.success ? created.data.map((row) => row.reference_number) : [] } };
 }
 
 // BR9: batal terus jika lebih 2 jam sebelum mula. Masa disemak semula di database.

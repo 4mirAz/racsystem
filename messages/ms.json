@@ -189,7 +189,6 @@
     "conflictRoom": "{name} sudah ditempah pada masa ini.",
     "conflictEquipment": "{name}: diminta {requested}, baki {remaining} unit.",
     "changeTime": "Ubah Masa",
-    "submitted": "Tempahan dihantar. Menunggu kelulusan Admin.",
     "errors": {
       "titleRequired": "Tajuk wajib diisi.",
       "datePast": "Tarikh tidak boleh pada masa lepas.",
@@ -241,11 +240,15 @@
     "datesCount": "Tarikh ({count})",
     "busySlotMany": "Slot ini sudah ditempah pada {count} tarikh",
     "conflictDates": "Bertindih pada: {dates}",
-    "submittedBatch": "{count} tempahan dihantar. Menunggu kelulusan Admin.",
     "equipmentOnlyLink": "Tempah peralatan sahaja",
     "datesSelected": "{count} tarikh dipilih",
     "refreshment": "Makan/Minum disediakan oleh",
-    "refreshmentNone": "Tiada"
+    "refreshmentNone": "Tiada",
+    "submittedTitle": "Tempahan Dihantar",
+    "submittedHelp": "Permohonan anda telah dihantar kepada Admin RAC untuk kelulusan.",
+    "submittedHelpBatch": "{count} tempahan telah dihantar kepada Admin RAC untuk kelulusan.",
+    "referenceNumbers": "Nombor rujukan",
+    "viewMyBookings": "Lihat Tempahan Saya"
   },
   "waiting": {
     "join": "Join Waiting List",
