@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { setThemePreference } from "@/actions/profile";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,16 @@ export function ThemeToggle({ savedTheme }: { savedTheme?: Theme }) {
   const t = useTranslations("header");
   const { resolvedTheme, setTheme } = useTheme();
 
-  // Guna tema profil bila ia berubah (log masuk, peranti baharu, atau simpan di Profil)
+  // Tema profil terakhir yang dipakai. next-themes cipta setTheme baharu setiap kali tema bertukar,
+  // jadi effect berjalan semula selepas toggle; tanpa semakan ini ia memulangkan tema profil lama.
+  const appliedThemeRef = useRef<Theme | undefined>(undefined);
+
+  // Guna tema profil hanya bila nilainya berubah (log masuk, peranti baharu, atau simpan di Profil)
   useEffect(() => {
-    if (savedTheme) setTheme(savedTheme);
+    if (savedTheme && appliedThemeRef.current !== savedTheme) {
+      appliedThemeRef.current = savedTheme;
+      setTheme(savedTheme);
+    }
   }, [savedTheme, setTheme]);
 
   function toggle() {
