@@ -67,7 +67,11 @@
     "noAccount": "Don't have an account?",
     "registerLink": "Register",
     "errorInactiveTitle": "Account inactive",
-    "errorInactive": "Your account has been deactivated. Contact the system administrator if this is a mistake."
+    "errorInactive": "Your account has been deactivated. Contact the system administrator if this is a mistake.",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "showPasswordLabel": "Show password",
+    "hidePasswordLabel": "Hide password"
   },
   "register": {
     "title": "Register",

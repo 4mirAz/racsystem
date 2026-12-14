@@ -52,6 +52,17 @@ Guna CSS variables supaya Dark Mode hanya tukar nilai, bukan komponen.
 | --danger | #F87171 | Rejected |
 | --info | #38BDF8 | Reserved |
 
+### Gradient Jenama - Halaman Log Masuk dan Daftar Sahaja
+
+| Token | Nilai | Guna untuk |
+| --- | --- | --- |
+| --brand-from | #0A5CFF | Mula gradient panel kiri /login dan /register |
+| --brand-to | #0B3FA0 | Hujung gradient panel kiri /login dan /register |
+
+- Gradient biru ke biru sahaja, sama dalam Light dan Dark Mode. Bukan untuk butang, latar halaman lain atau warna status.
+- Tiada warna aksen kuning. Kuning ambar kekal untuk status pending dan notified (Seksyen 6).
+- Borang Log Masuk: input tinggi 48px, radius 10px; butang Log masuk tinggi 48px, radius 10px; butang Tunjuk / Sembunyi kata laluan dalam input (UI sahaja).
+
 Kontras ikut WCAG. Teks utama atas latar mesti cukup jelas. Jangan guna teks kelabu cair atas latar putih.
 
 ## 3. Tipografi

@@ -63,6 +63,8 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
   --radius-3xl: 1.25rem;
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
   --radius-4xl: 1.5rem;
 }
 
@@ -83,6 +85,10 @@
   --warning: #b45309;
   --danger: #dc2626;
   --info: #0284c7;
+
+  /* Gradient jenama: panel kiri Log Masuk dan Daftar sahaja (DESIGN_SYSTEM Seksyen 2) */
+  --brand-from: #0a5cff;
+  --brand-to: #0b3fa0;
 
   /* Status tanpa token khas dalam Section 2: kelabu, kelabu biru, teal */
   --status-gray: #64748b;

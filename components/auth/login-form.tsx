@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { signIn } from "@/actions/auth";
+import { PasswordInput } from "@/components/auth/password-input";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,7 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
             placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-11 md:text-base"
+            className="h-12 rounded-[10px] px-3.5 md:text-base"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -49,15 +50,14 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
               {t("forgotPassword")}
             </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="h-11 md:text-base"
+            className="h-12 rounded-[10px] px-3.5 md:text-base"
           />
         </div>
         <SubmitButton icon={<LogIn aria-hidden />} label={t("button")} pendingLabel={t("signingIn")} />

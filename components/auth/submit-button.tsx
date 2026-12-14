@@ -18,7 +18,7 @@ export function SubmitButton({ icon, label, pendingLabel }: SubmitButtonProps) {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending} className="h-11 w-full text-[15px]">
+    <Button type="submit" disabled={pending} className="h-12 w-full rounded-[10px] text-[15px]">
       {pending ? <Loader2 aria-hidden className="animate-spin" /> : icon}
       {pending ? pendingLabel : label}
     </Button>

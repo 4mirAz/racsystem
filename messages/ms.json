@@ -67,7 +67,11 @@
     "noAccount": "Belum ada akaun?",
     "registerLink": "Daftar akaun",
     "errorInactiveTitle": "Akaun tidak aktif",
-    "errorInactive": "Akaun anda telah dinyahaktifkan. Hubungi pentadbir sistem jika ini satu kesilapan."
+    "errorInactive": "Akaun anda telah dinyahaktifkan. Hubungi pentadbir sistem jika ini satu kesilapan.",
+    "showPassword": "Tunjuk",
+    "hidePassword": "Sembunyi",
+    "showPasswordLabel": "Tunjukkan kata laluan",
+    "hidePasswordLabel": "Sembunyikan kata laluan"
   },
   "register": {
     "title": "Daftar Akaun",

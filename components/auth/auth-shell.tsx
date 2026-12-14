@@ -12,12 +12,12 @@ export async function AuthShell({ children }: { children: ReactNode }) {
 
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-6 bg-primary-soft px-4 py-8 sm:px-6 lg:px-10 lg:py-12 dark:bg-background">
-      <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-lg lg:grid lg:min-h-[600px] lg:max-w-6xl lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-lg lg:grid lg:min-h-[600px] lg:max-w-6xl lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
         {/* Bentuk panel biru: desktop sahaja */}
         <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
-          <span className="absolute -top-[35%] right-[44%] aspect-square h-[170%] rounded-full bg-primary dark:bg-primary-soft" />
+          <span className="absolute -top-[35%] right-[44%] aspect-square h-[170%] rounded-full bg-linear-to-br from-brand-from to-brand-to" />
           <span className="absolute -bottom-32 -left-20 size-80 rounded-full bg-white/10" />
-          <span className="absolute right-[46%] bottom-10 size-44 rounded-full border-4 border-card bg-primary-hover shadow-lg dark:bg-primary-soft" />
+          <span className="absolute right-[46%] bottom-10 size-44 rounded-full border-4 border-card bg-linear-to-tl from-brand-from to-brand-to shadow-lg" />
           <span className="absolute -right-12 -bottom-12 size-32 rounded-full bg-primary-soft" />
         </div>
 
@@ -29,7 +29,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
               className="rounded-lg bg-white px-4 py-2.5 dark:px-4 dark:py-2.5"
             />
             <p className="mt-10 text-5xl font-bold tracking-tight uppercase">{t("login.welcome")}</p>
-            <p className="mt-4 text-base font-semibold tracking-widest text-primary-soft uppercase dark:text-primary">
+            <p className="mt-4 text-base font-semibold tracking-widest text-white/80 uppercase">
               {t("app.name")}
             </p>
             <p className="mt-5 max-w-md text-base leading-relaxed text-white/85">{t("login.subtitle")}</p>
