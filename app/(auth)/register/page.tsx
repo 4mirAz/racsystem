@@ -17,7 +17,7 @@ export default async function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("register.title")}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t("register.title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("register.help")}</p>
 
       <RegisterForm />

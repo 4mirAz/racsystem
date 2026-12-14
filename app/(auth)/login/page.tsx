@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <AuthShell>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("login.title")}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t("login.title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("login.help")}</p>
 
       {errorKeys && (
