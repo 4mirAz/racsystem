@@ -35,9 +35,8 @@
   },
   "login": {
     "title": "Log Masuk",
+    "welcome": "Selamat Datang",
     "subtitle": "Semak slot kosong, hantar tempahan dan ikut status kelulusan di satu tempat.",
-    "heroTitle": "Tempah bilik mesyuarat",
-    "heroEmphasis": "dan peralatan IT",
     "button": "Log masuk",
     "help": "Gunakan emel @rac.gov.my dan kata laluan anda.",
     "errorDomainTitle": "Emel tidak dibenarkan",

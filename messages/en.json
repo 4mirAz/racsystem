@@ -35,9 +35,8 @@
   },
   "login": {
     "title": "Sign In",
+    "welcome": "Welcome",
     "subtitle": "Check free slots, submit bookings and follow approval status in one place.",
-    "heroTitle": "Book meeting rooms",
-    "heroEmphasis": "and IT equipment",
     "button": "Sign in",
     "help": "Use your @rac.gov.my email and password.",
     "errorDomainTitle": "Email not allowed",
