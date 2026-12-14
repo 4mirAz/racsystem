@@ -6,53 +6,51 @@ import { LocaleToggle } from "@/components/layout/locale-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Card, CardContent } from "@/components/ui/card";
 
-// Rangka /login dan /register: panel biru dengan teks alu-aluan di kiri (desktop),
-// kad borang di kanan yang menjulur keluar dari panel. Bulatan warna rata, tiada gradient.
+// Rangka /login dan /register tanpa header. Desktop: satu kotak biru berisi panel alu-aluan (logo di tengah)
+// dan kad borang di dalamnya. Toggle BM/EN dan tema dalam kad. Warna rata, tiada gradient.
 export async function AuthShell({ children }: { children: ReactNode }) {
   const t = await getTranslations();
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
-        <div className="flex min-w-0 items-center gap-3">
-          <BrandLogo height={40} alt={t("app.organization")} />
-          <span className="hidden h-8 w-px bg-border sm:block" aria-hidden />
-          <span className="hidden text-sm leading-tight font-semibold sm:block">{t("app.name")}</span>
+    <main className="flex min-h-full flex-1 items-center justify-center bg-primary-soft px-4 py-8 sm:px-6 lg:px-10 lg:py-12 dark:bg-background">
+      <div className="relative w-full max-w-md overflow-hidden lg:max-w-5xl lg:rounded-xl lg:bg-primary lg:p-10 lg:shadow-lg lg:dark:bg-primary-soft">
+        {/* Bulatan hiasan dalam kotak biru */}
+        <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
+          <span className="absolute -bottom-40 -left-24 size-96 rounded-full bg-white/10" />
+          <span className="absolute -top-28 left-[34%] size-72 rounded-full bg-white/5" />
         </div>
-        <div className="flex shrink-0 gap-2">
-          <LocaleToggle />
-          <ThemeToggle />
-        </div>
-      </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 pb-10 sm:px-6 lg:px-10 lg:pb-16">
-        <div className="relative w-full max-w-md lg:max-w-5xl">
-          {/* Panel biru: desktop sahaja, lebih pendek dari kad supaya kad menjulur atas dan bawah */}
-          <div
-            className="absolute inset-x-0 inset-y-10 hidden overflow-hidden rounded-xl bg-primary shadow-lg lg:block dark:bg-primary-soft"
-            aria-hidden
-          >
-            <span className="absolute -top-24 left-[30%] size-80 rounded-full bg-white/5" />
-            <span className="absolute -bottom-40 -left-16 size-96 rounded-full bg-white/10" />
-            <span className="absolute -right-20 -bottom-24 size-72 rounded-full bg-white/5" />
-          </div>
-
-          <div className="relative grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:px-14">
-            <section className="hidden max-w-md py-20 text-white lg:block">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-10">
+          <section className="hidden flex-col items-center justify-center gap-8 px-6 text-center text-white lg:flex">
+            <BrandLogo
+              height={52}
+              alt={t("app.organization")}
+              className="rounded-lg bg-white px-4 py-2.5 dark:px-4 dark:py-2.5"
+            />
+            <div className="max-w-sm">
               <p className="text-4xl font-bold tracking-wide uppercase">{t("login.welcome")}</p>
-              <p className="mt-4 text-lg font-semibold tracking-wide uppercase">{t("app.name")}</p>
+              <p className="mt-3 text-lg font-semibold tracking-wide uppercase">{t("app.name")}</p>
               <p className="mt-4 text-base leading-relaxed text-white/85">{t("login.subtitle")}</p>
-            </section>
-
-            <div>
-              <p className="mb-6 text-center font-semibold text-balance sm:hidden">{t("app.name")}</p>
-              <Card className="shadow-lg [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(8)]">
-                <CardContent>{children}</CardContent>
-              </Card>
             </div>
+          </section>
+
+          <div className="flex flex-col justify-center">
+            {/* Jenama untuk mobile dan tablet */}
+            <div className="mb-6 flex flex-col items-center gap-3 text-center lg:hidden">
+              <BrandLogo height={48} alt={t("app.organization")} />
+              <p className="font-semibold text-balance">{t("app.name")}</p>
+            </div>
+
+            <Card className="relative shadow-lg [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(8)]">
+              <div className="absolute top-4 right-4 flex gap-1 sm:top-6 sm:right-6">
+                <LocaleToggle />
+                <ThemeToggle />
+              </div>
+              <CardContent>{children}</CardContent>
+            </Card>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
