@@ -642,7 +642,8 @@
     "dateLine": "Tarikh:",
     "notesTitle": "Nota",
     "note1": "Laporan ini dijana daripada Sistem Tempahan Sumber Bersama RAC.",
-    "note2": "Kadar konflik = percubaan disekat ÷ (tempahan dicipta + percubaan disekat), dikira untuk semua sumber."
+    "note2": "Kadar konflik = percubaan disekat ÷ (tempahan dicipta + percubaan disekat), dikira untuk semua sumber.",
+    "logoAlt": "Logo Railway Assets Corporation"
   },
   "dashboard": {
     "approvalQueue": "Baris Gilir Kelulusan",

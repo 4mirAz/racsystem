@@ -21,6 +21,7 @@ Buka SQL Editor, kemudian tampal dan Run setiap fail ikut turutan:
 7. `supabase/migrations/20261209000300_grants.sql` (hak akses table untuk Data API. Wajib: projek Supabase baharu tidak beri hak automatik)
 8. `supabase/migrations/20261214000100_user_status.sql` (PRD v2.20: status aktif pengguna, Urus Pengguna)
 9. `supabase/migrations/20261214000200_user_status_fix.sql` (pembaikan trigger sekatan akaun tidak aktif)
+10. `supabase/migrations/20261214000300_waitlist_hold.sql` (BR10: slot dipegang 2 jam untuk orang yang dimaklumkan dalam waiting list)
 
 Semak di Table Editor: `rooms` ada 10 baris dan `equipments` ada 5 baris. `seed.sql` selamat dijalankan semula.
 

@@ -642,7 +642,8 @@
     "dateLine": "Date:",
     "notesTitle": "Notes",
     "note1": "This report is generated from the RAC Shared Resource Reservation System.",
-    "note2": "Conflict rate = blocked attempts ÷ (bookings created + blocked attempts), calculated across all resources."
+    "note2": "Conflict rate = blocked attempts ÷ (bookings created + blocked attempts), calculated across all resources.",
+    "logoAlt": "Railway Assets Corporation logo"
   },
   "dashboard": {
     "approvalQueue": "Approval Queue",

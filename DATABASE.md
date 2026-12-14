@@ -324,6 +324,7 @@ Nota pelaksanaan:
 - check_room_conflict, check_equipment_available dan process_waiting_list ialah security definer supaya Staff boleh semak slot tanpa baca butiran tempahan orang lain. Fungsi ini pulangkan boolean, nombor atau id sahaja.
 - recalculate_reservation_status ialah security invoker. Hanya Admin lulus RLS update. Ia juga tukar return_status item equipment ke pending bila bahagian equipment diluluskan.
 - process_waiting_list semak semula slot sebelum memaklumkan, dan tunggu jika masih ada entri notified yang belum tamat untuk slot bertindih.
+- Pegangan waiting list (BR10, fail `20261214000300_waitlist_hold.sql`): entri notified atau claimed yang belum tamat (expires_at > now()) memegang slotnya. check_room_conflict dan check_equipment_available kira pegangan orang lain sebagai sibuk (pemanggil sendiri dikecualikan), jadi create_reservations tolak tempahan orang lain dengan RAC_CONFLICT. list_holdings papar pegangan sebagai Reserved tanpa butiran.
 - set_user_active(p_user_id, p_active, p_reason) (PRD v2.20, fail `20261214000100_user_status.sql`): Admin sahaja, bukan akaun sendiri. Nyahaktif wajib sebab, batal tempahan pending / approved yang belum bermula melalui rac_cancel_reservation, tamatkan entri waiting list (left) dan serahkan giliran yang notified, tulis activity_logs user_deactivated. Aktif semula tulis user_reactivated.
 - rac_block_inactive_user: trigger before insert pada reservations dan waiting_list, tolak pengguna tidak aktif (RAC_INACTIVE_USER). is_admin() hanya benar untuk Admin yang aktif.
 

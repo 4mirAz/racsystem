@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -51,11 +52,24 @@ export async function ReportDocument({
     <article className="text-[11px] leading-snug text-black">
       {/* Kepala dokumen */}
       <header className="flex items-start justify-between gap-6">
-        <div>
-          <p className="text-base font-bold">{t("org")}</p>
-          <p className="mt-1 text-neutral-700">{t("system")}</p>
+        <div className="flex items-center gap-4">
+          {/* Logo rasmi RAC (466x143), nisbah asal. Dimuat terus (bukan lazy) kerana dokumen
+              tersembunyi di skrin; imej lazy tidak sempat dimuat sebelum dialog cetak dibuka. */}
+          <Image
+            src="/rac-logo.png"
+            alt={t("logoAlt")}
+            width={466}
+            height={143}
+            priority
+            unoptimized
+            style={{ height: 40, width: "auto" }}
+          />
+          <div className="border-l border-neutral-300 pl-4">
+            <p className="text-base font-bold whitespace-nowrap">{t("org")}</p>
+            <p className="mt-1 text-neutral-700">{t("system")}</p>
+          </div>
         </div>
-        <p className="text-xl font-bold tracking-wide">{t("title")}</p>
+        <p className="text-xl font-bold tracking-wide whitespace-nowrap">{t("title")}</p>
       </header>
 
       {/* Blok maklumat: tempoh dan sumber di kiri, butiran laporan di kanan */}
