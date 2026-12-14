@@ -24,8 +24,7 @@ Jangan jadi pereka produk. Jangan cadang feature baru kecuali pemilik projek tan
 
 Jangan buat langsung, walaupun nampak logik:
 
-- Daftar akaun, borang daftar, /register
-- Kelulusan akaun, status pending atau suspended untuk pengguna
+- Kelulusan akaun, status pending atau suspended untuk pengguna, pengesahan emel semasa daftar (halaman /register dibenarkan, PRD v2.19)
 - Modul Urus Pengguna, /admin/users
 - Peranan it_admin
 - Reset kata laluan sendiri atau melalui emel (halaman arahan /forgot-password dibenarkan, PRD v2.17), tukar kata laluan dalam sistem, akaun demo atau kata laluan hardcode dalam kod (senarai akaun demo dari DEMO_ACCOUNTS dibenarkan, PRD v2.18) (login emel + kata laluan dibenarkan mulai PRD v2.16)
@@ -44,8 +43,8 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 
 ## 4. Peraturan Keras - Mesti Buat
 
-- Hanya emel @rac.gov.my boleh login (emel + kata laluan melalui Supabase Auth, PRD v2.16).
-- Profil cipta automatik dengan peranan staff pada login pertama melalui trigger handle_new_user.
+- Hanya emel @rac.gov.my boleh daftar dan login (emel + kata laluan melalui Supabase Auth, PRD v2.16 dan v2.19).
+- Profil cipta automatik dengan peranan staff semasa daftar melalui trigger handle_new_user.
 - Peranan admin ditetapkan terus dalam database. Tiada UI ubah peranan.
 - Staff hanya nampak Reserved untuk tempahan orang lain. Tiada nama, tiada tajuk.
 - Admin nampak semua butiran. Admin tidak boleh booking dari kalendar.
@@ -114,7 +113,7 @@ Jangan gabung semua fasa dalam satu jawapan.
 
 Semak semua ini ikut PRD Section 12:
 
-- [ ] Hanya emel @rac.gov.my boleh login. Tiada halaman daftar. Profil Staff dicipta automatik.
+- [ ] Hanya emel @rac.gov.my boleh daftar dan login. /register cipta akaun Staff terus aktif. Profil Staff dicipta automatik.
 - [ ] Admin ditetapkan dalam database. Tiada /admin/users. Tiada peranan it_admin.
 - [ ] Tak boleh buat tempahan bertindih untuk resource sama, diuji dengan 2 tempahan serentak.
 - [ ] Tempahan campur bilik + equipment ada dua bahagian kelulusan dan status keseluruhan betul ikut BR7.

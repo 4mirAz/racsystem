@@ -22,24 +22,26 @@ Buka SQL Editor, kemudian tampal dan Run setiap fail ikut turutan:
 
 Semak di Table Editor: `rooms` ada 10 baris dan `equipments` ada 5 baris. `seed.sql` selamat dijalankan semula.
 
-## 3. Tetapan Auth dalam Supabase (PRD v2.16)
+## 3. Tetapan Auth dalam Supabase (PRD v2.16, v2.19)
 
-1. Authentication > Sign In / Providers > **Email**: Enable. Matikan **Confirm email** (akaun dicipta oleh Admin, bukan didaftar sendiri).
-2. Authentication > Sign In / Providers: matikan **Allow new users to sign up**. Tiada pendaftaran awam (PRD BR1).
+1. Authentication > Sign In / Providers > **Email**: Enable. Matikan **Confirm email** (tiada pengesahan emel, PRD v2.19).
+2. Authentication > Sign In / Providers: hidupkan **Allow new users to sign up**. Staff daftar sendiri di /register (PRD v2.19, FR1.8).
 3. Authentication > Sign In / Providers > Google: Disable. SSO Google tidak digunakan lagi.
 4. Authentication > Hooks > Before User Created: pilih Postgres function `public.hook_restrict_rac_domain`. Hook ini menolak emel bukan @rac.gov.my sebelum akaun dicipta. Sistem tetap menyemak emel semasa login walaupun hook tidak diaktifkan.
 5. Authentication > URL Configuration: Site URL `http://localhost:3000`, ditukar ke domain Vercel bila deploy.
 
 ## 4. Cipta akaun pengguna
 
-Tiada halaman daftar dalam sistem. Admin cipta setiap akaun:
+Cara utama: Staff daftar sendiri di /register dengan emel @rac.gov.my. Akaun terus aktif sebagai Staff (PRD v2.19).
+
+Cara alternatif, pentadbir sistem cipta akaun:
 
 1. Authentication > Users > **Add user** > Create new user.
 2. Isi emel @rac.gov.my dan kata laluan sementara. Tandakan **Auto Confirm User**.
 3. Beri emel dan kata laluan kepada pengguna secara terus (bukan melalui sistem).
-4. Profil Staff dicipta automatik (trigger `handle_new_user`). Nama diambil dari emel; pengguna boleh ubah di halaman Profil.
+4. Profil Staff dicipta automatik (trigger `handle_new_user`). Nama diambil dari borang daftar atau emel; pengguna boleh ubah di halaman Profil.
 
-Lupa kata laluan: Admin buka Authentication > Users, pilih pengguna, kemudian tetapkan kata laluan baharu. Sistem tiada fungsi lupa atau tukar kata laluan (PRD v2.16).
+Lupa kata laluan: Admin buka Authentication > Users, pilih pengguna, kemudian tetapkan kata laluan baharu. Sistem tiada fungsi lupa atau tukar kata laluan (PRD v2.16, v2.17).
 
 ## 5. Isi .env.local
 

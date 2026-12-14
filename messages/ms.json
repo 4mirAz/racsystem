@@ -36,7 +36,7 @@
     "title": "Log Masuk",
     "subtitle": "Tempah bilik mesyuarat dan peralatan IT RAC.",
     "button": "Log masuk",
-    "help": "Guna emel @rac.gov.my dan kata laluan yang diberi oleh pentadbir sistem.",
+    "help": "Gunakan emel @rac.gov.my dan kata laluan anda.",
     "errorDomainTitle": "Emel tidak dibenarkan",
     "errorDomain": "Sila log masuk dengan emel @rac.gov.my.",
     "errorSigninTitle": "Log masuk gagal",
@@ -64,6 +64,38 @@
     "demoRole": {
       "admin": "Admin",
       "staff": "Staf"
+    },
+    "noAccount": "Belum ada akaun?",
+    "registerLink": "Daftar akaun"
+  },
+  "register": {
+    "title": "Daftar Akaun",
+    "help": "Untuk kakitangan RAC sahaja. Gunakan emel rasmi @rac.gov.my.",
+    "fullName": "Nama penuh",
+    "email": "Emel",
+    "emailPlaceholder": "nama@rac.gov.my",
+    "emailHint": "Hanya emel @rac.gov.my diterima.",
+    "department": "Bahagian / Unit",
+    "optional": "Pilihan.",
+    "password": "Kata laluan",
+    "passwordHint": "Sekurang-kurangnya {min} aksara.",
+    "confirmPassword": "Sahkan kata laluan",
+    "button": "Daftar",
+    "submitting": "Mendaftar…",
+    "haveAccount": "Sudah ada akaun?",
+    "loginLink": "Log masuk",
+    "errorTitle": "Pendaftaran tidak berjaya",
+    "errors": {
+      "fullName": "Masukkan nama penuh (2 hingga 100 aksara).",
+      "email": "Gunakan emel @rac.gov.my yang sah.",
+      "department": "Bahagian / Unit terlalu panjang (maksimum 100 aksara).",
+      "passwordShort": "Kata laluan mesti sekurang-kurangnya {min} aksara.",
+      "passwordLong": "Kata laluan terlalu panjang (maksimum 72 aksara).",
+      "passwordMismatch": "Kata laluan tidak sepadan.",
+      "emailTaken": "Emel ini sudah didaftarkan. Log masuk atau hubungi pentadbir sistem jika lupa kata laluan.",
+      "closed": "Pendaftaran sedang ditutup. Hubungi pentadbir sistem.",
+      "confirmRequired": "Akaun dicipta tetapi belum boleh log masuk. Hubungi pentadbir sistem.",
+      "failed": "Pendaftaran tidak dapat diselesaikan. Cuba lagi."
     }
   },
   "common": {

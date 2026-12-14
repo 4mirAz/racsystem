@@ -107,6 +107,38 @@ export function checkBookingRules(request: BookingRequest, now: Date): BookingRu
 }
 
 // FR2.1: nama penuh min 2 aksara. Emel dan peranan tiada di sini kerana tidak boleh diubah.
+// FR1.8 (PRD v2.19): pendaftaran sendiri. Kunci ralat dipadankan dengan register.errors.* dalam messages.
+export const PASSWORD_MIN_LENGTH = 8;
+export const REGISTER_ERROR_KEYS = [
+  "fullName",
+  "email",
+  "department",
+  "passwordShort",
+  "passwordLong",
+  "passwordMismatch",
+  "emailTaken",
+  "closed",
+  "confirmRequired",
+  "failed",
+] as const;
+export type RegisterErrorKey = (typeof REGISTER_ERROR_KEYS)[number];
+export function isRegisterErrorKey(value: unknown): value is RegisterErrorKey {
+  return REGISTER_ERROR_KEYS.some((key) => key === value);
+}
+export const registerSchema = z
+  .object({
+    fullName: z.string().trim().min(2, "fullName").max(100, "fullName"),
+    email: z.string().trim().toLowerCase().max(254, "email").refine(isRacEmail, "email"),
+    department: z.string().trim().max(100, "department"),
+    password: z.string().min(PASSWORD_MIN_LENGTH, "passwordShort").max(72, "passwordLong"),
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "passwordMismatch",
+    path: ["confirmPassword"],
+  });
+export type RegisterInput = z.infer<typeof registerSchema>;
+
 export const profileUpdateSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   department: z.string().trim().max(100),

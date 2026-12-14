@@ -111,9 +111,9 @@ Semua laluan selain /login perlukan sesi. /admin/* dan /reports semak peranan ad
 
 Admin tidak buat tempahan dari kalendar. Admin tidak ada laluan /bookings/new.
 
-## 6. Aliran Auth (PRD v2.16)
+## 6. Aliran Auth (PRD v2.16, v2.19)
 
-1. Admin cipta akaun di Supabase Dashboard (Authentication > Add user). Pendaftaran awam dimatikan.
+1. Staff daftar di /register (FR1.8). Server Action signUp validasi Zod (emel @rac.gov.my, kata laluan 8 hingga 72 aksara), kemudian supabase.auth.signUp dengan full_name dalam metadata. Confirm email dimatikan, jadi sesi terus dipulangkan dan pengguna dibawa ke /calendar. Pentadbir sistem juga boleh cipta akaun di Supabase Dashboard.
 2. Pengguna isi emel dan kata laluan di /login. Server Action signIn semak emel @rac.gov.my, kemudian supabase.auth.signInWithPassword.
 3. Supabase sahkan kata laluan (di-hash oleh Supabase Auth) dan pulangkan sesi.
 4. Server semak emel berakhir dengan @rac.gov.my dan profil wujud. Jika tidak, tunjuk ralat dan tamatkan sesi.
@@ -124,7 +124,7 @@ Admin tidak buat tempahan dari kalendar. Admin tidak ada laluan /bookings/new.
 9. proxy.ts segarkan sesi Supabase pada setiap request. Ia tidak buat semakan peranan.
 10. Lapisan tambahan: Auth Hook Before User Created (public.hook_restrict_rac_domain) tolak akaun bukan @rac.gov.my sebelum dicipta. Semakan di langkah 4 kekal walaupun hook tidak diaktifkan.
 
-Tiada borang daftar. Tiada lupa kata laluan dan tiada tukar kata laluan dalam sistem (Admin set semula di Supabase Dashboard). Tiada akaun demo hardcode. Tiada kelulusan akaun pending atau suspended.
+Tiada pengesahan emel dan tiada kelulusan akaun semasa daftar. Tiada lupa kata laluan dan tiada tukar kata laluan dalam sistem (Admin set semula di Supabase Dashboard). Tiada akaun demo hardcode. Tiada kelulusan akaun pending atau suspended.
 
 Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Tiada skrin Urus Pengguna. Tiada laluan /admin/users.
 

@@ -36,7 +36,7 @@
     "title": "Sign In",
     "subtitle": "Book RAC meeting rooms and IT equipment.",
     "button": "Sign in",
-    "help": "Use your @rac.gov.my email and the password given by the system administrator.",
+    "help": "Use your @rac.gov.my email and password.",
     "errorDomainTitle": "Email not allowed",
     "errorDomain": "Please sign in with an @rac.gov.my email.",
     "errorSigninTitle": "Sign-in failed",
@@ -64,6 +64,38 @@
     "demoRole": {
       "admin": "Admin",
       "staff": "Staff"
+    },
+    "noAccount": "Don't have an account?",
+    "registerLink": "Register"
+  },
+  "register": {
+    "title": "Register",
+    "help": "For RAC staff only. Use your official @rac.gov.my email.",
+    "fullName": "Full name",
+    "email": "Email",
+    "emailPlaceholder": "name@rac.gov.my",
+    "emailHint": "Only @rac.gov.my emails are accepted.",
+    "department": "Division / Unit",
+    "optional": "Optional.",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "confirmPassword": "Confirm password",
+    "button": "Register",
+    "submitting": "Registering…",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "errorTitle": "Registration failed",
+    "errors": {
+      "fullName": "Enter your full name (2 to 100 characters).",
+      "email": "Use a valid @rac.gov.my email.",
+      "department": "Division / Unit is too long (maximum 100 characters).",
+      "passwordShort": "Password must be at least {min} characters.",
+      "passwordLong": "Password is too long (maximum 72 characters).",
+      "passwordMismatch": "Passwords do not match.",
+      "emailTaken": "This email is already registered. Sign in, or contact the system administrator if you forgot your password.",
+      "closed": "Registration is currently closed. Contact the system administrator.",
+      "confirmRequired": "The account was created but cannot sign in yet. Contact the system administrator.",
+      "failed": "Registration could not be completed. Try again."
     }
   },
   "common": {

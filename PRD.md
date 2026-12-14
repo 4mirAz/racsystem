@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.18 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.17)
+Versi PRD: 2.19 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.18)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -56,6 +56,8 @@ Perubahan v2.17 (8 Disember 2026, disahkan pemilik projek): /login ada pautan "L
 
 Perubahan v2.18 (8 Disember 2026, disahkan pemilik projek): untuk demo, /login boleh papar senarai akaun demo (1 Admin, 2 Staff). Klik akaun isi emel dan kata laluan. Senarai dibaca dari pemboleh ubah persekitaran DEMO_ACCOUNTS (.env.local dan Vercel), bukan dari kod, dan tidak dipapar bila pemboleh ubah itu kosong. Akaun dicipta oleh `npm run dev:accounts create` dengan kata laluan rawak. Selepas demo: kosongkan DEMO_ACCOUNTS di Vercel dan jalankan `npm run dev:accounts reset`. Risiko diterima pemilik: sesiapa yang buka laman semasa DEMO_ACCOUNTS diisi boleh log masuk sebagai Admin. Pautan sekali guna (v2.12) dan /auth/callback dibuang; skrip kini cipta akaun dengan kata laluan.
 
+Perubahan v2.19 (14 Disember 2026, disahkan pemilik projek): pendaftaran sendiri ditambah. Halaman /register membenarkan kakitangan RAC daftar akaun dengan nama penuh, emel @rac.gov.my, bahagian / unit (pilihan) dan kata laluan (minimum 8 aksara). Tiada pengesahan emel dan tiada kelulusan akaun: akaun terus aktif, profil dicipta dengan peranan staff oleh trigger handle_new_user, dan pengguna terus log masuk. Pendaftaran awam (Allow new users to sign up) dihidupkan dan Confirm email dimatikan di Supabase. Peranan Admin kekal ditetapkan dalam database. Lupa kata laluan kekal seperti v2.17 (FR1.1, FR1.2, FR1.8). Menggantikan bahagian "Tiada halaman daftar" dalam v2.16.
+
 ## 1. Latar Belakang dan Masalah
 
 RAC sekarang tempah resource secara manual:
@@ -76,7 +78,7 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 ## 3. Skop
 
 ### Dalam Skop (MVP)
-- Log masuk dengan emel RAC (@rac.gov.my) dan kata laluan. Akaun dicipta oleh Admin. Tiada borang daftar (v2.16).
+- Log masuk dengan emel RAC (@rac.gov.my) dan kata laluan. Staff daftar akaun sendiri di /register dengan emel @rac.gov.my (v2.19).
 - Tempah 10 Bilik Mesyuarat + Peralatan IT (Projector, Laptop, Kamera, Green Screen, Lampu)
 - Satu tempahan boleh campur 1 bilik + banyak equipment dalam satu borang
 - Kalendar Week (default) / Day / Month. Staff nampak slot orang lain sebagai Reserved sahaja.
@@ -89,7 +91,7 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 - Responsive mobile + desktop
 
 ### Luar Skop (Jangan Buat)
-- Daftar akaun, kelulusan / pengaktifan akaun, modul Urus Pengguna, kata laluan berasingan, lupa kata laluan
+- Kelulusan / pengaktifan akaun, pengesahan emel, modul Urus Pengguna, reset kata laluan sendiri atau melalui emel
 - Peranan IT Admin
 - Notifikasi emel, WhatsApp, SMS
 - Hantar semula bahagian yang ditolak (Staff buat tempahan baharu)
@@ -110,7 +112,7 @@ Hanya dua peranan.
 | Admin | Pegawai RAC yang ditetapkan | Edit profil, tengok kalendar dengan semua butiran, baca notifikasi, lulus / tolak bahagian bilik dan bahagian equipment, sahkan permohonan batal, sahkan pemulangan equipment, batalkan mana-mana tempahan, urus bilik dan equipment, tengok laporan, eksport CSV |
 
 Peraturan penting:
-- Profil dicipta automatik dengan peranan staff bila akaun dicipta (database trigger handle_new_user). Tiada pendaftaran, tiada kelulusan akaun.
+- Profil dicipta automatik dengan peranan staff bila akaun didaftar (database trigger handle_new_user). Pendaftaran sendiri di /register (v2.19), tiada kelulusan akaun.
 - Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Tiada skrin urus pengguna.
 - Staff yang meninggalkan RAC hilang akses apabila akaun emel syarikat dinyahaktifkan.
 - Staff TIDAK nampak butiran tempahan orang lain (nama, tajuk). Kalendar Staff tunjuk Reserved sahaja. Tempahan sendiri nampak penuh.
@@ -150,7 +152,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 
 ## 6. User Stories Utama
 
-1. Sebagai Staff, saya nak log masuk dengan emel RAC saya tanpa daftar akaun.
+1. Sebagai Staff, saya nak daftar akaun sendiri dengan emel RAC saya dan terus log masuk, tanpa menunggu Admin.
 2. Sebagai Staff, saya nak tengok kalendar minggu ni dan terus nampak slot mana kosong, supaya saya tak payah WhatsApp admin.
 3. Sebagai Staff, saya nak buat satu tempahan untuk bilik + projector + laptop dalam satu borang, supaya saya tak payah isi dua borang.
 4. Sebagai Staff, saya nak tahu status tempahan saya (menunggu, lulus sebahagian, diluluskan, ditolak dan sebab ditolak).
@@ -175,13 +177,14 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 | UC10 | Generate Usage Report | Admin |
 
 ### FR1 - Login (UC01)
-- FR1.1 Halaman /login ada borang emel dan kata laluan. Tiada pautan daftar. Pautan "Lupa kata laluan?" buka /forgot-password yang hanya beri arahan hubungi pentadbir sistem; tiada emel reset dan tiada reset sendiri (v2.17).
-- FR1.2 Supabase Auth sahkan emel dan kata laluan. Akaun dicipta oleh Admin di Supabase Dashboard; pendaftaran awam dimatikan (v2.16).
+- FR1.1 Halaman /login ada borang emel dan kata laluan, dan pautan "Daftar akaun" ke /register (v2.19). Pautan "Lupa kata laluan?" buka /forgot-password yang hanya beri arahan hubungi pentadbir sistem; tiada emel reset dan tiada reset sendiri (v2.17).
+- FR1.2 Supabase Auth sahkan emel dan kata laluan. Akaun dicipta melalui /register (FR1.8) atau oleh pentadbir sistem di Supabase Dashboard (v2.19).
 - FR1.3 Sistem semak emel berakhir @rac.gov.my. Jika tidak, tunjuk ralat dan tamatkan sesi.
 - FR1.4 Pada log masuk pertama, trigger handle_new_user cipta profil dengan peranan staff.
 - FR1.5 Redirect: Staff ke /calendar, Admin ke /reports.
 - FR1.6 Sign Out dari menu pengguna tamatkan sesi. Semua laluan selain /login perlukan sesi. /admin/* dan /reports perlukan peranan admin.
 - FR1.7 Peranan disimpan dalam table profiles, bukan dalam metadata Auth sahaja. RLS ikut peranan.
+- FR1.8 (v2.19) Halaman /register: nama penuh (2 hingga 100 aksara), emel @rac.gov.my, bahagian / unit (pilihan), kata laluan (8 hingga 72 aksara) dan sahkan kata laluan. Semakan Zod di server; emel bukan @rac.gov.my ditolak sebelum hubungi Supabase. Emel yang sudah didaftar ditolak dengan mesej jelas. Selepas berjaya, profil Staff dicipta oleh handle_new_user dan pengguna terus dibawa ke /calendar. Tiada emel pengesahan dan tiada kelulusan akaun.
 
 ### FR2 - Manage Profile (UC02)
 - FR2.1 Profil: nama penuh (min. 2 aksara), emel (baca sahaja), jabatan, telefon (pilihan), bahasa pilihan (BM/EN), tema (Light/Dark). Peranan dipaparkan (baca sahaja).
@@ -307,7 +310,7 @@ Tiada kitar status akaun pengguna.
 
 ## 12. Kriteria Penerimaan (Definition of Done)
 
-- Hanya emel @rac.gov.my boleh log masuk. Tiada halaman daftar. Profil Staff dicipta automatik.
+- Hanya emel @rac.gov.my boleh daftar dan log masuk. /register cipta akaun Staff terus aktif. Profil Staff dicipta automatik.
 - Admin ditetapkan dalam database. Tiada /admin/users. Tiada peranan it_admin.
 - Tak boleh buat tempahan bertindih untuk resource yang sama, diuji dengan 2 tempahan serentak.
 - Tempahan campur bilik + equipment ada dua bahagian kelulusan dan status keseluruhan betul (BR7).
@@ -332,6 +335,7 @@ Sistem mesti boleh ukur: masa nak siapkan satu tempahan, kadar double-booking se
 - Andaian: Semua Staff ada emel @rac.gov.my yang aktif.
 - Andaian: Senarai 10 bilik dan kuantiti equipment adalah nilai awal, Admin boleh betulkan dalam sistem.
 - Keputusan (v2.16): Log masuk emel dan kata laluan melalui Supabase Auth, menggantikan SSO Google Workspace (v2.11).
+- Risiko (v2.19): Tiada pengesahan emel, jadi seseorang boleh daftar dengan emel @rac.gov.my milik orang lain. Mitigasi: hanya domain @rac.gov.my diterima, peranan sentiasa staff, dan pentadbir sistem boleh padam akaun di Supabase Dashboard.
 - Risiko: Supabase Free Tier limit, mitigasi dengan query cekap dan gambar resource dimampat kurang 1MB.
 - Risiko: Tiada emel, jadi pengguna mesti buka sistem untuk lihat notifikasi. Mitigasi: loceng dengan badge belum dibaca yang jelas.
 
@@ -344,4 +348,4 @@ Ciri berikut dalam PRD ini tiada dalam prototaip / UCD (ditambah atas pilihan an
 - Gambar resource (pilihan) dan log aktiviti untuk audit, tidak dipaparkan (FR9.8)
 - Dark Mode (FR12.4)
 
-Perkara dalam kod Next.js sedia ada yang mesti diubah mengikut PRD ini: buang daftar akaun, kelulusan akaun (pending / suspended), /register, /admin/users, peranan it_admin, kelayakan admin demo hardcode dalam actions/auth.ts; tambah semakan peranan pada getReport dan exportReportCSV; gantikan doubleBookingCount = 0 dengan pengiraan sebenar; tambah semakan BR6 dalam createBooking.
+Perkara dalam kod Next.js sedia ada yang mesti diubah mengikut PRD ini: buang kelulusan akaun (pending / suspended), /admin/users, peranan it_admin, kelayakan admin demo hardcode dalam actions/auth.ts; tambah semakan peranan pada getReport dan exportReportCSV; gantikan doubleBookingCount = 0 dengan pengiraan sebenar; tambah semakan BR6 dalam createBooking.
