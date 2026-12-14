@@ -32,7 +32,7 @@ export type NavItem = {
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: "/reports",
-    labelKey: "reports",
+    labelKey: "dashboard",
     icon: BarChart3,
     roles: ["admin"],
     section: "main",

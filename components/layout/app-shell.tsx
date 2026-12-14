@@ -26,14 +26,21 @@ export async function AppShell({ user, unreadCount, children }: AppShellProps) {
       >
         {t("skipToContent")}
       </a>
-      <AppHeader user={user} unreadCount={unreadCount} />
+      {/* Cetak / PDF (FR10.5): menu, header dan nav mobile tidak dicetak. "contents" kekalkan susun atur skrin. */}
+      <div className="contents print:hidden">
+        <AppHeader user={user} unreadCount={unreadCount} />
+      </div>
       <div className="flex flex-1">
-        <SidebarNav role={user.role} defaultCollapsed={isSidebarCollapsed} />
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-20 outline-none lg:pb-0">
-          <div className="mx-auto w-full max-w-[1280px] p-4 md:p-6">{children}</div>
+        <div className="contents print:hidden">
+          <SidebarNav role={user.role} defaultCollapsed={isSidebarCollapsed} />
+        </div>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-20 outline-none lg:pb-0 print:pb-0">
+          <div className="mx-auto w-full max-w-[1280px] p-4 md:p-6 print:max-w-none print:p-0">{children}</div>
         </main>
       </div>
-      <MobileNav role={user.role} />
+      <div className="contents print:hidden">
+        <MobileNav role={user.role} />
+      </div>
     </div>
   );
 }

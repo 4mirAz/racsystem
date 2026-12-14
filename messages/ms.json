@@ -15,7 +15,7 @@
     "profile": "Profil",
     "approvals": "Kelulusan",
     "manageResources": "Urus Sumber",
-    "reports": "Laporan",
+    "dashboard": "Dashboard",
     "collapse": "Kecilkan menu",
     "expand": "Besarkan menu",
     "manageUsers": "Urus Pengguna"
@@ -602,7 +602,17 @@
       "year": "Tahun"
     },
     "trendHelpMonth": "6 bulan hingga bulan dipilih",
-    "trendHelpPeriod": "Setiap bulan dalam tempoh dipilih"
+    "trendHelpPeriod": "Setiap bulan dalam tempoh dipilih",
+    "exportPdf": "Export Report (PDF)",
+    "printTitle": "Laporan Penggunaan Sumber",
+    "printOrg": "Railway Assets Corporation (RAC)",
+    "printPeriod": "Tempoh",
+    "printResource": "Sumber",
+    "printGenerated": "Dijana",
+    "printGeneratedValue": "{date} oleh {name}",
+    "allBookings": "Senarai tempahan dalam tempoh",
+    "allBookingsHelp": "{count, plural, other {# tempahan}}",
+    "pdfFileName": "Laporan-RAC-{period}"
   },
   "dashboard": {
     "approvalQueue": "Baris Gilir Kelulusan",

@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.20 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.19)
+Versi PRD: 2.21 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.20)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -60,6 +60,8 @@ Perubahan v2.19 (14 Disember 2026, disahkan pemilik projek): pendaftaran sendiri
 
 Perubahan v2.20 (14 Disember 2026, disahkan pemilik projek): modul Urus Pengguna untuk Admin di /admin/users (FR13). Admin boleh nyahaktif akaun kakitangan yang sudah berhenti (sebab wajib) dan aktifkan semula. Akaun tidak aktif tidak boleh log masuk, menempah atau masuk waiting list (disemak juga di database). Semasa nyahaktif, tempahan akan datang yang belum bermula dibatalkan dan slot dibuka kepada waiting list. Admin boleh lihat sejarah tempahan dan log aktiviti setiap pengguna. Tiada padam akaun dari UI, tiada ubah peranan dari UI, dan tiada status pending atau suspended. Menggantikan larangan "Tiada /admin/users" dalam v2.0.
 
+Perubahan v2.21 (14 Disember 2026, disahkan pemilik projek): menu "Reports / Laporan" dinamakan "Dashboard" (menu dan tajuk halaman; laluan /reports kekal). Export Report (PDF) ditambah selain CSV (FR10.5): butang buka dialog cetak pelayar (Simpan sebagai PDF) dengan susun atur cetakan khas. Tiada library PDF di server. Menggantikan "Hanya CSV, tiada PDF" dalam FR10.3.
+
 ## 1. Latar Belakang dan Masalah
 
 RAC sekarang tempah resource secara manual:
@@ -86,7 +88,7 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 - Kalendar Week (default) / Day / Month. Staff nampak slot orang lain sebagai Reserved sahaja.
 - Admin lulus / tolak bahagian bilik dan bahagian equipment secara berasingan
 - Waiting list (FIFO) + notifikasi bila slot kosong
-- Cancel, Mohon Batal (kurang 2 jam), Pemulangan equipment (disahkan Admin), Laporan asas + export CSV
+- Cancel, Mohon Batal (kurang 2 jam), Pemulangan equipment (disahkan Admin), Laporan asas + export CSV dan PDF (v2.21)
 - Notifikasi dalam sistem sahaja
 - Dwibahasa BM / EN dengan toggle, Dark Mode
 - Ringkasan hari ini dalam Laporan (Admin), carian dan tapis tempahan, gambar sumber (pilihan), log aktiviti untuk audit
@@ -256,8 +258,9 @@ Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kel
 ### FR10 - Generate Usage Report (UC10)
 - FR10.1 Halaman /reports (Admin sahaja). Tapis tempoh dan resource. Tempoh: satu bulan (12 bulan terkini), 6 bulan berakhir pada bulan dipilih, atau satu tahun (tahun semasa dan 2 tahun sebelumnya). Semua penunjuk, carta, jadual dan CSV ikut tempoh dipilih. Carta trend untuk satu bulan tunjuk 6 bulan hingga bulan itu.
 - FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend.
-- FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Hanya CSV, tiada PDF. Halaman Laporan tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV.
+- FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Halaman Dashboard tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV dan PDF.
 - FR10.4 getReport dan exportReportCSV mesti semak peranan Admin di server.
+- FR10.5 (v2.21) Export Report (PDF): butang di sebelah CSV buka dialog cetak pelayar (Simpan sebagai PDF), A4. Kandungan: kepala laporan (RAC, tajuk, tempoh, sumber, tarikh jana dan nama Admin), 4 penunjuk, carta trend, sumber paling kerap digunakan, dan senarai penuh tempahan dalam tempoh. Menu, ringkasan hari ini, penapis dan butang tidak dicetak. Cetakan sentiasa tema cerah. Halaman /reports kekal Admin sahaja, jadi PDF juga Admin sahaja.
 
 ### FR11 - Dashboard Ringkas
 - FR11.1 Staff: tiada dashboard berasingan. Kalendar (FR6) ialah halaman utama Staff.
@@ -334,7 +337,7 @@ Tiada kitar status akaun pengguna.
 - 6 jenis notifikasi dalam sistem berfungsi, tiada emel dihantar.
 - Kalendar Week default, boleh tukar Day / Month.
 - Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.
-- Laporan dan CSV boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar (bukan nilai tetap 0), dan hanya Admin boleh akses.
+- Laporan, CSV dan PDF boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar (bukan nilai tetap 0), dan hanya Admin boleh akses.
 - Tiada kata laluan atau akaun demo hardcode dalam kod.
 
 ## 13. Penilaian FYP

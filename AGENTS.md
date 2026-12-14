@@ -36,7 +36,7 @@ Jangan buat langsung, walaupun nampak logik:
 - Booking untuk pihak luar RAC atau public
 - Chat dalam sistem, video call
 - App iOS atau Android native
-- PDF export. Hanya CSV.
+- PDF dijana di server atau library PDF. Export Report (PDF) melalui dialog cetak pelayar dibenarkan untuk Admin di /reports (PRD v2.21, FR10.5).
 - Sebarang peranan selain staff dan admin.
 
 Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja. Jangan sembunyi dengan flag.
@@ -57,7 +57,7 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - 6 jenis notifikasi dalam sistem sahaja.
 - Kalendar Week default, boleh tukar Day dan Month.
 - Toggle BM/EN dan Dark Mode berfungsi di semua halaman utama.
-- Laporan dan CSV hanya Admin. Booking Conflict Rate dikira sebenar, bukan nilai tetap 0.
+- Laporan, CSV dan PDF hanya Admin. Booking Conflict Rate dikira sebenar, bukan nilai tetap 0.
 - Tiada kata laluan atau akaun demo hardcode dalam kod. Akaun demo hanya dari DEMO_ACCOUNTS (PRD v2.18).
 
 ## 5. Cara Kerja - Satu Fasa Pada Satu Masa
@@ -127,7 +127,7 @@ Semak semua ini ikut PRD Section 12:
 - [ ] 6 jenis notifikasi dalam sistem berfungsi, tiada emel dihantar.
 - [ ] Kalendar Week default, boleh tukar Day dan Month.
 - [ ] Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.
-- [ ] Laporan dan CSV boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar, hanya Admin boleh akses.
+- [ ] Laporan, CSV dan PDF boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar, hanya Admin boleh akses.
 - [ ] Tiada kata laluan atau akaun demo hardcode dalam kod.
 
 Jika satu gagal, jangan kata siap.

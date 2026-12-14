@@ -15,7 +15,7 @@
     "profile": "Profile",
     "approvals": "Approvals",
     "manageResources": "Manage Resources",
-    "reports": "Reports",
+    "dashboard": "Dashboard",
     "collapse": "Collapse menu",
     "expand": "Expand menu",
     "manageUsers": "Manage Users"
@@ -602,7 +602,17 @@
       "year": "Year"
     },
     "trendHelpMonth": "6 months up to the selected month",
-    "trendHelpPeriod": "Each month in the selected period"
+    "trendHelpPeriod": "Each month in the selected period",
+    "exportPdf": "Export Report (PDF)",
+    "printTitle": "Resource Usage Report",
+    "printOrg": "Railway Assets Corporation (RAC)",
+    "printPeriod": "Period",
+    "printResource": "Resource",
+    "printGenerated": "Generated",
+    "printGeneratedValue": "{date} by {name}",
+    "allBookings": "Bookings in this period",
+    "allBookingsHelp": "{count, plural, one {# booking} other {# bookings}}",
+    "pdfFileName": "RAC-Report-{period}"
   },
   "dashboard": {
     "approvalQueue": "Approval Queue",

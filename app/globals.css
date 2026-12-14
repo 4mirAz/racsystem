@@ -158,3 +158,42 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* FR10.5 (PRD v2.21): Export Report (PDF) melalui dialog cetak pelayar.
+   Cetakan sentiasa tema cerah supaya teks boleh dibaca walaupun Dark Mode aktif. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  .dark {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-foreground: #ffffff;
+    --primary-hover: #1e40af;
+    --primary-soft: #dbeafe;
+    --success: #15803d;
+    --warning: #b45309;
+    --danger: #dc2626;
+    --info: #0284c7;
+    --status-gray: #64748b;
+    --status-gray-light: #94a3b8;
+    --status-slate: #475569;
+    --status-teal: #0f766e;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #ffffff;
+  }
+  /* Bar carta dan lencana status dicetak dengan warna */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
