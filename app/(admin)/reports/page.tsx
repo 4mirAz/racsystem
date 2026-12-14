@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/bookings/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { ExportCsvButton } from "@/components/reports/export-csv-button";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
+import { ReportDocument } from "@/components/reports/report-document";
 import { ReportFilters } from "@/components/reports/report-filters";
 import { TrendChart } from "@/components/reports/trend-chart";
 import {
@@ -51,7 +52,7 @@ const RECENT_ROWS = 5; // senarai penuh melalui Export CSV (FR10.3)
 const MAINTENANCE_NAMES_SHOWN = 2;
 
 // UC10 + FR11.2 (PRD v2.6): halaman utama Admin (menu "Dashboard", PRD v2.21). Ringkasan hari ini di atas,
-// laporan ikut tempoh di bawah. FR10.5: cetakan / PDF hanya bahagian laporan tempoh, dengan senarai penuh.
+// laporan ikut tempoh di bawah. FR10.5: cetakan / PDF guna ReportDocument (dokumen rasmi), bukan paparan skrin.
 // Admin sahaja (app/(admin)/layout.tsx + semakan semula dalam actions/reports.ts).
 export default async function ReportsPage({
   searchParams,
@@ -160,12 +161,8 @@ export default async function ReportsPage({
           .map((room) => `${room.code} · ${room.name}`)[0]
       : equipments.find((item) => item.id === resource.id)?.name
     : null;
-  const allRows = [...report.rows].sort((a, b) =>
-    a.startAt.localeCompare(b.startAt),
-  );
-  const pdfFileName = t("reports.pdfFileName", {
-    period: period.range === "6m" ? `${period.anchor}-6m` : period.anchor,
-  });
+  const periodCode =
+    period.range === "6m" ? `${period.anchor}-6M` : period.anchor;
 
   const maintenanceNames = today.maintenanceResources
     .slice(0, MAINTENANCE_NAMES_SHOWN)
@@ -175,324 +172,275 @@ export default async function ReportsPage({
 
   return (
     <div>
+      <div className="hidden print:block">
+        <ReportDocument
+          report={report}
+          reportNumber={`RPT-${periodCode}`}
+          periodLabel={periodLabel(period)}
+          resourceLabel={resourceLabel ?? t("reports.allResources")}
+          trend={report.trend.map((point) => ({
+            label: monthLabel(point.month),
+            count: point.count,
+          }))}
+          generatedAt={now}
+          generatedBy={user.full_name}
+        />
+      </div>
       <div className="print:hidden">
         <PageHeader
           title={t("nav.dashboard")}
           description={t("reports.description")}
         />
-      </div>
-      {/* Kepala laporan untuk cetakan / PDF sahaja */}
-      <header className="mb-6 hidden border-b border-border pb-4 print:block">
-        <p className="text-xs text-muted-foreground">{t("reports.printOrg")}</p>
-        <h1 className="text-xl font-semibold">{t("reports.printTitle")}</h1>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
-          <dt className="text-muted-foreground">{t("reports.printPeriod")}</dt>
-          <dd>{periodLabel(period)}</dd>
-          <dt className="text-muted-foreground">{t("reports.printResource")}</dt>
-          <dd>{resourceLabel ?? t("reports.allResources")}</dd>
-          <dt className="text-muted-foreground">{t("reports.printGenerated")}</dt>
-          <dd>
-            {t("reports.printGeneratedValue", {
-              date: format.dateTime(now, {
+        <div className="flex flex-col gap-8">
+          <section
+            aria-labelledby="today-heading"
+            className="flex flex-col gap-3"
+          >
+            <SectionHeading
+              id="today-heading"
+              title={t("reports.todaySection")}
+              meta={format.dateTime(now, {
+                weekday: "long",
                 day: "numeric",
                 month: "long",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hourCycle: "h23",
-              }),
-              name: user.full_name,
-            })}
-          </dd>
-        </dl>
-      </header>
-      <div className="flex flex-col gap-8">
-        <section
-          aria-labelledby="today-heading"
-          className="flex flex-col gap-3 print:hidden"
-        >
-          <SectionHeading
-            id="today-heading"
-            title={t("reports.todaySection")}
-            meta={format.dateTime(now, {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
-          />
-          <StatStrip>
-            <Stat
-              icon={ClipboardCheck}
-              label={t("dashboard.approvalQueue")}
-              value={format.number(today.pendingApprovals)}
-              href="/admin/approvals"
-              isAlert={today.pendingApprovals > 0}
-            />
-            <Stat
-              icon={CalendarClock}
-              label={t("dashboard.todayBookings")}
-              value={format.number(today.todayBookings)}
-              href="/calendar?view=day"
-            />
-            <Stat
-              icon={Wrench}
-              label={t("dashboard.maintenance")}
-              value={format.number(today.maintenanceResources.length)}
-              help={
-                maintenanceNames.length === 0
-                  ? t("dashboard.noMaintenance")
-                  : [
-                      maintenanceNames.join(", "),
-                      maintenanceMore > 0
-                        ? t("dashboard.moreResources", {
-                            count: maintenanceMore,
-                          })
-                        : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")
-              }
-              href="/admin/resources"
-            />
-            <Stat
-              icon={Hourglass}
-              label={t("dashboard.activeWaiting")}
-              value={format.number(today.activeWaitingList)}
-            />
-          </StatStrip>
-        </section>
-
-        <section
-          aria-labelledby="monthly-heading"
-          className="flex flex-col gap-4"
-        >
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeading
-              id="monthly-heading"
-              title={t("reports.monthlySection")}
-              meta={periodLabel(period)}
-            />
-            <div className="flex flex-col gap-2 sm:flex-row print:hidden">
-              <ReportFilters
-                period={period}
-                currentMonth={currentMonth}
-                anchorOptions={{
-                  month: months.map((value) => ({
-                    value,
-                    label: monthLabel(value),
-                  })),
-                  "6m": months.map((value) => ({
-                    value,
-                    label: periodLabel({ range: "6m", anchor: value }),
-                  })),
-                  year: years.map((value) => ({ value, label: value })),
-                }}
-                resource={resource ? formatResourceParam(resource) : null}
-                rooms={rooms.map((room) => ({
-                  value: formatResourceParam({ type: "room", id: room.id }),
-                  label: `${room.code} · ${room.name}`,
-                }))}
-                equipments={equipments.map((item) => ({
-                  value: formatResourceParam({
-                    type: "equipment",
-                    id: item.id,
-                  }),
-                  label: item.name,
-                }))}
-              />
-              <ExportCsvButton period={period} resource={resource} />
-              <ExportPdfButton fileName={pdfFileName} />
-            </div>
-          </div>
-
-          <StatStrip>
-            <Stat
-              label={t("reports.totalBookings")}
-              value={format.number(report.totalBookings)}
-            />
-            <Stat
-              label={t("reports.conflictRate")}
-              value={percent(report.conflictRate)}
-              help={t("reports.conflictHelp", {
-                count: report.conflictAttempts,
               })}
             />
-            <Stat
-              label={t("reports.avgApproval")}
-              value={
-                report.averageApprovalHours === null
-                  ? t("reports.noData")
-                  : t("reports.hours", {
-                      value: format.number(report.averageApprovalHours, {
-                        maximumFractionDigits: 1,
-                      }),
-                    })
-              }
-            />
-            <Stat
-              label={t("reports.cancellationRate")}
-              value={percent(report.cancellationRate)}
-            />
-          </StatStrip>
+            <StatStrip>
+              <Stat
+                icon={ClipboardCheck}
+                label={t("dashboard.approvalQueue")}
+                value={format.number(today.pendingApprovals)}
+                href="/admin/approvals"
+                isAlert={today.pendingApprovals > 0}
+              />
+              <Stat
+                icon={CalendarClock}
+                label={t("dashboard.todayBookings")}
+                value={format.number(today.todayBookings)}
+                href="/calendar?view=day"
+              />
+              <Stat
+                icon={Wrench}
+                label={t("dashboard.maintenance")}
+                value={format.number(today.maintenanceResources.length)}
+                help={
+                  maintenanceNames.length === 0
+                    ? t("dashboard.noMaintenance")
+                    : [
+                        maintenanceNames.join(", "),
+                        maintenanceMore > 0
+                          ? t("dashboard.moreResources", {
+                              count: maintenanceMore,
+                            })
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")
+                }
+                href="/admin/resources"
+              />
+              <Stat
+                icon={Hourglass}
+                label={t("dashboard.activeWaiting")}
+                value={format.number(today.activeWaitingList)}
+              />
+            </StatStrip>
+          </section>
 
-          <div className="grid gap-4 lg:grid-cols-3 print:grid-cols-3 print:break-inside-avoid">
-            <Card className="lg:col-span-2 print:col-span-2">
+          <section
+            aria-labelledby="monthly-heading"
+            className="flex flex-col gap-4"
+          >
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading
+                id="monthly-heading"
+                title={t("reports.monthlySection")}
+                meta={periodLabel(period)}
+              />
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <ReportFilters
+                  period={period}
+                  currentMonth={currentMonth}
+                  anchorOptions={{
+                    month: months.map((value) => ({
+                      value,
+                      label: monthLabel(value),
+                    })),
+                    "6m": months.map((value) => ({
+                      value,
+                      label: periodLabel({ range: "6m", anchor: value }),
+                    })),
+                    year: years.map((value) => ({ value, label: value })),
+                  }}
+                  resource={resource ? formatResourceParam(resource) : null}
+                  rooms={rooms.map((room) => ({
+                    value: formatResourceParam({ type: "room", id: room.id }),
+                    label: `${room.code} · ${room.name}`,
+                  }))}
+                  equipments={equipments.map((item) => ({
+                    value: formatResourceParam({
+                      type: "equipment",
+                      id: item.id,
+                    }),
+                    label: item.name,
+                  }))}
+                />
+                <ExportCsvButton period={period} resource={resource} />
+                <ExportPdfButton
+                  fileName={t("reports.pdfFileName", { period: periodCode })}
+                />
+              </div>
+            </div>
+
+            <StatStrip>
+              <Stat
+                label={t("reports.totalBookings")}
+                value={format.number(report.totalBookings)}
+              />
+              <Stat
+                label={t("reports.conflictRate")}
+                value={percent(report.conflictRate)}
+                help={t("reports.conflictHelp", {
+                  count: report.conflictAttempts,
+                })}
+              />
+              <Stat
+                label={t("reports.avgApproval")}
+                value={
+                  report.averageApprovalHours === null
+                    ? t("reports.noData")
+                    : t("reports.hours", {
+                        value: format.number(report.averageApprovalHours, {
+                          maximumFractionDigits: 1,
+                        }),
+                      })
+                }
+              />
+              <Stat
+                label={t("reports.cancellationRate")}
+                value={percent(report.cancellationRate)}
+              />
+            </StatStrip>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Card className="lg:col-span-2">
+                <CardHeader>
+                  <CardTitle>{t("reports.trend")}</CardTitle>
+                  <CardDescription>
+                    {period.range === "month"
+                      ? t("reports.trendHelpMonth")
+                      : t("reports.trendHelpPeriod")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TrendChart data={report.trend} />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t("reports.topResources")}</CardTitle>
+                  <CardDescription>{periodLabel(period)}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {report.topResources.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      {t("reports.noData")}
+                    </p>
+                  ) : (
+                    <ol className="flex flex-col gap-3">
+                      {report.topResources.map((entry) => (
+                        <li key={entry.label} className="flex flex-col gap-1">
+                          <div className="flex items-baseline justify-between gap-3 text-sm">
+                            <span className="truncate font-medium">
+                              {entry.label}
+                            </span>
+                            <span className="shrink-0 text-muted-foreground tabular-nums">
+                              {t("reports.uses", { count: entry.count })}
+                            </span>
+                          </div>
+                          <div
+                            className="h-2 rounded-full bg-muted"
+                            aria-hidden
+                          >
+                            <div
+                              className="h-2 rounded-full bg-primary"
+                              style={{
+                                width: `${(entry.count / maxUse) * 100}%`,
+                              }}
+                            />
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card>
               <CardHeader>
-                <CardTitle>{t("reports.trend")}</CardTitle>
+                <CardTitle>{t("reports.recentBookings")}</CardTitle>
                 <CardDescription>
-                  {period.range === "month"
-                    ? t("reports.trendHelpMonth")
-                    : t("reports.trendHelpPeriod")}
+                  {report.rows.length === 0
+                    ? periodLabel(period)
+                    : t("reports.recentHelp", {
+                        shown: recentRows.length,
+                        total: report.rows.length,
+                      })}
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <TrendChart data={report.trend} />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("reports.topResources")}</CardTitle>
-                <CardDescription>{periodLabel(period)}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {report.topResources.length === 0 ? (
+                {recentRows.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {t("reports.noData")}
                   </p>
                 ) : (
-                  <ol className="flex flex-col gap-3">
-                    {report.topResources.map((entry) => (
-                      <li key={entry.label} className="flex flex-col gap-1">
-                        <div className="flex items-baseline justify-between gap-3 text-sm">
-                          <span className="truncate font-medium print:whitespace-normal">
-                            {entry.label}
-                          </span>
-                          <span className="shrink-0 text-muted-foreground tabular-nums">
-                            {t("reports.uses", { count: entry.count })}
-                          </span>
-                        </div>
-                        <div className="h-2 rounded-full bg-muted" aria-hidden>
-                          <div
-                            className="h-2 rounded-full bg-primary"
-                            style={{
-                              width: `${(entry.count / maxUse) * 100}%`,
-                            }}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t("reports.colReference")}</TableHead>
+                        <TableHead>{t("reports.colTitle")}</TableHead>
+                        <TableHead>{t("reports.colRequester")}</TableHead>
+                        <TableHead>{t("reports.colResource")}</TableHead>
+                        <TableHead>{t("reports.colStart")}</TableHead>
+                        <TableHead>{t("reports.colStatus")}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recentRows.map((row) => (
+                        <TableRow key={row.reference}>
+                          <TableCell className="font-mono text-[13px] font-semibold">
+                            {row.reference}
+                          </TableCell>
+                          <TableCell className="max-w-56 truncate">
+                            {row.title}
+                          </TableCell>
+                          <TableCell>
+                            {row.requester}
+                            {row.department && (
+                              <span className="block text-xs text-muted-foreground">
+                                {row.department}
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell className="max-w-56 truncate">
+                            {row.resources}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap tabular-nums">
+                            {dateTime(row.startAt)}
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge status={row.status} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 )}
               </CardContent>
             </Card>
-          </div>
-
-          <Card className="print:hidden">
-            <CardHeader>
-              <CardTitle>{t("reports.recentBookings")}</CardTitle>
-              <CardDescription>
-                {report.rows.length === 0
-                  ? periodLabel(period)
-                  : t("reports.recentHelp", {
-                      shown: recentRows.length,
-                      total: report.rows.length,
-                    })}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {recentRows.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("reports.noData")}
-                </p>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("reports.colReference")}</TableHead>
-                      <TableHead>{t("reports.colTitle")}</TableHead>
-                      <TableHead>{t("reports.colRequester")}</TableHead>
-                      <TableHead>{t("reports.colResource")}</TableHead>
-                      <TableHead>{t("reports.colStart")}</TableHead>
-                      <TableHead>{t("reports.colStatus")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {recentRows.map((row) => (
-                      <TableRow key={row.reference}>
-                        <TableCell className="font-mono text-[13px] font-semibold">
-                          {row.reference}
-                        </TableCell>
-                        <TableCell className="max-w-56 truncate">
-                          {row.title}
-                        </TableCell>
-                        <TableCell>
-                          {row.requester}
-                          {row.department && (
-                            <span className="block text-xs text-muted-foreground">
-                              {row.department}
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell className="max-w-56 truncate">
-                          {row.resources}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums">
-                          {dateTime(row.startAt)}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge status={row.status} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* FR10.5: PDF mengandungi senarai penuh tempahan dalam tempoh (skrin tunjuk 5 terkini sahaja) */}
-          <section aria-labelledby="all-bookings-heading" className="hidden print:block">
-            <h2 id="all-bookings-heading" className="text-base font-semibold">
-              {t("reports.allBookings")}
-            </h2>
-            <p className="mb-2 text-sm text-muted-foreground">
-              {t("reports.allBookingsHelp", { count: allRows.length })}
-            </p>
-            {allRows.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("reports.noData")}</p>
-            ) : (
-              <table className="w-full border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-border text-left">
-                    <th className="py-1.5 pr-2 font-semibold">{t("reports.colReference")}</th>
-                    <th className="py-1.5 pr-2 font-semibold">{t("reports.colTitle")}</th>
-                    <th className="py-1.5 pr-2 font-semibold">{t("reports.colRequester")}</th>
-                    <th className="py-1.5 pr-2 font-semibold">{t("reports.colResource")}</th>
-                    <th className="py-1.5 pr-2 font-semibold">{t("reports.colStart")}</th>
-                    <th className="py-1.5 font-semibold">{t("reports.colStatus")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {allRows.map((row) => (
-                    <tr key={row.reference} className="break-inside-avoid border-b border-border align-top">
-                      <td className="py-1.5 pr-2 font-mono whitespace-nowrap">{row.reference}</td>
-                      <td className="py-1.5 pr-2">{row.title}</td>
-                      <td className="py-1.5 pr-2">
-                        {row.requester}
-                        {row.department && (
-                          <span className="block text-muted-foreground">{row.department}</span>
-                        )}
-                      </td>
-                      <td className="py-1.5 pr-2">{row.resources}</td>
-                      <td className="py-1.5 pr-2 whitespace-nowrap tabular-nums">{dateTime(row.startAt)}</td>
-                      <td className="py-1.5">{t(`status.${row.status}`)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
           </section>
-        </section>
+        </div>
       </div>
     </div>
   );
@@ -520,7 +468,7 @@ function SectionHeading({
 // Satu jalur angka dengan garis pemisah 1px (bukan 4 kotak berasingan)
 function StatStrip({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4 print:grid-cols-4 print:break-inside-avoid">
+    <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
       {children}
     </div>
   );
@@ -554,7 +502,7 @@ function Stat({
       </span>
       <span className="text-2xl font-semibold tabular-nums">{value}</span>
       {help && (
-        <span className="truncate text-xs text-muted-foreground print:whitespace-normal">{help}</span>
+        <span className="truncate text-xs text-muted-foreground">{help}</span>
       )}
     </>
   );

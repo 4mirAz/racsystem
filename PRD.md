@@ -260,7 +260,7 @@ Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kel
 - FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend.
 - FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Halaman Dashboard tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV dan PDF.
 - FR10.4 getReport dan exportReportCSV mesti semak peranan Admin di server.
-- FR10.5 (v2.21) Export Report (PDF): butang di sebelah CSV buka dialog cetak pelayar (Simpan sebagai PDF), A4. Kandungan: kepala laporan (RAC, tajuk, tempoh, sumber, tarikh jana dan nama Admin), 4 penunjuk, carta trend, sumber paling kerap digunakan, dan senarai penuh tempahan dalam tempoh. Menu, ringkasan hari ini, penapis dan butang tidak dicetak. Cetakan sentiasa tema cerah. Halaman /reports kekal Admin sahaja, jadi PDF juga Admin sahaja.
+- FR10.5 (v2.21) Export Report (PDF): butang di sebelah CSV buka dialog cetak pelayar (Simpan sebagai PDF), A4. PDF ialah dokumen laporan rasmi, bukan salinan skrin Dashboard: kepala (RAC, sistem, "LAPORAN PENGGUNAAN"), blok maklumat (tempoh, sumber, no. laporan RPT-<tempoh>, tarikh jana, nama Admin), jadual bergaris senarai penuh tempahan dalam tempoh, ringkasan penunjuk dengan JUMLAH TEMPAHAN, jadual ikut status, sumber paling kerap digunakan dan trend bulanan (jadual, tiada carta), ruang tandatangan Disediakan / Disahkan oleh, dan nota cara kiraan. Hitam dan kelabu sahaja; cetakan sentiasa tema cerah. Halaman /reports kekal Admin sahaja, jadi PDF juga Admin sahaja.
 
 ### FR11 - Dashboard Ringkas
 - FR11.1 Staff: tiada dashboard berasingan. Kalendar (FR6) ialah halaman utama Staff.
