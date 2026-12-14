@@ -57,7 +57,7 @@ const listRowSchema = z.object({
 const detailSchema = listRowSchema.extend({
   phone: z.string().nullable(),
   deactivation_reason: z.string().nullable(),
-  deactivator: z.object({ full_name: z.string() }).nullable(),
+  deactivated_by: z.string().nullable(),
 });
 
 const activitySchema = z.object({
@@ -126,7 +126,7 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select(`${LIST_COLUMNS}, phone, deactivation_reason, deactivator:profiles!profiles_deactivated_by_fkey(full_name)`)
+    .select(`${LIST_COLUMNS}, phone, deactivation_reason, deactivated_by`)
     .eq("id", userId)
     .maybeSingle();
   if (error) {
@@ -135,11 +135,17 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
   if (!data) return null;
 
   const row = detailSchema.parse(data);
+  // Nama Admin yang nyahaktif: query berasingan kerana PostgREST tidak embed FK profiles ke profiles sendiri
+  let deactivatedByName: string | null = null;
+  if (row.deactivated_by) {
+    const { data: admin } = await supabase.from("profiles").select("full_name").eq("id", row.deactivated_by).maybeSingle();
+    deactivatedByName = z.object({ full_name: z.string() }).nullable().parse(admin)?.full_name ?? null;
+  }
   return {
     ...toListRow(row),
     phone: row.phone,
     deactivationReason: row.deactivation_reason,
-    deactivatedByName: row.deactivator?.full_name ?? null,
+    deactivatedByName,
   };
 }
 
