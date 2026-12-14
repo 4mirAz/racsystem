@@ -36,8 +36,12 @@ Dicipta automatik oleh trigger handle_new_user bila akaun dicipta dalam Supabase
 | role | text not null default staff | staff atau admin sahaja |
 | created_at | timestamptz default now() | |
 | updated_at | timestamptz default now() | |
+| is_active | boolean not null default true | PRD v2.20. false = dinyahaktif Admin, tidak boleh log masuk atau menempah |
+| deactivated_at | timestamptz nullable | Wajib bila is_active false |
+| deactivated_by | uuid nullable FK profiles.id | Admin yang nyahaktif |
+| deactivation_reason | text nullable | Sebab wajib semasa nyahaktif |
 
-Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI untuk ubah peranan.
+Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI untuk ubah peranan. Status aktif diubah hanya melalui fungsi set_user_active (Admin sahaja, FR13).
 
 ## 3. rooms - Seed 10 Bilik
 
@@ -237,6 +241,7 @@ Dalam sistem sahaja. Tiada emel.
 | section_id | uuid nullable FK approval_sections.id | |
 | waiting_list_id | uuid nullable FK waiting_list.id | |
 | details | jsonb nullable | Nota ringkas, sebab tolak, kuantiti |
+| target_user_id | uuid nullable FK profiles.id | PRD v2.20. Pengguna sasaran untuk user_deactivated / user_reactivated |
 | created_at | timestamptz default now() | |
 
 Admin boleh lihat senarai ringkas. Staff tidak nampak log orang lain.
@@ -319,6 +324,8 @@ Nota pelaksanaan:
 - check_room_conflict, check_equipment_available dan process_waiting_list ialah security definer supaya Staff boleh semak slot tanpa baca butiran tempahan orang lain. Fungsi ini pulangkan boolean, nombor atau id sahaja.
 - recalculate_reservation_status ialah security invoker. Hanya Admin lulus RLS update. Ia juga tukar return_status item equipment ke pending bila bahagian equipment diluluskan.
 - process_waiting_list semak semula slot sebelum memaklumkan, dan tunggu jika masih ada entri notified yang belum tamat untuk slot bertindih.
+- set_user_active(p_user_id, p_active, p_reason) (PRD v2.20, fail `20261214000100_user_status.sql`): Admin sahaja, bukan akaun sendiri. Nyahaktif wajib sebab, batal tempahan pending / approved yang belum bermula melalui rac_cancel_reservation, tamatkan entri waiting list (left) dan serahkan giliran yang notified, tulis activity_logs user_deactivated. Aktif semula tulis user_reactivated.
+- rac_block_inactive_user: trigger before insert pada reservations dan waiting_list, tolak pengguna tidak aktif (RAC_INACTIVE_USER). is_admin() hanya benar untuk Admin yang aktif.
 
 ## 12. Index
 

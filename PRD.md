@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.19 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.18)
+Versi PRD: 2.20 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.19)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -58,6 +58,8 @@ Perubahan v2.18 (8 Disember 2026, disahkan pemilik projek): untuk demo, /login b
 
 Perubahan v2.19 (14 Disember 2026, disahkan pemilik projek): pendaftaran sendiri ditambah. Halaman /register membenarkan kakitangan RAC daftar akaun dengan nama penuh, emel @rac.gov.my, bahagian / unit (pilihan) dan kata laluan (minimum 8 aksara). Tiada pengesahan emel dan tiada kelulusan akaun: akaun terus aktif, profil dicipta dengan peranan staff oleh trigger handle_new_user, dan pengguna terus log masuk. Pendaftaran awam (Allow new users to sign up) dihidupkan dan Confirm email dimatikan di Supabase. Peranan Admin kekal ditetapkan dalam database. Lupa kata laluan kekal seperti v2.17 (FR1.1, FR1.2, FR1.8). Menggantikan bahagian "Tiada halaman daftar" dalam v2.16.
 
+Perubahan v2.20 (14 Disember 2026, disahkan pemilik projek): modul Urus Pengguna untuk Admin di /admin/users (FR13). Admin boleh nyahaktif akaun kakitangan yang sudah berhenti (sebab wajib) dan aktifkan semula. Akaun tidak aktif tidak boleh log masuk, menempah atau masuk waiting list (disemak juga di database). Semasa nyahaktif, tempahan akan datang yang belum bermula dibatalkan dan slot dibuka kepada waiting list. Admin boleh lihat sejarah tempahan dan log aktiviti setiap pengguna. Tiada padam akaun dari UI, tiada ubah peranan dari UI, dan tiada status pending atau suspended. Menggantikan larangan "Tiada /admin/users" dalam v2.0.
+
 ## 1. Latar Belakang dan Masalah
 
 RAC sekarang tempah resource secara manual:
@@ -88,10 +90,11 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 - Notifikasi dalam sistem sahaja
 - Dwibahasa BM / EN dengan toggle, Dark Mode
 - Ringkasan hari ini dalam Laporan (Admin), carian dan tapis tempahan, gambar sumber (pilihan), log aktiviti untuk audit
+- Urus Pengguna (Admin): nyahaktif kakitangan yang berhenti, aktif semula, sejarah tempahan dan log aktiviti setiap pengguna (v2.20)
 - Responsive mobile + desktop
 
 ### Luar Skop (Jangan Buat)
-- Kelulusan / pengaktifan akaun, pengesahan emel, modul Urus Pengguna, reset kata laluan sendiri atau melalui emel
+- Kelulusan / pengaktifan akaun semasa daftar, pengesahan emel, padam akaun atau ubah peranan dari UI, reset kata laluan sendiri atau melalui emel
 - Peranan IT Admin
 - Notifikasi emel, WhatsApp, SMS
 - Hantar semula bahagian yang ditolak (Staff buat tempahan baharu)
@@ -113,7 +116,7 @@ Hanya dua peranan.
 
 Peraturan penting:
 - Profil dicipta automatik dengan peranan staff bila akaun didaftar (database trigger handle_new_user). Pendaftaran sendiri di /register (v2.19), tiada kelulusan akaun.
-- Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Tiada skrin urus pengguna.
+- Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Admin boleh nyahaktif dan aktifkan semula akaun di /admin/users (v2.20), tetapi tidak boleh ubah peranan.
 - Staff yang meninggalkan RAC hilang akses apabila akaun emel syarikat dinyahaktifkan.
 - Staff TIDAK nampak butiran tempahan orang lain (nama, tajuk). Kalendar Staff tunjuk Reserved sahaja. Tempahan sendiri nampak penuh.
 - Admin nampak semua butiran tempahan. Admin tidak buat tempahan dari kalendar.
@@ -175,6 +178,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 | UC08 | Manage Resources | Admin |
 | UC09 | Process Reservation | Admin |
 | UC10 | Generate Usage Report | Admin |
+| UC11 | Manage Users (v2.20) | Admin |
 
 ### FR1 - Login (UC01)
 - FR1.1 Halaman /login ada borang emel dan kata laluan, dan pautan "Daftar akaun" ke /register (v2.19). Pautan "Lupa kata laluan?" buka /forgot-password yang hanya beri arahan hubungi pentadbir sistem; tiada emel reset dan tiada reset sendiri (v2.17).
@@ -265,6 +269,12 @@ Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kel
 - FR12.3 Pilihan bahasa dan tema disimpan dalam profil dan kekal selepas log masuk semula.
 - FR12.4 Dark Mode toggle. Warna ikut DESIGN_SYSTEM.md. Default Light.
 
+### FR13 - Manage Users (UC11, v2.20)
+- FR13.1 Halaman /admin/users (Admin sahaja): senarai semua pengguna dengan nama, emel, bahagian, peranan, status (Aktif / Tidak aktif) dan tarikh daftar. Tab Semua / Aktif / Tidak aktif dan carian nama, emel atau bahagian.
+- FR13.2 Admin boleh nyahaktif akaun pengguna lain dengan sebab wajib, dan aktifkan semula. Admin tidak boleh ubah status akaun sendiri. Akaun tidak aktif tidak boleh log masuk (mesej "Akaun tidak aktif"), menempah atau masuk waiting list; semakan dibuat di server dan database. Semasa nyahaktif, tempahan pending / approved yang belum bermula dibatalkan (notifikasi booking_cancelled sedia ada) dan slotnya diproses untuk waiting list (BR10); entri waiting list pengguna ditamatkan. Tempahan yang sedang berlangsung dan peralatan belum dipulangkan tidak diubah. Profil, tempahan dan log tidak dipadam, jadi laporan kekal tepat. Admin yang dinyahaktif hilang semua hak Admin.
+- FR13.3 Halaman /admin/users/[id]: maklumat akaun, siapa dan bila akaun dinyahaktif serta sebabnya, tab Sejarah Tempahan (semua tempahan pengguna) dan tab Log Aktiviti (tindakan oleh pengguna, tindakan Admin ke atas akaunnya, dan keputusan pada tempahannya, 50 terkini).
+- FR13.4 Nyahaktif dan aktif semula ditulis dalam activity_logs (user_deactivated, user_reactivated) dengan target_user_id. Tiada ubah peranan dan tiada padam akaun dari UI.
+
 ## 8. Business Rules
 
 | ID | Peraturan |
@@ -311,7 +321,8 @@ Tiada kitar status akaun pengguna.
 ## 12. Kriteria Penerimaan (Definition of Done)
 
 - Hanya emel @rac.gov.my boleh daftar dan log masuk. /register cipta akaun Staff terus aktif. Profil Staff dicipta automatik.
-- Admin ditetapkan dalam database. Tiada /admin/users. Tiada peranan it_admin.
+- Admin ditetapkan dalam database. /admin/users hanya untuk nyahaktif, aktif semula dan sejarah pengguna (v2.20), tiada ubah peranan. Tiada peranan it_admin.
+- Akaun yang dinyahaktif tidak boleh log masuk atau menempah, tempahan akan datangnya dibatalkan, dan sejarahnya kekal.
 - Tak boleh buat tempahan bertindih untuk resource yang sama, diuji dengan 2 tempahan serentak.
 - Tempahan campur bilik + equipment ada dua bahagian kelulusan dan status keseluruhan betul (BR7).
 - Staff hanya nampak Reserved untuk tempahan orang lain.
@@ -348,4 +359,4 @@ Ciri berikut dalam PRD ini tiada dalam prototaip / UCD (ditambah atas pilihan an
 - Gambar resource (pilihan) dan log aktiviti untuk audit, tidak dipaparkan (FR9.8)
 - Dark Mode (FR12.4)
 
-Perkara dalam kod Next.js sedia ada yang mesti diubah mengikut PRD ini: buang kelulusan akaun (pending / suspended), /admin/users, peranan it_admin, kelayakan admin demo hardcode dalam actions/auth.ts; tambah semakan peranan pada getReport dan exportReportCSV; gantikan doubleBookingCount = 0 dengan pengiraan sebenar; tambah semakan BR6 dalam createBooking.
+Perkara dalam kod Next.js sedia ada yang mesti diubah mengikut PRD ini: buang kelulusan akaun (pending / suspended), /admin/users versi lama, peranan it_admin, kelayakan admin demo hardcode dalam actions/auth.ts; tambah semakan peranan pada getReport dan exportReportCSV; gantikan doubleBookingCount = 0 dengan pengiraan sebenar; tambah semakan BR6 dalam createBooking.

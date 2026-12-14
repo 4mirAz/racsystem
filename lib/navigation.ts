@@ -9,6 +9,7 @@ import {
   type LucideIcon,
   Settings2,
   UserRound,
+  Users,
 } from "lucide-react";
 
 import type { Role } from "@/lib/constants";
@@ -60,6 +61,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ["admin"],
     section: "main",
     mobilePrimaryFor: ["admin"],
+  },
+  {
+    // FR13 (PRD v2.20): nyahaktif pengguna yang berhenti dan lihat sejarah
+    href: "/admin/users",
+    labelKey: "manageUsers",
+    icon: Users,
+    roles: ["admin"],
+    section: "main",
+    mobilePrimaryFor: [],
   },
   {
     href: "/bookings",

@@ -8,7 +8,7 @@ import {
   REFRESHMENT_PROVIDERS,
 } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, ResourceType } from "@/lib/types";
+import type { ResourceType } from "@/lib/types";
 
 import type { BookingDetail, BookingListRow } from "./bookings";
 
@@ -80,14 +80,15 @@ function labelOf(item: { resource_type: ResourceType; rooms: z.infer<typeof room
   return item.equipments?.name ?? "";
 }
 
-export async function listSupabaseBookings(user: Profile): Promise<BookingListRow[]> {
+// Tempahan seorang pengguna: Staff untuk diri sendiri, Admin untuk sejarah pengguna (FR13.3). RLS tetap terpakai.
+export async function listSupabaseBookings(userId: string): Promise<BookingListRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("reservations")
     .select(
       "id, reference_number, title, start_at, end_at, status, approval_sections(section_type, status), reservation_items(resource_type, quantity, rooms(code, name), equipments(name))",
     )
-    .eq("requester_id", user.id)
+    .eq("requester_id", userId)
     .order("start_at", { ascending: false });
   if (error) {
     throw new Error(`Failed to load bookings: ${error.code}`);

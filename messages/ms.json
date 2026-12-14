@@ -17,7 +17,8 @@
     "manageResources": "Urus Sumber",
     "reports": "Laporan",
     "collapse": "Kecilkan menu",
-    "expand": "Besarkan menu"
+    "expand": "Besarkan menu",
+    "manageUsers": "Urus Pengguna"
   },
   "header": {
     "home": "Ke halaman utama",
@@ -66,7 +67,9 @@
       "staff": "Staf"
     },
     "noAccount": "Belum ada akaun?",
-    "registerLink": "Daftar akaun"
+    "registerLink": "Daftar akaun",
+    "errorInactiveTitle": "Akaun tidak aktif",
+    "errorInactive": "Akaun anda telah dinyahaktifkan. Hubungi pentadbir sistem jika ini satu kesilapan."
   },
   "register": {
     "title": "Daftar Akaun",
@@ -131,7 +134,8 @@
     "notFoundTitle": "Halaman tidak dijumpai",
     "notFoundHelp": "Pautan mungkin salah, atau halaman ini sudah tiada.",
     "backHome": "Ke halaman utama",
-    "sessionExpired": "Sesi anda telah tamat. Sila log masuk semula."
+    "sessionExpired": "Sesi anda telah tamat. Sila log masuk semula.",
+    "accountInactive": "Akaun ini tidak aktif."
   },
   "status": {
     "pending": "Menunggu Kelulusan",
@@ -488,6 +492,74 @@
     },
     "colNow": "Sekarang",
     "viewCalendar": "Lihat kalendar {name}"
+  },
+  "users": {
+    "description": "Kakitangan yang berdaftar dalam sistem. Nyahaktif akaun kakitangan yang sudah berhenti; sejarah mereka kekal.",
+    "searchLabel": "Cari pengguna",
+    "searchPlaceholder": "Nama, emel atau bahagian",
+    "statusTabs": "Status akaun",
+    "total": "{count, plural, other {# pengguna}}",
+    "colName": "Nama",
+    "colEmail": "Emel",
+    "colDepartment": "Bahagian",
+    "colRole": "Peranan",
+    "colStatus": "Status",
+    "colJoined": "Tarikh Daftar",
+    "colAction": "Tindakan",
+    "statusActive": "Aktif",
+    "statusInactive": "Tidak aktif",
+    "you": "Anda",
+    "emptyTitle": "Tiada pengguna dijumpai",
+    "emptyHelp": "Tukar carian atau tab status.",
+    "backToUsers": "Kembali ke Urus Pengguna",
+    "accountTitle": "Maklumat akaun",
+    "fieldEmail": "Emel",
+    "fieldDepartment": "Bahagian / Unit",
+    "fieldPhone": "Telefon",
+    "fieldRole": "Peranan",
+    "fieldJoined": "Tarikh daftar",
+    "fieldStatus": "Status",
+    "fieldDeactivated": "Dinyahaktif",
+    "fieldReason": "Sebab",
+    "deactivatedBy": "{date} oleh {name}",
+    "notSet": "Tiada",
+    "deactivate": "Nyahaktif",
+    "deactivateTitle": "Nyahaktif akaun {name}?",
+    "deactivateBody": "Pengguna tidak boleh log masuk atau menempah. Tempahan akan datang yang belum bermula akan dibatalkan dan slotnya dibuka kepada senarai menunggu. Sejarah tempahan dan log kekal.",
+    "reasonLabel": "Sebab",
+    "reasonHelp": "Contoh: bersara, bertukar ke agensi lain. Wajib diisi.",
+    "reactivate": "Aktifkan Semula",
+    "reactivateTitle": "Aktifkan semula akaun {name}?",
+    "reactivateBody": "Pengguna boleh log masuk dan menempah semula. Tempahan yang telah dibatalkan tidak dipulihkan.",
+    "historyTabs": "Sejarah pengguna",
+    "tabBookings": "Sejarah Tempahan",
+    "tabActivity": "Log Aktiviti",
+    "bookingsTotal": "{count, plural, other {# tempahan}}",
+    "bookingsEmpty": "Pengguna ini belum membuat sebarang tempahan.",
+    "activityEmptyTitle": "Tiada aktiviti",
+    "activityEmpty": "Belum ada aktiviti direkodkan untuk pengguna ini.",
+    "activityLimit": "Menunjukkan {count} aktiviti terkini.",
+    "colTime": "Masa",
+    "colActivity": "Aktiviti",
+    "colBy": "Oleh",
+    "colBooking": "Tempahan",
+    "actions": {
+      "booking_created": "Buat tempahan",
+      "booking_submitted": "Hantar tempahan",
+      "booking_cancelled": "Tempahan dibatalkan",
+      "cancel_requested": "Mohon pembatalan",
+      "section_approved": "Bahagian diluluskan",
+      "section_rejected": "Bahagian ditolak",
+      "return_confirmed": "Pemulangan peralatan disahkan",
+      "booking_conflict": "Tempahan disekat (bertindih)",
+      "user_deactivated": "Akaun dinyahaktif",
+      "user_reactivated": "Akaun diaktifkan semula",
+      "other": "Aktiviti lain"
+    },
+    "errors": {
+      "self": "Anda tidak boleh ubah status akaun sendiri.",
+      "reasonRequired": "Sebab wajib diisi untuk nyahaktif akaun."
+    }
   },
   "reports": {
     "description": "Ringkasan operasi hari ini, penggunaan sumber dan prestasi kelulusan.",

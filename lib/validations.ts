@@ -206,3 +206,10 @@ export const waitingListActionSchema = z.object({ entryId: z.uuid(), action: z.e
 export const markNotificationsSchema = z.object({ notificationId: z.uuid().nullable() });
 
 export const deactivateResourceSchema = z.object({ type: z.enum(["room", "equipment"]), id: z.uuid() });
+
+// FR13.2 (PRD v2.20): nyahaktif perlukan sebab; aktif semula tidak. Semakan sama dibuat di database.
+export const USER_REASON_MAX = 1000; // sama dengan maxLength ActionDialog dan semakan di database
+export const setUserActiveSchema = z.discriminatedUnion("active", [
+  z.object({ userId: z.uuid(), active: z.literal(true) }),
+  z.object({ userId: z.uuid(), active: z.literal(false), reason: z.string().trim().min(1).max(USER_REASON_MAX) }),
+]);

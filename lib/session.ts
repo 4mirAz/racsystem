@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { isRacEmail } from "@/lib/validations";
 
-export const PROFILE_COLUMNS = "id, email, full_name, department, phone, language, theme, role";
+export const PROFILE_COLUMNS = "id, email, full_name, department, phone, language, theme, role, is_active";
 
 // Baris profiles dari Supabase disemak dengan Zod. Tiada jenis DB dijana, jadi jangan percaya bentuknya.
 const profileRowSchema = z.object({
@@ -22,9 +22,11 @@ const profileRowSchema = z.object({
   language: z.enum(LOCALES),
   theme: z.enum(THEMES),
   role: z.enum(ROLES),
+  is_active: z.boolean(),
 });
 
 // BR1: sesi sah hanya jika emel @rac.gov.my dan profil wujud (dicipta oleh handle_new_user).
+// FR13.2 (PRD v2.20): akaun yang dinyahaktif dianggap tiada sesi, jadi semua halaman hantar ke /login.
 // getClaims() sahkan JWT, bukan sekadar baca cookie. Satu panggilan bagi setiap request (React cache).
 export const getCurrentUser = cache(async (): Promise<Profile | null> => getSupabaseProfile());
 
@@ -46,7 +48,11 @@ async function getSupabaseProfile(): Promise<Profile | null> {
   }
 
   const parsed = profileRowSchema.safeParse(data);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success || !parsed.data.is_active) {
+    return null;
+  }
+  const { is_active: _isActive, ...profile } = parsed.data;
+  return profile;
 }
 
 export async function requireUser(): Promise<Profile> {

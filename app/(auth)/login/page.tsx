@@ -14,6 +14,7 @@ const ERROR_KEYS = {
   domain: { title: "login.errorDomainTitle", body: "login.errorDomain" },
   credentials: { title: "login.errorCredentialsTitle", body: "login.errorCredentials" },
   signin: { title: "login.errorSigninTitle", body: "login.errorSignin" },
+  inactive: { title: "login.errorInactiveTitle", body: "login.errorInactive" },
 } as const;
 
 function isErrorKey(value: unknown): value is keyof typeof ERROR_KEYS {

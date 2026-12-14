@@ -17,7 +17,8 @@
     "manageResources": "Manage Resources",
     "reports": "Reports",
     "collapse": "Collapse menu",
-    "expand": "Expand menu"
+    "expand": "Expand menu",
+    "manageUsers": "Manage Users"
   },
   "header": {
     "home": "Go to home page",
@@ -66,7 +67,9 @@
       "staff": "Staff"
     },
     "noAccount": "Don't have an account?",
-    "registerLink": "Register"
+    "registerLink": "Register",
+    "errorInactiveTitle": "Account inactive",
+    "errorInactive": "Your account has been deactivated. Contact the system administrator if this is a mistake."
   },
   "register": {
     "title": "Register",
@@ -131,7 +134,8 @@
     "notFoundTitle": "Page not found",
     "notFoundHelp": "The link may be wrong, or this page no longer exists.",
     "backHome": "Go to home page",
-    "sessionExpired": "Your session has ended. Please sign in again."
+    "sessionExpired": "Your session has ended. Please sign in again.",
+    "accountInactive": "This account is inactive."
   },
   "status": {
     "pending": "Pending Approval",
@@ -488,6 +492,74 @@
     },
     "colNow": "Now",
     "viewCalendar": "View calendar for {name}"
+  },
+  "users": {
+    "description": "Staff registered in the system. Deactivate staff who have left; their history is kept.",
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Name, email or department",
+    "statusTabs": "Account status",
+    "total": "{count, plural, one {# user} other {# users}}",
+    "colName": "Name",
+    "colEmail": "Email",
+    "colDepartment": "Department",
+    "colRole": "Role",
+    "colStatus": "Status",
+    "colJoined": "Registered",
+    "colAction": "Action",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "you": "You",
+    "emptyTitle": "No users found",
+    "emptyHelp": "Change the search or status tab.",
+    "backToUsers": "Back to Manage Users",
+    "accountTitle": "Account details",
+    "fieldEmail": "Email",
+    "fieldDepartment": "Department / Unit",
+    "fieldPhone": "Phone",
+    "fieldRole": "Role",
+    "fieldJoined": "Registered",
+    "fieldStatus": "Status",
+    "fieldDeactivated": "Deactivated",
+    "fieldReason": "Reason",
+    "deactivatedBy": "{date} by {name}",
+    "notSet": "None",
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate {name}'s account?",
+    "deactivateBody": "The user cannot sign in or book. Upcoming bookings that have not started are cancelled and their slots open to the waiting list. Booking history and logs are kept.",
+    "reasonLabel": "Reason",
+    "reasonHelp": "For example: retired, transferred to another agency. Required.",
+    "reactivate": "Reactivate",
+    "reactivateTitle": "Reactivate {name}'s account?",
+    "reactivateBody": "The user can sign in and book again. Bookings that were cancelled are not restored.",
+    "historyTabs": "User history",
+    "tabBookings": "Booking History",
+    "tabActivity": "Activity Log",
+    "bookingsTotal": "{count, plural, one {# booking} other {# bookings}}",
+    "bookingsEmpty": "This user has not made any bookings.",
+    "activityEmptyTitle": "No activity",
+    "activityEmpty": "No activity has been recorded for this user yet.",
+    "activityLimit": "Showing the {count} most recent activities.",
+    "colTime": "Time",
+    "colActivity": "Activity",
+    "colBy": "By",
+    "colBooking": "Booking",
+    "actions": {
+      "booking_created": "Created booking",
+      "booking_submitted": "Submitted booking",
+      "booking_cancelled": "Booking cancelled",
+      "cancel_requested": "Requested cancellation",
+      "section_approved": "Section approved",
+      "section_rejected": "Section rejected",
+      "return_confirmed": "Equipment return confirmed",
+      "booking_conflict": "Booking blocked (conflict)",
+      "user_deactivated": "Account deactivated",
+      "user_reactivated": "Account reactivated",
+      "other": "Other activity"
+    },
+    "errors": {
+      "self": "You cannot change your own account status.",
+      "reasonRequired": "A reason is required to deactivate an account."
+    }
   },
   "reports": {
     "description": "Today’s operations, resource usage and approval performance.",

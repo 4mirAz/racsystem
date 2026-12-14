@@ -51,6 +51,7 @@ app/
   (staff)/profile/page.tsx
   (admin)/admin/approvals/page.tsx
   (admin)/admin/resources/page.tsx
+  (admin)/admin/users/page.tsx, [id]/page.tsx
   (admin)/reports/page.tsx
   layout.tsx
   globals.css
@@ -105,6 +106,8 @@ Jangan cipta folder pages/. Guna App Router sahaja.
 | /profile | Staff, Admin | Edit profil sendiri |
 | /admin/approvals | Admin sahaja | Satu senarai Perlu Tindakan (?type=approval / cancellation / return) |
 | /admin/resources | Admin sahaja | Urus bilik dan equipment, dengan status semasa (kosong / digunakan, baki unit) |
+| /admin/users | Admin sahaja | PRD v2.20: senarai pengguna, nyahaktif / aktif semula |
+| /admin/users/[id] | Admin sahaja | Maklumat akaun, sejarah tempahan dan log aktiviti pengguna |
 | /reports | Admin sahaja | Halaman utama Admin: ringkasan hari ini, laporan bulanan + export CSV |
 
 Semua laluan selain /login perlukan sesi. /admin/* dan /reports semak peranan admin di server, bukan di frontend sahaja. proxy.ts hanya segarkan sesi. Semakan sebenar dalam layout Server Component dan dalam setiap Server Action.
@@ -126,7 +129,7 @@ Admin tidak buat tempahan dari kalendar. Admin tidak ada laluan /bookings/new.
 
 Tiada pengesahan emel dan tiada kelulusan akaun semasa daftar. Tiada lupa kata laluan dan tiada tukar kata laluan dalam sistem (Admin set semula di Supabase Dashboard). Tiada akaun demo hardcode. Tiada kelulusan akaun pending atau suspended.
 
-Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Tiada skrin Urus Pengguna. Tiada laluan /admin/users.
+Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Laluan /admin/users (PRD v2.20, FR13) hanya untuk nyahaktif, aktif semula dan sejarah pengguna; tiada ubah peranan. getCurrentUser dan completeSignIn anggap akaun is_active = false sebagai tiada sesi; trigger rac_block_inactive_user sekat tempahan dan waiting list di database.
 
 ## 7. Aliran Data
 

@@ -44,7 +44,7 @@ export async function listMyBookings(
   filters: BookingListFilters,
 ): Promise<{ rows: BookingListRow[]; total: number; pageCount: number; page: number }> {
   const query = filters.query.trim().toLowerCase();
-  const allRows = await listSupabaseBookings(user);
+  const allRows = await listSupabaseBookings(user.id);
 
   const rows = allRows
     .filter((row) => !filters.status || row.status === filters.status)

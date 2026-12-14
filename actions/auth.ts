@@ -38,6 +38,9 @@ export async function signIn(formData: FormData) {
   }
 
   const role = await completeSignIn(supabase, data.user.id);
+  if (role === "inactive") {
+    redirect("/login?error=inactive");
+  }
   if (!role) {
     redirect("/login?error=signin");
   }
@@ -113,7 +116,7 @@ export async function signUp(_previous: RegisterState, formData: FormData): Prom
   }
 
   const role = await completeSignIn(supabase, data.user.id);
-  if (!role) {
+  if (!role || role === "inactive") {
     return { formError: "failed", fieldErrors: {}, values };
   }
 

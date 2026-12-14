@@ -25,7 +25,7 @@ Jangan jadi pereka produk. Jangan cadang feature baru kecuali pemilik projek tan
 Jangan buat langsung, walaupun nampak logik:
 
 - Kelulusan akaun, status pending atau suspended untuk pengguna, pengesahan emel semasa daftar (halaman /register dibenarkan, PRD v2.19)
-- Modul Urus Pengguna, /admin/users
+- Ubah peranan atau padam akaun dari UI (/admin/users hanya untuk nyahaktif, aktif semula dan sejarah pengguna, PRD v2.20)
 - Peranan it_admin
 - Reset kata laluan sendiri atau melalui emel (halaman arahan /forgot-password dibenarkan, PRD v2.17), tukar kata laluan dalam sistem, akaun demo atau kata laluan hardcode dalam kod (senarai akaun demo dari DEMO_ACCOUNTS dibenarkan, PRD v2.18) (login emel + kata laluan dibenarkan mulai PRD v2.16)
 - Notifikasi emel, WhatsApp, SMS
@@ -114,7 +114,8 @@ Jangan gabung semua fasa dalam satu jawapan.
 Semak semua ini ikut PRD Section 12:
 
 - [ ] Hanya emel @rac.gov.my boleh daftar dan login. /register cipta akaun Staff terus aktif. Profil Staff dicipta automatik.
-- [ ] Admin ditetapkan dalam database. Tiada /admin/users. Tiada peranan it_admin.
+- [ ] Admin ditetapkan dalam database. /admin/users hanya nyahaktif, aktif semula dan sejarah (PRD v2.20). Tiada peranan it_admin.
+- [ ] Akaun tidak aktif tidak boleh log masuk atau menempah. Tempahan akan datangnya dibatalkan, sejarah kekal.
 - [ ] Tak boleh buat tempahan bertindih untuk resource sama, diuji dengan 2 tempahan serentak.
 - [ ] Tempahan campur bilik + equipment ada dua bahagian kelulusan dan status keseluruhan betul ikut BR7.
 - [ ] Staff hanya nampak Reserved untuk tempahan orang lain.
