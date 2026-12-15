@@ -6,8 +6,8 @@ import { getUnreadNotificationCount, requireUser } from "@/lib/session";
 // /admin/* dan /reports: Admin sahaja (FR1.6). Semakan di server, bukan di frontend.
 export default async function AdminLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
-  await runMaintenance();
-  const unreadCount = await getUnreadNotificationCount(user);
+  // Serentak: setiap panggilan ke Supabase ialah satu perjalanan rangkaian
+  const [, unreadCount] = await Promise.all([runMaintenance(), getUnreadNotificationCount(user)]);
 
   return (
     <AppShell user={user} unreadCount={unreadCount}>
