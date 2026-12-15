@@ -167,6 +167,32 @@
 
 /* FR10.5 (PRD v2.21): Export Report (PDF) melalui dialog cetak pelayar.
    Cetakan sentiasa tema cerah supaya teks boleh dibaca walaupun Dark Mode aktif. */
+/*
+ * Animasi masuk (DESIGN_SYSTEM Seksyen 17). Sembunyi sehingga MotionRoot mengambil alih elemen.
+ * Failsafe: jika JS tidak sempat (ralat, rangkaian), elemen muncul sendiri selepas 2 saat.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok [data-reveal]:not([data-reveal-armed]),
+  html.motion-ok [data-split]:not([data-reveal-armed]) {
+    opacity: 0;
+    animation: rac-reveal-failsafe 0s linear 2s forwards;
+  }
+}
+
+@keyframes rac-reveal-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+@media print {
+  [data-reveal],
+  [data-split] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @media print {
   @page {
     size: A4;

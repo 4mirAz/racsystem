@@ -110,7 +110,7 @@ export default async function ManageUsersPage({ searchParams }: PageProps<"/admi
               </TableHeader>
               <TableBody>
                 {result.rows.map((row) => (
-                  <TableRow key={row.id} className={cn("relative", !row.isActive && "text-muted-foreground")}>
+                  <TableRow key={row.id} data-reveal className={cn("relative", !row.isActive && "text-muted-foreground")}>
                     <TableCell className="max-w-72">
                       <Link
                         href={`/admin/users/${row.id}`}

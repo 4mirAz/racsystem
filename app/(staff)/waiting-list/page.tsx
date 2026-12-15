@@ -36,7 +36,7 @@ export default async function WaitingListPage() {
             const end = new Date(entry.endAt);
             const isQueued = entry.status === "waiting" || entry.status === "notified";
             return (
-              <li key={entry.id}>
+              <li key={entry.id} data-reveal>
                 <Card size="sm" className={entry.status === "notified" ? "ring-2 ring-warning/60" : undefined}>
                   <CardContent className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div className="flex min-w-0 flex-col gap-1">

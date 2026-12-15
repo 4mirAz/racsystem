@@ -96,6 +96,7 @@ export default async function ManageResourcesPage({
               {rooms.map((room) => (
                 <TableRow
                   key={room.id}
+                  data-reveal
                   className={cn(
                     room.status === "inactive" && "text-muted-foreground",
                   )}
@@ -168,6 +169,7 @@ export default async function ManageResourcesPage({
               {equipments.map((item) => (
                 <TableRow
                   key={item.id}
+                  data-reveal
                   className={cn(
                     item.status === "inactive" && "text-muted-foreground",
                   )}

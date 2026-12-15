@@ -277,3 +277,26 @@ Jangan campur BM dan EN dalam satu ayat UI. Jika kunci tiada, fallback ke BM.
 - Jika tiada gambar, tunjuk placeholder dengan ikon bilik atau equipment dan nama
 - Mampat kurang 1MB sebelum upload
 - Alt text ikut nama resource dalam bahasa dipilih
+
+## 17. Animasi dan Smooth Scroll
+
+Diluluskan pemilik projek pada 16 Disember 2026. Pustaka: GSAP (ScrollTrigger, SplitText), Motion (motion/react) dan Lenis. Jangan tambah pustaka animasi lain.
+
+- Semua animasi dimatikan bila pengguna pilih kurangkan gerakan (prefers-reduced-motion). Lenis juga tidak dijalankan.
+- Animasi tidak boleh menyekat interaksi. Durasi 0.2 hingga 0.6 saat, ease keluar, tiada lantunan besar.
+- Halaman mesti kekal siap dimuat bawah 2 saat (Kalendar Week termasuk).
+- Animasi hanya di halaman dalam sistem (AppShell). Halaman Log Masuk dan Daftar tiada animasi masuk.
+- Cetakan PDF: semua elemen animasi dipaparkan penuh.
+
+| Penanda / komponen | Kesan | Guna untuk |
+| --- | --- | --- |
+| data-split pada tajuk PageHeader | Tajuk muncul ikut perkataan (SplitText), 0.5s | Tajuk utama halaman sahaja |
+| data-reveal | Pudar + naik 16px berperingkat bila masuk skrin (ScrollTrigger.batch) | Kad Dashboard, baris jadual, kad senarai |
+| data-reveal="bar" | Bar tumbuh dari bawah | Carta trend Dashboard |
+| data-count | Nombor dikira naik dari 0 | Nombor KPI Dashboard (bukan peratus) |
+| LinkTabs, pemilih Day / Week / Month | Penanda aktif meluncur (Motion layoutId) | Tab dan penapis |
+| Grid kalendar | Pudar + naik 8px bila tukar tempoh, paparan atau resource (AnimatePresence) | Kalendar |
+| Lenis | Tatal licin pada viewport utama; kawasan tatal sendiri dan dialog tatal seperti biasa | Semua halaman dalam sistem |
+| Hover kad resource | Naik 2px + bayang sederhana | Kad yang boleh diklik sahaja |
+
+Warna, radius dan bayang tetap ikut seksyen lain. Animasi tidak menukar warna status.

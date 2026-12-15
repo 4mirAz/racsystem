@@ -33,7 +33,7 @@ export async function BookingsTable({ rows }: { rows: BookingListRow[] }) {
             const start = new Date(row.startAt);
             const end = new Date(row.endAt);
             return (
-              <TableRow key={row.id} className="relative">
+              <TableRow key={row.id} className="relative" data-reveal>
                 <TableCell className="font-mono text-[13px] font-semibold">{row.reference}</TableCell>
                 <TableCell className="max-w-64">
                   <Link

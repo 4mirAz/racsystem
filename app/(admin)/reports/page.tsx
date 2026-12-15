@@ -210,6 +210,7 @@ export default async function ReportsPage({
                 icon={ClipboardCheck}
                 label={t("dashboard.approvalQueue")}
                 value={format.number(today.pendingApprovals)}
+                count={today.pendingApprovals}
                 href="/admin/approvals"
                 isAlert={today.pendingApprovals > 0}
               />
@@ -217,12 +218,14 @@ export default async function ReportsPage({
                 icon={CalendarClock}
                 label={t("dashboard.todayBookings")}
                 value={format.number(today.todayBookings)}
+                count={today.todayBookings}
                 href="/calendar?view=day"
               />
               <Stat
                 icon={Wrench}
                 label={t("dashboard.maintenance")}
                 value={format.number(today.maintenanceResources.length)}
+                count={today.maintenanceResources.length}
                 help={
                   maintenanceNames.length === 0
                     ? t("dashboard.noMaintenance")
@@ -243,6 +246,7 @@ export default async function ReportsPage({
                 icon={Hourglass}
                 label={t("dashboard.activeWaiting")}
                 value={format.number(today.activeWaitingList)}
+                count={today.activeWaitingList}
               />
             </StatStrip>
           </section>
@@ -296,6 +300,7 @@ export default async function ReportsPage({
               <Stat
                 label={t("reports.totalBookings")}
                 value={format.number(report.totalBookings)}
+                count={report.totalBookings}
               />
               <Stat
                 label={t("reports.conflictRate")}
@@ -323,7 +328,7 @@ export default async function ReportsPage({
             </StatStrip>
 
             <div className="grid gap-4 lg:grid-cols-3">
-              <Card className="lg:col-span-2">
+              <Card className="lg:col-span-2" data-reveal>
                 <CardHeader>
                   <CardTitle>{t("reports.trend")}</CardTitle>
                   <CardDescription>
@@ -336,7 +341,7 @@ export default async function ReportsPage({
                   <TrendChart data={report.trend} />
                 </CardContent>
               </Card>
-              <Card>
+              <Card data-reveal>
                 <CardHeader>
                   <CardTitle>{t("reports.topResources")}</CardTitle>
                   <CardDescription>{periodLabel(period)}</CardDescription>
@@ -377,7 +382,7 @@ export default async function ReportsPage({
               </Card>
             </div>
 
-            <Card>
+            <Card data-reveal>
               <CardHeader>
                 <CardTitle>{t("reports.recentBookings")}</CardTitle>
                 <CardDescription>
@@ -480,6 +485,7 @@ function Stat({
   value,
   help,
   href,
+  count,
   isAlert = false,
 }: {
   icon?: LucideIcon;
@@ -487,6 +493,8 @@ function Stat({
   value: string;
   help?: string;
   href?: string;
+  // Nilai mentah untuk animasi kira naik (data-count). Kosong untuk peratus.
+  count?: number;
   isAlert?: boolean;
 }) {
   const body = (
@@ -500,7 +508,9 @@ function Stat({
         )}
         {label}
       </span>
-      <span className="text-2xl font-semibold tabular-nums">{value}</span>
+      <span className="text-2xl font-semibold tabular-nums" data-count={count}>
+        {value}
+      </span>
       {help && (
         <span className="truncate text-xs text-muted-foreground">{help}</span>
       )}
@@ -510,6 +520,7 @@ function Stat({
   return href ? (
     <Link
       href={href}
+      data-reveal
       className={cn(
         className,
         "outline-none transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
@@ -518,6 +529,8 @@ function Stat({
       {body}
     </Link>
   ) : (
-    <div className={className}>{body}</div>
+    <div className={className} data-reveal>
+      {body}
+    </div>
   );
 }

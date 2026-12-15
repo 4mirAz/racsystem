@@ -7,6 +7,11 @@ import { Providers } from "@/components/layout/providers";
 
 import "./globals.css";
 
+// DESIGN_SYSTEM Seksyen 17: tanda html sebelum paint supaya elemen data-reveal tidak berkelip.
+// Tiada kelas jika pengguna pilih kurangkan gerakan; tanpa JS, tiada yang disembunyikan.
+const MOTION_FLAG_SCRIPT =
+  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion-ok')";
+
 // DESIGN_SYSTEM Section 3: Inter, fallback system-ui
 const inter = Inter({
   variable: "--font-inter",
@@ -27,6 +32,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: next-themes tambah class "dark" sebelum hydrate
     <html lang={locale} className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_FLAG_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, Info } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
@@ -8,7 +9,13 @@ import { useEffect } from "react";
 import { StatusBadge } from "@/components/bookings/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ACTIVE_BOOKING_STATUSES, type Role } from "@/lib/constants";
-import { type CalendarScope, type CalendarView as View, calendarHref, visibleDays } from "@/lib/calendar-view";
+import {
+  type CalendarScope,
+  type CalendarView as View,
+  calendarHref,
+  formatCalendarScope,
+  visibleDays,
+} from "@/lib/calendar-view";
 import type { LocalDate } from "@/lib/datetime";
 import type { CalendarEvent } from "@/lib/types";
 
@@ -58,7 +65,7 @@ export function CalendarView({
   }, [isViewExplicit, view, date, scope, router]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="relative flex flex-col gap-4">
       <CalendarToolbar view={view} date={date} today={today} scope={scope} resources={resources} />
 
       {selected && selected.status !== "active" && (
@@ -93,27 +100,37 @@ export function CalendarView({
         )}
       </div>
 
-      {view === "month" ? (
-        <MonthGrid
-          days={visibleDays("month", date)}
-          monthKey={date.slice(0, 7)}
-          today={today}
-          events={events}
-          scope={scope}
-          rooms={rooms}
-        />
-      ) : (
-        <TimeGrid
-          days={visibleDays(view, date)}
-          today={today}
-          now={now}
-          events={events}
-          scope={scope}
-          selected={selected}
-          rooms={rooms}
-          viewerRole={viewerRole}
-        />
-      )}
+      {/* Grid baharu muncul dengan pudar + naik sedikit bila tukar tempoh, paparan atau resource */}
+      <AnimatePresence mode="popLayout">
+        <motion.div
+          key={`${view}:${date}:${formatCalendarScope(scope)}`}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: "easeOut" } }}
+          exit={{ opacity: 0, transition: { duration: 0.12 } }}
+        >
+          {view === "month" ? (
+            <MonthGrid
+              days={visibleDays("month", date)}
+              monthKey={date.slice(0, 7)}
+              today={today}
+              events={events}
+              scope={scope}
+              rooms={rooms}
+            />
+          ) : (
+            <TimeGrid
+              days={visibleDays(view, date)}
+              today={today}
+              now={now}
+              events={events}
+              scope={scope}
+              selected={selected}
+              rooms={rooms}
+              viewerRole={viewerRole}
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

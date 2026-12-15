@@ -156,7 +156,7 @@ export default async function ApprovalsPage({
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((item) => (
-            <li key={item.key}>
+            <li key={item.key} data-reveal>
               <ActionCard item={item}>
                 {item.kind === "approval" && (
                   <ApprovalBody booking={item.booking} />

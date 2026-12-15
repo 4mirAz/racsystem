@@ -1,9 +1,11 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -45,6 +47,9 @@ export function CalendarToolbar({ view, date, today, scope, resources }: Calenda
   const t = useTranslations();
   const format = useFormatter();
   const router = useRouter();
+  // Penanda Day / Week / Month bergerak serta-merta bila diklik (Motion layoutId)
+  const [clickedView, setClickedView] = useState<CalendarView | null>(null);
+  const activeView = clickedView ?? view;
 
   const rooms = resources.filter((option) => option.ref.type === "room");
   const equipments = resources.filter((option) => option.ref.type === "equipment");
@@ -94,12 +99,22 @@ export function CalendarToolbar({ view, date, today, scope, resources }: Calenda
               key={option}
               href={calendarHref(option, date, scope)}
               aria-current={option === view ? "page" : undefined}
+              onClick={() => setClickedView(option)}
               className={cn(
-                buttonVariants({ variant: option === view ? "secondary" : "ghost", size: "sm" }),
-                option === view ? "font-semibold" : "text-muted-foreground",
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "relative hover:bg-transparent",
+                option === activeView ? "font-semibold" : "text-muted-foreground",
               )}
             >
-              {t(`calendar.views.${option}`)}
+              {option === activeView && (
+                <motion.span
+                  layoutId="calendar-view-indicator"
+                  aria-hidden
+                  className="absolute inset-0 rounded-md bg-secondary"
+                  transition={{ type: "spring", bounce: 0.15, duration: 0.35 }}
+                />
+              )}
+              <span className="relative">{t(`calendar.views.${option}`)}</span>
             </Link>
           ))}
         </div>

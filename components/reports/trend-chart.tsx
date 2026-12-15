@@ -35,6 +35,7 @@ export async function TrendChart({
               render={
                 <div className="flex h-full flex-1 items-end justify-center px-2 sm:px-4">
                   <div
+                    data-reveal="bar"
                     className="w-full max-w-12 rounded-t bg-primary"
                     style={{
                       height: `${Math.max(point.count === 0 ? 0 : 2, (point.count / max) * 100)}%`,

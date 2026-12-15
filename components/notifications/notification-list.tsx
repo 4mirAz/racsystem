@@ -11,7 +11,7 @@ export async function NotificationList({ rows }: { rows: NotificationRow[] }) {
   return (
     <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
       {rows.map((row) => (
-        <li key={row.id}>
+        <li key={row.id} data-reveal>
           <NotificationItem row={row} timeLabel={format.relativeTime(new Date(row.createdAt), now)} />
         </li>
       ))}

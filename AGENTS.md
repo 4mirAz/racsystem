@@ -159,7 +159,7 @@ Peraturan guna skill ini:
 - JANGAN guna skill ini untuk ubah logik: Auth, RLS, conflict check, approval workflow, waiting list, laporan kiraan, database. Logik ikut PRD, DATABASE dan API_CONTRACT sahaja.
 - Skill ini tidak boleh lawan PRD dan DESIGN_SYSTEM. Jika skill cadang warna baru, animasi berat, gradient, glassmorphism atau layout lain, tolak dan ikut DESIGN_SYSTEM.md.
 - Warna status mesti ikut DESIGN_SYSTEM.md Section 6. Jangan tukar warna pending, approved atau rejected ikut citarasa skill.
-- Kekal simple dan laju. Kalendar Week mesti load kurang 2 saat. Jangan tambah animasi yang berat, jangan tambah 3D, jangan tambah ilustrasi stok.
+- Kekal simple dan laju. Kalendar Week mesti load kurang 2 saat. Jangan tambah 3D, jangan tambah ilustrasi stok. Animasi hanya ikut DESIGN_SYSTEM.md Seksyen 17 (GSAP, Motion dan Lenis, diluluskan pemilik 16 Dis 2026). Jangan tambah pustaka animasi lain.
 - Semua string UI tetap dari ms.json dan en.json. Skill tidak boleh hardcode string English dalam komponen.
 - Bila buat UI baru, nyatakan dalam jawapan: skill ui-ux-pro-max digunakan untuk bahagian mana, dan apa yang ditolak dari cadangan skill sebab langgar DESIGN_SYSTEM.
 
