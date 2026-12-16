@@ -17,6 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useInstantMenu } from "@/components/layout/use-instant-menu";
 import type { Role } from "@/lib/constants";
 
 type UserMenuProps = {
@@ -27,10 +28,12 @@ type UserMenuProps = {
 export function UserMenu({ fullName, role }: UserMenuProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
+  const menu = useInstantMenu();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu {...menu.rootProps}>
       <DropdownMenuTrigger
+        {...menu.triggerProps}
         render={<Button variant="ghost" size="icon" aria-label={t("header.userMenu")} />}
       >
         <Avatar>
@@ -47,7 +50,7 @@ export function UserMenu({ fullName, role }: UserMenuProps) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/profile" />}>
+        <DropdownMenuItem render={<Link href="/profile" prefetch={false} />}>
           <UserRound aria-hidden />
           {t("nav.profile")}
         </DropdownMenuItem>

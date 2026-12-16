@@ -11,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useInstantMenu } from "@/components/layout/use-instant-menu";
 import type { Role } from "@/lib/constants";
 import { isActivePath, navItemsFor } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ export function MobileNav({ role }: { role: Role }) {
   const primaryItems = items.filter((item) => item.mobilePrimaryFor.includes(role));
   const moreItems = items.filter((item) => !item.mobilePrimaryFor.includes(role));
   const isMoreActive = moreItems.some((item) => isActivePath(pathname, item.href));
+  const moreMenu = useInstantMenu();
 
   return (
     <nav
@@ -53,8 +55,9 @@ export function MobileNav({ role }: { role: Role }) {
           );
         })}
         <li>
-          <DropdownMenu>
+          <DropdownMenu {...moreMenu.rootProps}>
             <DropdownMenuTrigger
+              {...moreMenu.triggerProps}
               className={cn(
                 itemClass,
                 "w-full",
