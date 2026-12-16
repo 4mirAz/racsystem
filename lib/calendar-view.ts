@@ -70,7 +70,7 @@ export function slotStartMinutes(): number[] {
   return Array.from({ length: SLOT_COUNT }, (_, index) => DAY_START_MINUTES + index * TIME_STEP_MINUTES);
 }
 
-// Pilihan masa borang: 07:00 hingga 21:00, langkah 30 minit
+// Pilihan masa borang: 08:00 hingga 17:00, langkah 30 minit
 export function timeOptions(): { value: number; label: string }[] {
   return [...slotStartMinutes(), DAY_END_MINUTES].map((minutes) => ({
     value: minutes,

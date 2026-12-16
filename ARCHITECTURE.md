@@ -154,7 +154,7 @@ Realtime: subscribe channel notifications sahaja, tapis ikut recipient_id = auth
 
 ## 9. Kalendar dan Availability
 
-Kalendar default Week. Boleh tukar Day dan Month. Waktu paparan 07:00 hingga 21:00.
+Kalendar default Week. Boleh tukar Day dan Month. Waktu paparan dan tempahan 08:00 hingga 17:00 (PRD v2.22), disemak juga di server.
 Mobile 360px auto guna Day view. Desktop guna Week.
 
 Peraturan paparan:

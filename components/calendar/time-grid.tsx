@@ -32,7 +32,7 @@ import { formatTimeRange } from "./format";
 import { RoomChooserDialog, type RoomChooserSlot } from "./room-chooser-dialog";
 import type { CalendarResourceOption } from "./types";
 
-// DESIGN_SYSTEM Section 7: grid 07:00 hingga 21:00, slot 30 minit
+// DESIGN_SYSTEM Section 7: grid 08:00 hingga 17:00, slot 30 minit
 const SLOT_HEIGHT_PX = 28;
 const MINUTE_PX = SLOT_HEIGHT_PX / TIME_STEP_MINUTES;
 const GRID_HEIGHT_PX = (DAY_END_MINUTES - DAY_START_MINUTES) * MINUTE_PX;

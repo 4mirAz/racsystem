@@ -611,7 +611,7 @@ function buildEquipmentOnlyHref(
     : href;
 }
 
-// Julat tempahan penuh pada tarikh dipilih, dipotong pada waktu paparan 07:00 hingga 21:00
+// Julat tempahan penuh pada tarikh dipilih, dipotong pada waktu paparan 08:00 hingga 17:00
 function busyRangeOnDate(interval: BusyInterval, date: LocalDate): Selection {
   const start = new Date(interval.startAt);
   const end = new Date(interval.endAt);

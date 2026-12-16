@@ -4,6 +4,8 @@ import {
   ALLOWED_EMAIL_DOMAIN,
   BOOKING_MAX_MINUTES,
   BOOKING_MIN_MINUTES,
+  CALENDAR_END_HOUR,
+  CALENDAR_START_HOUR,
   LOCALES,
   MAX_BOOKING_DATES,
   REFRESHMENT_PROVIDERS,
@@ -69,6 +71,7 @@ export type BookingErrorKey =
   | "datePast"
   | "startPast"
   | "endBeforeStart"
+  | "outsideHours"
   | "durationTooShort"
   | "durationTooLong"
   | "resourceRequired";
@@ -90,6 +93,10 @@ export function checkBookingRules(request: BookingRequest, now: Date): BookingRu
   const duration = request.endMinutes - request.startMinutes;
   if (duration <= 0) {
     return { field: "time", messageKey: "endBeforeStart" };
+  }
+  // FR6.1 (PRD v2.22): tempahan hanya dalam waktu pejabat 08:00 hingga 17:00
+  if (request.startMinutes < CALENDAR_START_HOUR * 60 || request.endMinutes > CALENDAR_END_HOUR * 60) {
+    return { field: "time", messageKey: "outsideHours" };
   }
   if (duration < BOOKING_MIN_MINUTES) {
     return { field: "time", messageKey: "durationTooShort" };

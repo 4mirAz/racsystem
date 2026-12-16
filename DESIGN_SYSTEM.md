@@ -135,7 +135,7 @@ Jangan tukar warna status ikut suka. Warna yang sama mesti muncul di kalendar, M
 ## 7. Kalendar
 
 - Header kalendar: Previous, Today, Next, tajuk minggu atau bulan, pemilih Day / Week / Month, pemilih resource.
-- Grid masa 07:00 hingga 21:00. Garis merah untuk masa semasa. Masa lepas dikelabukan 40 peratus.
+- Grid masa 08:00 hingga 17:00 (PRD v2.22). Garis merah untuk masa semasa. Masa lepas dikelabukan 40 peratus.
 - Blok tempahan: radius 8px, padding 8px, tajuk 13px semibold, masa 12px.
 - Staff: blok orang lain tunjuk Reserved sahaja, tiada nama dan tajuk, klik tunjuk pilihan Join Waiting List.
 - Staff: blok sendiri diserlahkan dengan garis tebal dan label My Booking.
@@ -150,7 +150,7 @@ Jangan tukar warna status ikut suka. Warna yang sama mesti muncul di kalendar, M
 
 1. Maklumat bilik - nama, kapasiti, aras, kemudahan
 2. Jalur tarikh - 14 hari bermula hari ini, satu baris boleh skrol mendatar
-3. Grid slot masa - slot 30 minit 07:00 hingga 21:00. Kosong boleh dipilih, penuh tunjuk Reserved, masa lepas dikelabukan. Klik slot mula, kemudian slot tamat
+3. Grid slot masa - slot 30 minit 08:00 hingga 17:00. Kosong boleh dipilih, penuh tunjuk Reserved, masa lepas dikelabukan. Klik slot mula, kemudian slot tamat
 4. Add-on peralatan IT - butang Tambah Peralatan buka dialog dengan carian, stepper kuantiti dan baki unit. Yang dipilih tunjuk sebagai senarai padat
 5. Tajuk (wajib) dan Tujuan (pilihan)
 6. Ringkasan dan butang Hantar - melekat di sisi pada desktop

@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.21 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.20)
+Versi PRD: 2.22 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.21)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -61,6 +61,8 @@ Perubahan v2.19 (14 Disember 2026, disahkan pemilik projek): pendaftaran sendiri
 Perubahan v2.20 (14 Disember 2026, disahkan pemilik projek): modul Urus Pengguna untuk Admin di /admin/users (FR13). Admin boleh nyahaktif akaun kakitangan yang sudah berhenti (sebab wajib) dan aktifkan semula. Akaun tidak aktif tidak boleh log masuk, menempah atau masuk waiting list (disemak juga di database). Semasa nyahaktif, tempahan akan datang yang belum bermula dibatalkan dan slot dibuka kepada waiting list. Admin boleh lihat sejarah tempahan dan log aktiviti setiap pengguna. Tiada padam akaun dari UI, tiada ubah peranan dari UI, dan tiada status pending atau suspended. Menggantikan larangan "Tiada /admin/users" dalam v2.0.
 
 Perubahan v2.21 (14 Disember 2026, disahkan pemilik projek): menu "Reports / Laporan" dinamakan "Dashboard" (menu dan tajuk halaman; laluan /reports kekal). Export Report (PDF) ditambah selain CSV (FR10.5): butang buka dialog cetak pelayar (Simpan sebagai PDF) dengan susun atur cetakan khas. Tiada library PDF di server. Menggantikan "Hanya CSV, tiada PDF" dalam FR10.3.
+
+Perubahan v2.22 (16 Disember 2026, disahkan pemilik projek): waktu kalendar dan tempahan dihadkan kepada 08:00 hingga 17:00 (waktu pejabat). Grid Day / Week, pemilih slot bilik dan borang equipment hanya tawar masa dalam julat ini. Server tolak tempahan yang mula sebelum 08:00 atau tamat selepas 17:00. Menggantikan 07:00 hingga 21:00 dalam FR6.1.
 
 ## 1. Latar Belakang dan Masalah
 
@@ -226,7 +228,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 - FR5.6 Halaman Waiting List: resource, slot, kedudukan, status (In Queue, Notified (2 Hours), Claimed, Expired, Left) dengan baki masa.
 
 ### FR6 - View Reservation Calendar (UC06)
-- FR6.1 Kalendar default Week, boleh tukar Day / Month. Waktu 07:00 hingga 21:00. Pemilih resource dengan pilihan default Semua bilik, diikuti setiap bilik dan equipment. Dalam Semua bilik, Day view tunjuk satu lajur bagi setiap bilik, Week dan Month tunjuk kod bilik pada setiap tempahan. Butang Previous / Today / Next. Garis merah tanda masa semasa, masa lepas dikelabukan.
+- FR6.1 Kalendar default Week, boleh tukar Day / Month. Waktu 08:00 hingga 17:00 (v2.22); tempahan di luar waktu ini ditolak di borang dan di server. Pemilih resource dengan pilihan default Semua bilik, diikuti setiap bilik dan equipment. Dalam Semua bilik, Day view tunjuk satu lajur bagi setiap bilik, Week dan Month tunjuk kod bilik pada setiap tempahan. Butang Previous / Today / Next. Garis merah tanda masa semasa, masa lepas dikelabukan.
 - FR6.2 Blok berwarna ikut status bahagian kelulusan resource itu (pending, approved). Bahagian yang ditolak tidak dipaparkan.
 - FR6.3 Staff: slot kosong akan datang boleh diklik untuk buka borang tempahan. Dalam Semua bilik (Week), klik slot kosong tunjuk senarai bilik aktif yang kosong pada masa itu dan pilihan Tempah peralatan sahaja. Tempahan sendiri diserlahkan dan boleh dibuka. Tempahan orang lain tunjuk Reserved sahaja. Klik slot sibuk tunjuk pilihan Join Waiting List.
 - FR6.4 Admin: nampak semua tajuk dan peminta, tidak boleh buat tempahan dari kalendar.

@@ -74,8 +74,8 @@ export const ROOM_PAX_OPTIONS = [8, 10, 12, 20, 30, 50] as const; // FR4.5 tapis
 export const DIRECT_CANCEL_THRESHOLD_MINUTES = 2 * 60; // BR9
 export const WAITING_LIST_CLAIM_MINUTES = 2 * 60; // BR10
 
-export const CALENDAR_START_HOUR = 7; // FR6.1
-export const CALENDAR_END_HOUR = 21; // FR6.1
+export const CALENDAR_START_HOUR = 8; // FR6.1 (PRD v2.22)
+export const CALENDAR_END_HOUR = 17; // FR6.1 (PRD v2.22)
 
 export const MAX_IMAGE_BYTES = 1024 * 1024; // FR8.2
 export const RESOURCE_IMAGE_BUCKET = "resource-images";

@@ -4,7 +4,7 @@ import type { CalendarEvent } from "@/lib/types";
 
 export type PositionedEvent = {
   event: CalendarEvent;
-  startMinutes: number; // dipotong ke 07:00 hingga 21:00
+  startMinutes: number; // dipotong ke 08:00 hingga 17:00
   endMinutes: number;
   lane: number;
   laneCount: number;

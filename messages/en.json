@@ -234,6 +234,7 @@
       "endBeforeStart": "End time must be after start time.",
       "durationTooShort": "Minimum duration is 30 minutes.",
       "durationTooLong": "Maximum duration is 8 hours.",
+      "outsideHours": "Bookings are only between 08:00 and 17:00.",
       "resourceRequired": "Choose at least one room or equipment item.",
       "resourceNotActive": "This resource is not active and cannot be booked."
     },

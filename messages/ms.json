@@ -234,6 +234,7 @@
       "endBeforeStart": "Masa tamat mesti selepas masa mula.",
       "durationTooShort": "Tempoh minimum 30 minit.",
       "durationTooLong": "Tempoh maksimum 8 jam.",
+      "outsideHours": "Tempahan hanya antara 08:00 hingga 17:00.",
       "resourceRequired": "Pilih sekurang-kurangnya satu bilik atau peralatan.",
       "resourceNotActive": "Sumber ini tidak aktif dan tidak boleh ditempah."
     },
