@@ -36,7 +36,8 @@ import type { CalendarResourceOption } from "./types";
 const SLOT_HEIGHT_PX = 28;
 const MINUTE_PX = SLOT_HEIGHT_PX / TIME_STEP_MINUTES;
 const GRID_HEIGHT_PX = (DAY_END_MINUTES - DAY_START_MINUTES) * MINUTE_PX;
-const HOUR_MARKS = slotStartMinutes().filter((minutes) => minutes % 60 === 0);
+// Termasuk label akhir 17:00 di bawah grid
+const HOUR_MARKS = [...slotStartMinutes().filter((minutes) => minutes % 60 === 0), DAY_END_MINUTES];
 const TIME_AXIS_REM = 3.5;
 const WEEK_COLUMN_MIN_PX = 100;
 const ROOM_COLUMN_MIN_PX = 128;
@@ -144,7 +145,7 @@ export function TimeGrid({ days, today, now, events, scope, selected, rooms, vie
           {HOUR_MARKS.map((minutes) => (
             <span
               key={minutes}
-              className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground first:translate-y-0"
+              className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground first:translate-y-0 last:-translate-y-full"
               style={{ top: (minutes - DAY_START_MINUTES) * MINUTE_PX }}
             >
               {minutesToTimeLabel(minutes)}

@@ -100,11 +100,12 @@ export function SlotGrid({ slots, selection, onSelect }: SlotGridProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {slots.map((slot) => {
           const isSelected =
             selection !== null && slot.startMinutes >= selection.startMinutes && slot.startMinutes < selection.endMinutes;
-          const label = minutesToTimeLabel(slot.startMinutes);
+          // Tunjuk julat penuh supaya slot terakhir jelas tamat 17:00 (FR6.1, PRD v2.22)
+          const label = `${minutesToTimeLabel(slot.startMinutes)}–${minutesToTimeLabel(slot.startMinutes + TIME_STEP_MINUTES)}`;
           const stateLabel = isSelected ? t("slotSelected") : t(`slotState.${slot.state}`);
           return (
             <li key={slot.startMinutes}>
