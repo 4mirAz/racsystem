@@ -8,7 +8,7 @@ Database: Supabase Postgres. Semua masa simpan sebagai timestamptz UTC.
 
 | Table | Tujuan |
 | --- | --- |
-| profiles | Profil pengguna, peranan staff atau admin |
+| profiles | Profil pengguna, peranan staff, room_admin atau it_admin (PRD v2.25) |
 | rooms | 10 Bilik Mesyuarat |
 | equipments | Peralatan IT |
 | reservations | Tempahan utama |
@@ -18,7 +18,7 @@ Database: Supabase Postgres. Semua masa simpan sebagai timestamptz UTC.
 | notifications | Notifikasi dalam sistem, salinan ke emel (PRD v2.23) |
 | activity_logs | Log aktiviti ringkas |
 
-Tiada table users tambahan. Tiada table untuk kelulusan akaun. Tiada table untuk peranan it_admin.
+Tiada table users tambahan. Tiada table untuk kelulusan akaun. Peranan (PRD v2.25) disimpan dalam profiles.role: staff, room_admin, it_admin.
 
 ## 2. profiles
 
@@ -33,7 +33,7 @@ Dicipta automatik oleh trigger handle_new_user bila akaun dicipta dalam Supabase
 | phone | text nullable | Pilihan |
 | language | text not null default ms | ms atau en |
 | theme | text not null default light | light atau dark |
-| role | text not null default staff | staff atau admin sahaja |
+| role | text not null default staff | staff, room_admin (Admin Bilik) atau it_admin (Admin IT) sahaja (PRD v2.25) |
 | created_at | timestamptz default now() | |
 | updated_at | timestamptz default now() | |
 | is_active | boolean not null default true | PRD v2.20. false = dinyahaktif Admin, tidak boleh log masuk atau menempah |
@@ -41,7 +41,7 @@ Dicipta automatik oleh trigger handle_new_user bila akaun dicipta dalam Supabase
 | deactivated_by | uuid nullable FK profiles.id | Admin yang nyahaktif |
 | deactivation_reason | text nullable | Sebab wajib semasa nyahaktif |
 
-Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI untuk ubah peranan. Status aktif diubah hanya melalui fungsi set_user_active (Admin sahaja, FR13).
+Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI untuk ubah peranan. Status aktif diubah hanya melalui fungsi set_user_active (Admin IT sahaja, FR13, PRD v2.25).
 
 ## 3. rooms - Seed 10 Bilik
 
@@ -306,7 +306,7 @@ Fail `20261209000200_workflow_functions.sql`. Semua security definer, semak pera
 | decide_section(p_section_id, p_decision, p_reason) | Admin | FR9.1, BR7, BR8. Tolak tanpa sebab: RAC_REASON_REQUIRED. Bahagian ditolak bebaskan slot kepada waiting list. Pulangkan status keseluruhan. |
 | cancel_booking(p_reservation_id, p_reason) | Staff pemilik | BR9: lebih 2 jam sebelum mula. Jika tidak: RAC_MUST_REQUEST. |
 | request_cancellation(p_reservation_id, p_reason) | Staff pemilik | BR9: sebab wajib, notifikasi cancel_request kepada semua Admin. |
-| admin_cancel(p_reservation_id, p_reason) | Admin | FR9.2: sahkan permohonan atau batal tempahan aktif. Sebab ambil dari permohonan jika kosong. |
+| admin_cancel(p_reservation_id, p_reason) | Admin Bilik jika ada bilik, Admin IT jika ada equipment (v2.25) | FR9.2: sahkan permohonan atau batal tempahan aktif. Sebab ambil dari permohonan jika kosong. |
 | confirm_return(p_item_id) | Admin | FR9.3: rekod pemulangan. Semua pulang dan tamat: completed. Proses waiting list peralatan. |
 | join_waiting_list(p_start, p_end, p_resources) | Staff | FR5.1: satu entri bagi setiap resource, entri aktif sama tidak digandakan. |
 | waiting_list_action(p_entry_id, p_action) | Staff pemilik | FR5.4, FR5.5: claim (notified dan belum tamat) atau leave. Leave semasa notified: orang seterusnya dimaklumkan. |
@@ -319,7 +319,8 @@ Ralat tambahan: RAC_NOT_ADMIN, RAC_NO_ACCESS, RAC_REASON_REQUIRED, RAC_ALREADY_D
 
 ### Fungsi bantuan (Fasa 1)
 
-- is_admin(): true jika auth.uid() ada peranan admin dalam profiles. Diguna oleh semua polisi RLS.
+- is_admin(): true jika auth.uid() ada peranan room_admin atau it_admin yang aktif dalam profiles. Diguna oleh polisi RLS baca.
+- is_room_admin(), is_it_admin() (v2.25): semakan ikut bahagian. decide_section ikut jenis bahagian, confirm_return dan set_user_active untuk it_admin, rac_can_admin_reservation(id) untuk admin_cancel, rac_admin_recipients(id) pilih Admin penerima notifikasi bahagian berkaitan.
 - set_updated_at(): trigger kemas kini updated_at.
 - set_reference_number(): trigger sebelum insert reservations, panggil generate_reference_number jika reference_number kosong.
 - hook_restrict_rac_domain(event): Supabase Auth Hook Before User Created. Tolak emel bukan @rac.gov.my dengan http 403.
@@ -352,7 +353,7 @@ Buat index untuk prestasi:
 RLS ON untuk semua table. Pola asas:
 
 - profiles: pengguna boleh baca profil sendiri. Admin boleh baca semua profil untuk papar nama peminta dan jabatan. Pengguna boleh kemas kini profil sendiri sahaja, kecuali role dan email yang tidak boleh diubah dari client.
-- rooms, equipments: semua pengguna login boleh baca yang status bukan inactive untuk katalog. Hanya admin boleh insert, update, delete soft.
+- rooms, equipments: semua pengguna login boleh baca yang status bukan inactive untuk katalog. Insert dan update (termasuk soft delete): rooms oleh room_admin, equipments oleh it_admin (v2.25).
 - reservations: peminta boleh baca tempahan sendiri. Admin boleh baca semua. Staff tidak boleh baca tempahan orang lain. Insert hanya pemilik. Update hanya melalui Server Action yang semak peranan.
 - approval_sections, reservation_items: ikut akses reservation induk. Staff hanya nampak item tempahan sendiri. Admin nampak semua.
 - waiting_list: pengguna boleh baca dan urus entri sendiri sahaja. Admin boleh baca untuk kiraan dashboard.

@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { type Locale, NOTIFICATION_TYPES, type NotificationType, type Role } from "@/lib/constants";
+import { isAdminRole, type Locale, NOTIFICATION_TYPES, type NotificationType, type Role } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 import type { AppNotification, Profile } from "@/lib/types";
 
@@ -112,7 +112,7 @@ function toRow(notification: AppNotification, user: Profile, locale: Locale): No
 // Klik notifikasi (dan pautan dalam emel, PRD v2.23) buka tempahan atau waiting list berkaitan (FR7.3)
 export function notificationHref(type: NotificationType, reservationId: string | null, role: Role): string {
   if (type === "waiting_list_available") return "/waiting-list";
-  if (role === "admin" && type === "cancel_request") return "/admin/approvals?type=cancellation";
-  if (role === "admin" && (type === "booking_submitted" || type === "booking_updated")) return "/admin/approvals";
+  if (isAdminRole(role) && type === "cancel_request") return "/admin/approvals?type=cancellation";
+  if (isAdminRole(role) && (type === "booking_submitted" || type === "booking_updated")) return "/admin/approvals";
   return reservationId ? `/bookings/${reservationId}` : "/notifications";
 }

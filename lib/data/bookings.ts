@@ -1,11 +1,6 @@
 import "server-only";
 
-import {
-  ACTIVE_BOOKING_STATUSES,
-  type ApprovalSectionStatus,
-  type BookingStatus,
-  type RefreshmentProvider,
-} from "@/lib/constants";
+import { ACTIVE_BOOKING_STATUSES, type ApprovalSectionStatus, type BookingStatus, isAdminRole, type RefreshmentProvider } from "@/lib/constants";
 import { type LocalDate, toLocalDate } from "@/lib/datetime";
 import type { Profile, Reservation, ResourceType, ReturnStatus } from "@/lib/types";
 
@@ -113,7 +108,7 @@ export type BookingDetail = {
 export async function getBookingDetail(user: Profile, reservationId: string): Promise<BookingDetail | null> {
   // RLS: hanya pemilik dan Admin dapat baris. Semakan peranan diulang sebagai lapisan kedua.
   const detail = await getSupabaseBookingDetail(reservationId);
-  return detail && (user.role === "admin" || detail.requesterId === user.id) ? detail : null;
+  return detail && (isAdminRole(user.role) || detail.requesterId === user.id) ? detail : null;
 }
 
 export function buildBookingDetail(reservation: Reservation, snapshot: Snapshot): BookingDetail {

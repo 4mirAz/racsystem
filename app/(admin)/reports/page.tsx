@@ -45,6 +45,7 @@ import {
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 import { NoAccess } from "@/components/layout/no-access";
+import { isAdminRole } from "@/lib/constants";
 
 const MONTH_OPTIONS = 12;
 const YEAR_OPTIONS = 3; // tahun semasa dan 2 tahun sebelumnya
@@ -60,7 +61,7 @@ export default async function ReportsPage({
   // Semakan Admin di halaman juga: layout dan page dirender berasingan, jadi data
   // halaman tidak boleh dimuat untuk Staff walaupun layout papar Tiada akses (FR1.6, FR10.4).
   const user = await requireUser();
-  if (user.role !== "admin") return <NoAccess />;
+  if (!isAdminRole(user.role)) return <NoAccess />;
   const t = await getTranslations();
   const format = await getFormatter();
   const params = await searchParams;

@@ -1,8 +1,8 @@
-// Akaun demo (PRD v2.12, v2.18): 1 Admin dan 2 Staff dengan kata laluan rawak.
+// Akaun demo (PRD v2.12, v2.18, v2.25): Admin Bilik, Admin IT dan 2 Staff dengan kata laluan rawak.
 // Kata laluan tidak ditulis dalam kod: skrip simpan senarai akaun dalam DEMO_ACCOUNTS di .env.local,
 // dan /login papar senarai itu. Perlukan SUPABASE_SERVICE_ROLE_KEY dalam .env.local.
 //
-//   npm run dev:accounts create   cipta atau kemas kini 3 akaun + tempahan dummy, kata laluan baharu setiap kali
+//   npm run dev:accounts create   cipta atau kemas kini 4 akaun + tempahan dummy, kata laluan baharu setiap kali
 //   npm run dev:accounts reset    padam semua akaun dan data demo, kosongkan DEMO_ACCOUNTS
 
 import { randomBytes } from "node:crypto";
@@ -13,10 +13,13 @@ import { createClient } from "@supabase/supabase-js";
 const ENV_FILE = ".env.local";
 
 const ACCOUNTS = {
-  admin: { email: "admin.demo@rac.gov.my", fullName: "Pentadbir Demo", role: "admin" },
+  roomAdmin: { email: "adminbilik.demo@rac.gov.my", fullName: "Admin Bilik Demo", role: "room_admin" },
+  itAdmin: { email: "adminit.demo@rac.gov.my", fullName: "Admin IT Demo", role: "it_admin" },
   staf1: { email: "staf1.demo@rac.gov.my", fullName: "Staf Demo Satu", role: "staff" },
   staf2: { email: "staf2.demo@rac.gov.my", fullName: "Staf Demo Dua", role: "staff" },
 };
+// Akaun demo versi lama (sebelum PRD v2.25), dipadam oleh reset
+const LEGACY_EMAILS = ["admin.demo@rac.gov.my"];
 
 process.loadEnvFile(ENV_FILE);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -116,7 +119,7 @@ async function seedBookings(ids) {
             reservation_id: reservation.id,
             section_type: sectionType,
             status: sectionStatus,
-            decided_by: decided ? ids.admin : null,
+            decided_by: decided ? (sectionType === "room" ? ids.roomAdmin : ids.itAdmin) : null,
             decided_at: decided ? new Date().toISOString() : null,
             rejection_reason: outcome === "rejected" ? "Bilik digunakan untuk lawatan rasmi." : null,
           })),
@@ -146,7 +149,7 @@ async function seedBookings(ids) {
         quantity,
         return_status: outcome === "completed" ? "returned" : "not_required",
         returned_at: outcome === "completed" ? new Date().toISOString() : null,
-        returned_confirmed_by: outcome === "completed" ? ids.admin : null,
+        returned_confirmed_by: outcome === "completed" ? ids.itAdmin : null,
       });
     }
     check((await supabase.from("reservation_items").insert(rows)).error, `item ${title}`);
@@ -203,8 +206,8 @@ async function seedBookings(ids) {
 
 async function reset() {
   const ids = [];
-  for (const account of Object.values(ACCOUNTS)) {
-    const id = await findUserId(account.email);
+  for (const email of [...Object.values(ACCOUNTS).map((account) => account.email), ...LEGACY_EMAILS]) {
+    const id = await findUserId(email);
     if (id) ids.push(id);
   }
   if (!ids.length) {

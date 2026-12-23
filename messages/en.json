@@ -31,7 +31,8 @@
   },
   "roles": {
     "staff": "Staff",
-    "admin": "Admin"
+    "room_admin": "Room Admin",
+    "it_admin": "IT Admin"
   },
   "login": {
     "title": "Sign In",
@@ -56,7 +57,8 @@
     "demoTitle": "Demo accounts",
     "demoHelp": "Click an account to fill in the email and password, then press Sign in.",
     "demoRole": {
-      "admin": "Admin",
+      "room_admin": "Room Admin",
+      "it_admin": "IT Admin",
       "staff": "Staff"
     },
     "noAccount": "Don't have an account?",
@@ -464,7 +466,8 @@
     "returnDue": "Due back {date}"
   },
   "manageResources": {
-    "description": "Add, update or deactivate rooms and equipment.",
+    "descriptionRooms": "Add, update or deactivate meeting rooms.",
+    "descriptionEquipment": "Add, update or deactivate IT equipment.",
     "addRoom": "Add Room",
     "addEquipment": "Add Equipment",
     "editRoom": "Edit Room",

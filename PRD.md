@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.24 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.23)
+Versi PRD: 2.25 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.24)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -64,6 +64,8 @@ Perubahan v2.21 (14 Disember 2026, disahkan pemilik projek): menu "Reports / Lap
 
 Perubahan v2.24 (23 Disember 2026, disahkan pemilik projek): Staff boleh ubah tempahan sendiri sebelum Admin membuat keputusan (FR3.10). Butang Ubah Tempahan dipapar di butiran tempahan dan di My Bookings bila tempahan Pending, semua bahagian kelulusan masih Pending, belum bermula dan tiada permohonan batal. Semua butiran boleh diubah: tajuk, tujuan, makan/minum, tarikh, masa, bilik dan equipment. Semakan sama seperti tempahan baharu (BR2 hingga BR6, waktu 08:00 hingga 17:00), dan tempahan itu sendiri tidak dikira sebagai pertindihan. Edit terpakai pada satu tempahan sahaja, termasuk tempahan dari kumpulan beberapa tarikh. Notifikasi jenis ke-7 booking_updated dihantar kepada semua Admin (dalam sistem dan emel). Slot lama yang dilepaskan ditawarkan kepada waiting list. Tempahan yang sudah diputuskan (sebahagian atau penuh) tidak boleh diubah; hantar semula bahagian yang ditolak kekal di luar skop. Menggantikan "Enam jenis sahaja" dalam FR7.2.
 
+Perubahan v2.25 (23 Disember 2026, disahkan pemilik projek): tiga aktor. Peranan Admin dipecahkan kepada Admin Bilik (room_admin, Bahagian Pentadbiran, urus bilik mesyuarat) dan Admin IT (it_admin, Unit IT, urus peralatan IT). Kedua-dua Admin guna halaman yang sama; setiap halaman hanya papar dan benarkan tindakan bagi bahagian sendiri. Admin Bilik lulus / tolak bahagian bilik dan urus bilik. Admin IT lulus / tolak bahagian equipment, sahkan pemulangan (Confirm Return), urus equipment dan urus pengguna (/admin/users). Permohonan batal dan batal oleh Admin: tempahan yang ada bilik oleh Admin Bilik, yang ada equipment oleh Admin IT (tempahan campur oleh mana-mana satu). Notifikasi booking_submitted, booking_updated dan cancel_request dihantar kepada Admin bahagian berkaitan sahaja. Kedua-dua Admin nampak kalendar penuh, Dashboard dan semua laporan (digabung). Peranan kekal ditetapkan dalam database; akaun Admin sedia ada menjadi Admin Bilik. Semakan peranan dibuat di halaman, Server Action, fungsi database dan RLS. Menggantikan "Hanya dua peranan" dalam Section 4 dan "Peranan IT Admin" dalam Luar Skop.
+
 Perubahan v2.23 (23 Disember 2026, disahkan pemilik projek berdasarkan maklum balas F2 dan F3 iterasi pertama Chapter 4): (1) Reset kata laluan sendiri melalui emel (FR1.9). /forgot-password ada borang emel @rac.gov.my. Server hantar emel berisi pautan reset sekali guna yang luput dalam 1 jam; pautan buka /reset-password untuk tetapkan kata laluan baharu (8 hingga 72 aksara). Mesej sama dipapar sama ada akaun wujud atau tidak, akaun tidak aktif tidak dihantar emel, dan permintaan dihadkan sekali seminit bagi setiap akaun. Tiada tukar kata laluan dari halaman Profil. (2) Notifikasi emel (FR7.1): setiap satu daripada 6 jenis notifikasi dalam sistem juga dihantar ke emel penerima dalam bahasa pilihannya, dengan pautan ke halaman berkaitan. Notifikasi dalam sistem kekal sumber utama; emel hanya salinan. Emel dihantar oleh server melalui Gmail SMTP (App Password dalam .env.local dan Vercel, bukan dalam kod). Untuk ujian dan demo, pemboleh ubah EMAIL_TEST_INBOX hala semua emel ke satu peti ujian kerana akaun demo bukan peti emel sebenar. WhatsApp dan SMS kekal di luar skop. Menggantikan "tiada emel reset dan tiada reset sendiri" (v2.17, FR1.1) dan "Notifikasi dalam sistem sahaja, tiada emel" (FR7.1).
 
 Perubahan v2.22 (16 Disember 2026, disahkan pemilik projek): waktu kalendar dan tempahan dihadkan kepada 08:00 hingga 17:00 (waktu pejabat). Grid Day / Week, pemilih slot bilik dan borang equipment hanya tawar masa dalam julat ini. Server tolak tempahan yang mula sebelum 08:00 atau tamat selepas 17:00. Menggantikan 07:00 hingga 21:00 dalam FR6.1.
@@ -104,7 +106,7 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 
 ### Luar Skop (Jangan Buat)
 - Kelulusan / pengaktifan akaun semasa daftar, pengesahan emel, padam akaun atau ubah peranan dari UI, tukar kata laluan dari halaman Profil
-- Peranan IT Admin
+- Sebarang peranan selain Staff, Admin Bilik dan Admin IT (v2.25)
 - Notifikasi WhatsApp, SMS
 - Hantar semula bahagian yang ditolak (Staff buat tempahan baharu)
 - Bayaran, denda, invoicing
@@ -116,16 +118,17 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 
 ## 4. Pengguna dan Peranan
 
-Hanya dua peranan.
+Tiga peranan (v2.25). Admin Bilik dan Admin IT guna halaman yang sama, tetapi setiap halaman hanya papar bahagian masing-masing.
 
 | Peranan | Siapa | Apa Boleh Buat |
 | --- | --- | --- |
 | Staff | Staff RAC dengan emel @rac.gov.my | Log masuk, edit profil, tengok kalendar (Reserved sahaja untuk tempahan orang lain), semak availability, buat tempahan, tengok tempahan sendiri, cancel / mohon batal ikut rule, waiting list (join / claim / leave), baca notifikasi, tukar bahasa dan tema |
-| Admin | Pegawai RAC yang ditetapkan | Edit profil, tengok kalendar dengan semua butiran, baca notifikasi, lulus / tolak bahagian bilik dan bahagian equipment, sahkan permohonan batal, sahkan pemulangan equipment, batalkan mana-mana tempahan, urus bilik dan equipment, tengok laporan, eksport CSV |
+| Admin Bilik (room_admin) | Pegawai Bahagian Pentadbiran yang ditetapkan | Edit profil, tengok kalendar dengan semua butiran, baca notifikasi bahagian bilik, lulus / tolak bahagian bilik, sahkan permohonan batal dan batalkan tempahan yang ada bilik, urus bilik, tengok Dashboard dan semua laporan, eksport CSV / PDF |
+| Admin IT (it_admin) | Pegawai Unit IT yang ditetapkan | Edit profil, tengok kalendar dengan semua butiran, baca notifikasi bahagian equipment, lulus / tolak bahagian equipment, sahkan pemulangan equipment, sahkan permohonan batal dan batalkan tempahan yang ada equipment, urus equipment, urus pengguna (/admin/users), tengok Dashboard dan semua laporan, eksport CSV / PDF |
 
 Peraturan penting:
 - Profil dicipta automatik dengan peranan staff bila akaun didaftar (database trigger handle_new_user). Pendaftaran sendiri di /register (v2.19), tiada kelulusan akaun.
-- Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Admin boleh nyahaktif dan aktifkan semula akaun di /admin/users (v2.20), tetapi tidak boleh ubah peranan.
+- Peranan Admin Bilik dan Admin IT ditetapkan oleh pentadbir sistem terus dalam database. Admin IT boleh nyahaktif dan aktifkan semula akaun di /admin/users (v2.20, v2.25), tetapi tidak boleh ubah peranan.
 - Staff yang meninggalkan RAC hilang akses apabila akaun emel syarikat dinyahaktifkan.
 - Staff TIDAK nampak butiran tempahan orang lain (nama, tajuk). Kalendar Staff tunjuk Reserved sahaja. Tempahan sendiri nampak penuh.
 - Admin nampak semua butiran tempahan. Admin tidak buat tempahan dari kalendar.
@@ -344,6 +347,7 @@ Tiada kitar status akaun pengguna.
 - Hanya Admin boleh Confirm Return.
 - Resource bukan active tidak boleh ditempah (termasuk semakan di server).
 - 7 jenis notifikasi dalam sistem berfungsi, dan salinan emel diterima (atau di peti EMAIL_TEST_INBOX) (v2.23, v2.24).
+- Admin Bilik hanya boleh lulus / tolak bahagian bilik dan urus bilik; Admin IT hanya bahagian equipment, pemulangan, equipment dan pengguna; kedua-dua nampak laporan (v2.25).
 - Staff boleh ubah tempahan pending sebelum keputusan Admin; butang hilang selepas mana-mana bahagian diputuskan; ubah ke slot bertindih ditolak (v2.24).
 - Lupa kata laluan: emel reset diterima, pautan tetapkan kata laluan baharu, pautan luput atau sudah diguna ditolak (v2.23).
 - Kalendar Week default, boleh tukar Day / Month.

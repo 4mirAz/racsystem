@@ -14,6 +14,7 @@ import { toLocalDate, toLocalMinutes } from "@/lib/datetime";
 import type { CalendarEvent, ResourceRef } from "@/lib/types";
 
 import { formatTimeRange } from "./format";
+import { isAdminRole } from "@/lib/constants";
 
 type EventPopoverBodyProps = {
   event: CalendarEvent;
@@ -88,7 +89,7 @@ export function EventPopoverBody({
             <dd className="font-mono text-[13px] font-semibold">{event.details.reference}</dd>
           </>
         )}
-        {event.details && viewerRole === "admin" && (
+        {event.details && isAdminRole(viewerRole) && (
           <>
             <dt className="text-muted-foreground">{t("calendar.requester")}</dt>
             <dd>

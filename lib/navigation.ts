@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 
-import type { Role } from "@/lib/constants";
+import { ADMIN_ROLES, isAdminRole, type Role, ROLES } from "@/lib/constants";
 import type messages from "@/messages/ms.json";
 
 type NavLabelKey = keyof (typeof messages)["nav"];
@@ -34,40 +34,41 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/reports",
     labelKey: "dashboard",
     icon: BarChart3,
-    roles: ["admin"],
+    roles: ADMIN_ROLES,
     section: "main",
-    mobilePrimaryFor: ["admin"],
+    mobilePrimaryFor: ADMIN_ROLES,
   },
   {
     href: "/admin/approvals",
     labelKey: "approvals",
     icon: ClipboardCheck,
-    roles: ["admin"],
+    roles: ADMIN_ROLES,
     section: "main",
-    mobilePrimaryFor: ["admin"],
+    mobilePrimaryFor: ADMIN_ROLES,
   },
   {
     href: "/calendar",
     labelKey: "calendar",
     icon: CalendarDays,
-    roles: ["staff", "admin"],
+    roles: ROLES,
     section: "main",
-    mobilePrimaryFor: ["staff", "admin"],
+    mobilePrimaryFor: ROLES,
   },
   {
     href: "/admin/resources",
     labelKey: "manageResources",
     icon: Settings2,
-    roles: ["admin"],
+    roles: ADMIN_ROLES,
     section: "main",
-    mobilePrimaryFor: ["admin"],
+    mobilePrimaryFor: ADMIN_ROLES,
   },
   {
     // FR13 (PRD v2.20): nyahaktif pengguna yang berhenti dan lihat sejarah
     href: "/admin/users",
     labelKey: "manageUsers",
     icon: Users,
-    roles: ["admin"],
+    // PRD v2.25: Admin IT sahaja
+    roles: ["it_admin"],
     section: "main",
     mobilePrimaryFor: [],
   },
@@ -99,7 +100,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/notifications",
     labelKey: "notifications",
     icon: Bell,
-    roles: ["staff", "admin"],
+    roles: ROLES,
     section: "account",
     mobilePrimaryFor: [],
   },
@@ -107,7 +108,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/profile",
     labelKey: "profile",
     icon: UserRound,
-    roles: ["staff", "admin"],
+    roles: ROLES,
     section: "account",
     mobilePrimaryFor: [],
   },
@@ -121,7 +122,7 @@ export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// FR1.5 (PRD v2.6): Admin ke Laporan, Staff ke Kalendar
+// FR1.5 (PRD v2.6, v2.25): kedua-dua Admin ke Laporan, Staff ke Kalendar
 export function homePathFor(role: Role): string {
-  return role === "admin" ? "/reports" : "/calendar";
+  return isAdminRole(role) ? "/reports" : "/calendar";
 }

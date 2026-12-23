@@ -8,7 +8,7 @@ import { useEffect } from "react";
 
 import { StatusBadge } from "@/components/bookings/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ACTIVE_BOOKING_STATUSES, type Role } from "@/lib/constants";
+import { ACTIVE_BOOKING_STATUSES, isAdminRole, type Role } from "@/lib/constants";
 import {
   type CalendarScope,
   type CalendarView as View,
@@ -78,10 +78,10 @@ export function CalendarView({
         </Alert>
       )}
 
-      {(viewerRole === "admin" || scope.type !== "room") && (
+      {(isAdminRole(viewerRole) || scope.type !== "room") && (
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {viewerRole === "admin"
+          {isAdminRole(viewerRole)
             ? t("calendar.adminNote")
             : scope.type === "equipment"
               ? t("calendar.equipmentNote")

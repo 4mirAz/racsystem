@@ -43,7 +43,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 // FR13.2 dan FR13.3 (PRD v2.20): maklumat akaun, nyahaktif / aktif semula, sejarah tempahan dan log aktiviti.
 export default async function UserDetailPage({ params, searchParams }: PageProps<"/admin/users/[id]">) {
   const user = await requireUser();
-  if (user.role !== "admin") return <NoAccess />;
+  // PRD v2.25: Urus Pengguna untuk Admin IT sahaja
+  if (user.role !== "it_admin") return <NoAccess />;
 
   const { id } = await params;
   if (!UUID_PATTERN.test(id)) notFound();

@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { ActionResult } from "@/lib/action-result";
+import { isAdminRole, managedResourceType } from "@/lib/constants";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { deactivateResourceSchema, resourceFormSchema } from "@/lib/validations";
 
-// UC08 (FR8): Admin urus bilik dan peralatan. RLS: insert dan update Admin sahaja, tiada delete.
+// UC08 (FR8): Admin Bilik urus bilik, Admin IT urus peralatan (PRD v2.25). RLS: insert dan update
+// ikut peranan, tiada delete.
 
 const NO_ACCESS: ActionResult = { ok: false, errorKey: "errors.noAccess" };
 const INVALID: ActionResult = { ok: false, errorKey: "manageResources.errors.invalid" };
@@ -17,10 +19,12 @@ const SAVED: ActionResult = { ok: true, data: undefined };
 // FR8.1 - FR8.3: tambah atau edit. Kod bilik baharu BM-XX ikut nombor terakhir.
 export async function saveResource(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
-  if (user.role !== "admin") return NO_ACCESS;
+  if (!isAdminRole(user.role)) return NO_ACCESS;
   const parsed = resourceFormSchema.safeParse(input);
   if (!parsed.success) return INVALID;
   const form = parsed.data;
+  // PRD v2.25: Admin Bilik urus bilik, Admin IT urus equipment (RLS semak semula)
+  if (form.type !== managedResourceType(user.role)) return NO_ACCESS;
   const supabase = await createClient();
 
   if (form.type === "room") {
@@ -69,9 +73,10 @@ export async function saveResource(input: unknown): Promise<ActionResult> {
 // Padam = soft delete: status inactive, sejarah kekal (DATABASE.md Section 3)
 export async function deactivateResource(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
-  if (user.role !== "admin") return NO_ACCESS;
+  if (!isAdminRole(user.role)) return NO_ACCESS;
   const parsed = deactivateResourceSchema.safeParse(input);
   if (!parsed.success) return { ok: false, errorKey: "errors.invalidInput" };
+  if (parsed.data.type !== managedResourceType(user.role)) return NO_ACCESS;
 
   const supabase = await createClient();
   const { data, error } = await supabase

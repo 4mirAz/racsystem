@@ -9,7 +9,7 @@ import { NoAccess } from "@/components/layout/no-access";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DIRECT_CANCEL_THRESHOLD_MINUTES } from "@/lib/constants";
+import { DIRECT_CANCEL_THRESHOLD_MINUTES, isAdminRole, managedResourceType } from "@/lib/constants";
 import { type BookingDetail, getBookingDetail, isActiveBooking, isEditableBooking } from "@/lib/data/bookings";
 import { requireUser } from "@/lib/session";
 import type { Profile } from "@/lib/types";
@@ -38,11 +38,11 @@ export default async function BookingDetailPage({ params }: PageProps<"/bookings
         actions={
           <div className="flex flex-wrap gap-2">
             <Link
-              href={user.role === "admin" ? "/admin/approvals" : "/bookings"}
+              href={isAdminRole(user.role) ? "/admin/approvals" : "/bookings"}
               className={buttonVariants({ variant: "outline" })}
             >
               <ArrowLeft aria-hidden />
-              {user.role === "admin" ? t("nav.approvals") : t("bookingDetail.backToBookings")}
+              {isAdminRole(user.role) ? t("nav.approvals") : t("bookingDetail.backToBookings")}
             </Link>
             {canEdit && (
               <Link href={`/bookings/${booking.id}/edit`} className={buttonVariants()}>
@@ -133,7 +133,10 @@ export default async function BookingDetailPage({ params }: PageProps<"/bookings
 // Admin boleh batal bila-bila masa. Staff yang sudah mohon tidak boleh mohon lagi.
 function resolveCancelMode(booking: BookingDetail, user: Profile, now: Date): CancelMode | null {
   if (!isActiveBooking(booking.status) || new Date(booking.endAt) <= now) return null;
-  if (user.role === "admin") return "admin";
+  // PRD v2.25: Admin Bilik untuk tempahan yang ada bilik, Admin IT untuk yang ada equipment
+  if (isAdminRole(user.role)) {
+    return booking.sections.some((section) => section.type === managedResourceType(user.role)) ? "admin" : null;
+  }
   if (booking.requesterId !== user.id || booking.cancelRequestedAt) return null;
   const minutesToStart = (new Date(booking.startAt).getTime() - now.getTime()) / 60_000;
   return minutesToStart > DIRECT_CANCEL_THRESHOLD_MINUTES ? "direct" : "request";

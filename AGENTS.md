@@ -26,7 +26,6 @@ Jangan buat langsung, walaupun nampak logik:
 
 - Kelulusan akaun, status pending atau suspended untuk pengguna, pengesahan emel semasa daftar (halaman /register dibenarkan, PRD v2.19)
 - Ubah peranan atau padam akaun dari UI (/admin/users hanya untuk nyahaktif, aktif semula dan sejarah pengguna, PRD v2.20)
-- Peranan it_admin
 - Tukar kata laluan dari halaman Profil (reset kata laluan melalui emel di /forgot-password dibenarkan, PRD v2.23), akaun demo atau kata laluan hardcode dalam kod (senarai akaun demo dari DEMO_ACCOUNTS dibenarkan, PRD v2.18) (login emel + kata laluan dibenarkan mulai PRD v2.16)
 - Notifikasi WhatsApp, SMS (salinan notifikasi ke emel dibenarkan, PRD v2.23)
 - Hantar semula bahagian yang ditolak. Staff buat tempahan baharu.
@@ -37,7 +36,7 @@ Jangan buat langsung, walaupun nampak logik:
 - Chat dalam sistem, video call
 - App iOS atau Android native
 - PDF dijana di server atau library PDF. Export Report (PDF) melalui dialog cetak pelayar dibenarkan untuk Admin di /reports (PRD v2.21, FR10.5).
-- Sebarang peranan selain staff dan admin.
+- Sebarang peranan selain staff, room_admin dan it_admin (PRD v2.25).
 
 Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja. Jangan sembunyi dengan flag.
 
@@ -47,12 +46,13 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - Profil cipta automatik dengan peranan staff semasa daftar melalui trigger handle_new_user.
 - Peranan admin ditetapkan terus dalam database. Tiada UI ubah peranan.
 - Staff hanya nampak Reserved untuk tempahan orang lain. Tiada nama, tiada tajuk.
-- Admin nampak semua butiran. Admin tidak boleh booking dari kalendar.
+- Admin (room_admin dan it_admin) nampak semua butiran. Admin tidak boleh booking dari kalendar.
+- Admin Bilik putuskan bahagian bilik dan urus bilik. Admin IT putuskan bahagian equipment, urus equipment dan urus pengguna. Kedua-dua nampak semua laporan (PRD v2.25).
 - Tempahan campur bilik + equipment mesti ada dua approval section dan status keseluruhan ikut BR7.
 - Tolak wajib ada sebab. Tanpa sebab, tolak di server.
 - Waiting list FIFO, 2 jam claim, lepas itu expired dan orang seterusnya dimaklumkan.
 - Cancel lebih 2 jam terus. Kurang 2 jam mohon + sebab, Admin sahkan.
-- Hanya Admin boleh Confirm Return.
+- Hanya Admin IT boleh Confirm Return (PRD v2.25).
 - Resource bukan active tidak boleh ditempah, termasuk semakan di server.
 - 7 jenis notifikasi dalam sistem (booking_updated ditambah PRD v2.24), dengan salinan ke emel penerima (PRD v2.23). SMTP App Password hanya dalam pemboleh ubah persekitaran.
 - Kalendar Week default, boleh tukar Day dan Month.
@@ -114,7 +114,7 @@ Jangan gabung semua fasa dalam satu jawapan.
 Semak semua ini ikut PRD Section 12:
 
 - [ ] Hanya emel @rac.gov.my boleh daftar dan login. /register cipta akaun Staff terus aktif. Profil Staff dicipta automatik.
-- [ ] Admin ditetapkan dalam database. /admin/users hanya nyahaktif, aktif semula dan sejarah (PRD v2.20). Tiada peranan it_admin.
+- [ ] Admin ditetapkan dalam database. /admin/users hanya nyahaktif, aktif semula dan sejarah, untuk Admin IT sahaja (PRD v2.20, v2.25).
 - [ ] Akaun tidak aktif tidak boleh log masuk atau menempah. Tempahan akan datangnya dibatalkan, sejarah kekal.
 - [ ] Tak boleh buat tempahan bertindih untuk resource sama, diuji dengan 2 tempahan serentak.
 - [ ] Tempahan campur bilik + equipment ada dua bahagian kelulusan dan status keseluruhan betul ikut BR7.
@@ -122,7 +122,7 @@ Semak semua ini ikut PRD Section 12:
 - [ ] Rejection tanpa sebab ditolak oleh sistem.
 - [ ] Waiting list: orang pertama dapat notifikasi, ada 2 jam untuk claim, kemudian orang seterusnya.
 - [ ] Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
-- [ ] Hanya Admin boleh Confirm Return.
+- [ ] Hanya Admin IT boleh Confirm Return. Admin Bilik dan Admin IT hanya nampak dan putuskan bahagian sendiri (PRD v2.25).
 - [ ] Resource bukan active tidak boleh ditempah termasuk semakan di server.
 - [ ] 7 jenis notifikasi dalam sistem berfungsi, salinan emel diterima (PRD v2.23, v2.24).
 - [ ] Staff boleh ubah tempahan pending sebelum keputusan Admin, semakan pertindihan di server (PRD v2.24).

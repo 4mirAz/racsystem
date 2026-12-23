@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { confirmReturnSchema, decideSectionSchema, reservationReasonSchema } from "@/lib/validations";
 import { scheduleEmailFlush } from "@/lib/email/outbox";
+import { isAdminRole } from "@/lib/constants";
 
 // UC09: tindakan Admin. Setiap action semak sesi, peranan dan Zod di sini; fungsi database
 // semak semula peranan, kemas kini dalam satu transaction, tulis activity log dan cipta notifikasi.
@@ -17,7 +18,8 @@ const INVALID: ActionResult = { ok: false, errorKey: "errors.invalidInput" };
 
 async function requireAdmin(): Promise<boolean> {
   const user = await requireUser();
-  return user.role === "admin";
+  // Fungsi database semak bahagian ikut peranan (Admin Bilik / Admin IT, PRD v2.25)
+  return isAdminRole(user.role);
 }
 
 // FR9.1, BR7, BR8: lulus atau tolak satu bahagian. Tolak tanpa sebab ditolak di sini dan di database.

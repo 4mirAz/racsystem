@@ -2,8 +2,22 @@
 
 export const ALLOWED_EMAIL_DOMAIN = "@rac.gov.my"; // BR1
 
-export const ROLES = ["staff", "admin"] as const; // PRD Section 4
+// PRD Section 4 dan v2.25: tiga aktor. Admin Bilik (Bahagian Pentadbiran) dan Admin IT (Unit IT).
+export const ROLES = ["staff", "room_admin", "it_admin"] as const;
 export type Role = (typeof ROLES)[number];
+export const ADMIN_ROLES = ["room_admin", "it_admin"] as const satisfies readonly Role[];
+export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+export function isAdminRole(role: Role): role is AdminRole {
+  return ADMIN_ROLES.some((adminRole) => adminRole === role);
+}
+
+// Jenis resource yang diurus oleh setiap Admin (kelulusan bahagian, Manage Resources). Staff: null.
+export function managedResourceType(role: Role): "room" | "equipment" | null {
+  if (role === "room_admin") return "room";
+  if (role === "it_admin") return "equipment";
+  return null;
+}
 
 export const LOCALES = ["ms", "en"] as const; // FR12.1
 export type Locale = (typeof LOCALES)[number];

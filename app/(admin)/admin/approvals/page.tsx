@@ -30,6 +30,7 @@ import type { BookingDetail } from "@/lib/data/bookings";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 import { NoAccess } from "@/components/layout/no-access";
+import { isAdminRole, managedResourceType } from "@/lib/constants";
 
 const KINDS = ["cancellation", "approval", "return"] as const;
 type Kind = (typeof KINDS)[number];
@@ -79,18 +80,29 @@ export default async function ApprovalsPage({
   // Semakan Admin di halaman juga: layout dan page dirender berasingan, jadi data
   // halaman tidak boleh dimuat untuk Staff walaupun layout papar Tiada akses (FR1.6, FR10.4).
   const user = await requireUser();
-  if (user.role !== "admin") return <NoAccess />;
+  if (!isAdminRole(user.role)) return <NoAccess />;
   const t = await getTranslations();
   const params = await searchParams;
   const typeParam = Array.isArray(params.type) ? params.type[0] : params.type;
   const filter: Kind | null = KINDS.find((kind) => kind === typeParam) ?? null;
   const now = new Date();
 
-  const [pending, cancellations, returns] = await Promise.all([
+  // PRD v2.25: Admin Bilik nampak bahagian bilik, Admin IT nampak bahagian equipment dan pemulangan
+  const managedType = managedResourceType(user.role);
+  const hasManagedSection = (booking: BookingDetail) =>
+    booking.sections.some((section) => section.type === managedType);
+  const [allPending, allCancellations, allReturns] = await Promise.all([
     listPendingApprovals(),
     listCancellationRequests(),
     listReturnGroups(now),
   ]);
+  const pending = allPending.filter((booking) =>
+    booking.sections.some(
+      (section) => section.type === managedType && section.status === "pending",
+    ),
+  );
+  const cancellations = allCancellations.filter(hasManagedSection);
+  const returns = user.role === "it_admin" ? allReturns : [];
 
   const allItems: ActionItem[] = [
     ...cancellations.map((booking) => ({
@@ -137,7 +149,9 @@ export default async function ApprovalsPage({
             isActive: filter === null,
             count: allItems.length,
           },
-          ...(["approval", "cancellation", "return"] as const).map((kind) => ({
+          ...(["approval", "cancellation", "return"] as const)
+            .filter((kind) => kind !== "return" || user.role === "it_admin")
+            .map((kind) => ({
             href: `/admin/approvals?type=${kind}`,
             label: t(`approvals.kinds.${kind}`),
             isActive: filter === kind,
@@ -158,8 +172,8 @@ export default async function ApprovalsPage({
           {items.map((item) => (
             <li key={item.key} data-reveal>
               <ActionCard item={item}>
-                {item.kind === "approval" && (
-                  <ApprovalBody booking={item.booking} />
+                {item.kind === "approval" && managedType && (
+                  <ApprovalBody booking={item.booking} managedType={managedType} />
                 )}
                 {item.kind === "cancellation" && (
                   <CancellationBody booking={item.booking} />
@@ -251,7 +265,13 @@ async function ActionCard({
   );
 }
 
-async function ApprovalBody({ booking }: { booking: BookingDetail }) {
+async function ApprovalBody({
+  booking,
+  managedType,
+}: {
+  booking: BookingDetail;
+  managedType: "room" | "equipment";
+}) {
   const t = await getTranslations();
   return (
     <div className="flex flex-col gap-3">
@@ -283,7 +303,7 @@ async function ApprovalBody({ booking }: { booking: BookingDetail }) {
             key={section.id}
             section={section}
             actions={
-              section.status === "pending" ? (
+              section.status === "pending" && section.type === managedType ? (
                 <SectionDecision
                   sectionId={section.id}
                   sectionLabel={

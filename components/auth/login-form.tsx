@@ -98,7 +98,7 @@ export function LoginForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] 
                     <span className="min-w-0 flex-1 truncate text-sm">{account.email}</span>
                     <Badge
                       variant="secondary"
-                      className={cn(account.role === "admin" && "bg-primary-soft text-primary")}
+                      className={cn(account.role !== "staff" && "bg-primary-soft text-primary")}
                     >
                       {t(`demoRole.${account.role}`)}
                     </Badge>

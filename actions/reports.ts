@@ -7,6 +7,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { getUsageReport } from "@/lib/data/reports";
 import { periodSlug, reportPeriodSchema } from "@/lib/report-period";
 import { getCurrentUser } from "@/lib/session";
+import { isAdminRole } from "@/lib/constants";
 
 const exportInputSchema = z.object({
   period: reportPeriodSchema,
@@ -20,7 +21,7 @@ export async function exportReportCSV(
   input: unknown,
 ): Promise<ActionResult<{ filename: string; content: string }>> {
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin")
+  if (!user || !isAdminRole(user.role))
     return { ok: false, errorKey: "errors.noAccess" };
 
   const parsed = exportInputSchema.safeParse(input);

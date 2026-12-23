@@ -14,7 +14,8 @@ import { scheduleEmailFlush } from "@/lib/email/outbox";
 // waiting list, dan tulis activity_logs dalam satu transaction.
 export async function setUserActive(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
-  if (user.role !== "admin") return { ok: false, errorKey: "errors.noAccess" };
+  // PRD v2.25: Admin IT sahaja
+  if (user.role !== "it_admin") return { ok: false, errorKey: "errors.noAccess" };
 
   const parsed = setUserActiveSchema.safeParse(input);
   if (!parsed.success) {

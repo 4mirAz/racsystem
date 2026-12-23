@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 export default async function ManageUsersPage({ searchParams }: PageProps<"/admin/users">) {
   // Semakan Admin di halaman juga, bukan hanya di layout (sama seperti /admin/resources)
   const user = await requireUser();
-  if (user.role !== "admin") return <NoAccess />;
+  // PRD v2.25: Urus Pengguna untuk Admin IT sahaja
+  if (user.role !== "it_admin") return <NoAccess />;
 
   const t = await getTranslations();
   const format = await getFormatter();

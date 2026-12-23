@@ -2,7 +2,6 @@ import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { LinkTabs } from "@/components/layout/link-tabs";
 import { PageHeader } from "@/components/layout/page-header";
 import { AvailabilityIndicator } from "@/components/resources/availability-indicator";
 import { DeleteResourceButton } from "@/components/resources/delete-resource-button";
@@ -25,19 +24,17 @@ import type { ResourceRef } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 import { NoAccess } from "@/components/layout/no-access";
+import { isAdminRole, managedResourceType } from "@/lib/constants";
 
 // UC08 + FR4.5 (PRD v2.6): Admin sahaja. Urus sumber dan lihat status semasa dalam satu halaman.
-export default async function ManageResourcesPage({
-  searchParams,
-}: PageProps<"/admin/resources">) {
+export default async function ManageResourcesPage() {
   // Semakan Admin di halaman juga: layout dan page dirender berasingan, jadi data
   // halaman tidak boleh dimuat untuk Staff walaupun layout papar Tiada akses (FR1.6, FR10.4).
   const user = await requireUser();
-  if (user.role !== "admin") return <NoAccess />;
+  if (!isAdminRole(user.role)) return <NoAccess />;
   const t = await getTranslations();
-  const params = await searchParams;
-  const tabParam = Array.isArray(params.tab) ? params.tab[0] : params.tab;
-  const tab = tabParam === "equipment" ? "equipment" : "rooms";
+  // PRD v2.25: Admin Bilik hanya tab Bilik, Admin IT hanya tab Peralatan
+  const tab = managedResourceType(user.role) === "equipment" ? "equipment" : "rooms";
   const now = new Date();
   const today = toLocalDate(now);
   const { rooms, equipments } = await listCatalog(now, {
@@ -48,7 +45,11 @@ export default async function ManageResourcesPage({
     <div className="flex flex-col gap-4">
       <PageHeader
         title={t("nav.manageResources")}
-        description={t("manageResources.description")}
+        description={
+          tab === "rooms"
+            ? t("manageResources.descriptionRooms")
+            : t("manageResources.descriptionEquipment")
+        }
         actions={
           tab === "rooms" ? (
             <ResourceFormDialog type="room" resource={null} />
@@ -56,23 +57,6 @@ export default async function ManageResourcesPage({
             <ResourceFormDialog type="equipment" resource={null} />
           )
         }
-      />
-      <LinkTabs
-        label={t("nav.manageResources")}
-        tabs={[
-          {
-            href: "/admin/resources",
-            label: t("calendar.rooms"),
-            isActive: tab === "rooms",
-            count: rooms.length,
-          },
-          {
-            href: "/admin/resources?tab=equipment",
-            label: t("calendar.equipment"),
-            isActive: tab === "equipment",
-            count: equipments.length,
-          },
-        ]}
       />
 
       <div className="rounded-xl border border-border bg-surface">

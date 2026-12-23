@@ -94,7 +94,7 @@ Jangan cipta folder pages/. Guna App Router sahaja.
 | Laluan | Siapa | Nota |
 | --- | --- | --- |
 | /login | Public | Satu butang Sign in with RAC email sahaja |
-| /calendar | Staff, Admin | Staff nampak Reserved untuk orang lain. Admin nampak semua |
+| /calendar | Staff, Admin Bilik, Admin IT | Staff nampak Reserved untuk orang lain. Kedua-dua Admin nampak semua |
 | /bookings | Staff | Tempahan sendiri sahaja |
 | /bookings/new | Staff | Pilih jenis tempahan: bilik atau peralatan sahaja |
 | /bookings/new/room/[roomId] | Staff | Pilih tarikh dan slot bilik, peralatan sebagai add-on |
@@ -104,10 +104,10 @@ Jangan cipta folder pages/. Guna App Router sahaja.
 | /waiting-list | Staff | Senarai sendiri |
 | /notifications | Staff, Admin | Senarai sendiri |
 | /profile | Staff, Admin | Edit profil sendiri |
-| /admin/approvals | Admin sahaja | Satu senarai Perlu Tindakan (?type=approval / cancellation / return) |
-| /admin/resources | Admin sahaja | Urus bilik dan equipment, dengan status semasa (kosong / digunakan, baki unit) |
-| /admin/users | Admin sahaja | PRD v2.20: senarai pengguna, nyahaktif / aktif semula |
-| /admin/users/[id] | Admin sahaja | Maklumat akaun, sejarah tempahan dan log aktiviti pengguna |
+| /admin/approvals | Admin Bilik, Admin IT | Satu senarai Perlu Tindakan (?type=approval / cancellation / return). Ditapis ikut bahagian; pemulangan untuk Admin IT sahaja (v2.25) |
+| /admin/resources | Admin Bilik, Admin IT | Admin Bilik urus bilik, Admin IT urus equipment (v2.25), dengan status semasa (kosong / digunakan, baki unit) |
+| /admin/users | Admin IT sahaja (v2.25) | PRD v2.20: senarai pengguna, nyahaktif / aktif semula |
+| /admin/users/[id] | Admin IT sahaja (v2.25) | Maklumat akaun, sejarah tempahan dan log aktiviti pengguna |
 | /reports | Admin sahaja | Halaman utama Admin: ringkasan hari ini, laporan bulanan + export CSV |
 
 Semua laluan selain /login perlukan sesi. /admin/* dan /reports semak peranan admin di server, bukan di frontend sahaja. proxy.ts hanya segarkan sesi. Semakan sebenar dalam layout Server Component dan dalam setiap Server Action.
@@ -131,7 +131,7 @@ Admin tidak buat tempahan dari kalendar. Admin tidak ada laluan /bookings/new.
 
 Tiada pengesahan emel dan tiada kelulusan akaun semasa daftar. Tiada tukar kata laluan dari halaman Profil. Tiada akaun demo hardcode. Tiada kelulusan akaun pending atau suspended.
 
-Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Laluan /admin/users (PRD v2.20, FR13) hanya untuk nyahaktif, aktif semula dan sejarah pengguna; tiada ubah peranan. getCurrentUser dan completeSignIn anggap akaun is_active = false sebagai tiada sesi; trigger rac_block_inactive_user sekat tempahan dan waiting list di database.
+Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Peranan (PRD v2.25): staff, room_admin (Admin Bilik) dan it_admin (Admin IT); is_admin() benar untuk kedua-dua Admin, is_room_admin() dan is_it_admin() untuk tindakan ikut bahagian. Laluan /admin/users (PRD v2.20, FR13) untuk Admin IT sahaja, hanya untuk nyahaktif, aktif semula dan sejarah pengguna; tiada ubah peranan. getCurrentUser dan completeSignIn anggap akaun is_active = false sebagai tiada sesi; trigger rac_block_inactive_user sekat tempahan dan waiting list di database.
 
 ## 7. Aliran Data
 
@@ -221,7 +221,7 @@ Sebelum kata siap, uji:
 4. Reject tanpa sebab ditolak.
 5. Waiting list FIFO, 2 jam claim, orang seterusnya dimaklumkan.
 6. Cancel lebih 2 jam terus, kurang 2 jam perlu mohon dan Admin sahkan.
-7. Hanya Admin boleh Confirm Return.
+7. Hanya Admin IT boleh Confirm Return (PRD v2.25).
 8. Resource bukan active tidak boleh ditempah walaupun dipanggil terus dari Server Action.
 9. Hanya Admin boleh akses /reports dan export CSV.
 10. Toggle BM/EN dan Dark Mode berfungsi di semua halaman utama.

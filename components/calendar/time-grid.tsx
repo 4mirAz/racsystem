@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { TIME_STEP_MINUTES, type Role } from "@/lib/constants";
+import { isAdminRole, type Role, TIME_STEP_MINUTES } from "@/lib/constants";
 import {
   type CalendarScope,
   calendarHref,
@@ -307,7 +307,7 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
                   {event.quantity !== null && ` · ${t("calendar.units", { count: event.quantity })}`}
                 </span>
               )}
-              {viewerRole === "admin" && event.details && heightPx >= 100 && (
+              {isAdminRole(viewerRole) && event.details && heightPx >= 100 && (
                 <span className="truncate text-xs text-muted-foreground">{event.details.requesterName}</span>
               )}
             </PopoverTrigger>

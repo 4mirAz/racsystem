@@ -17,7 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { calendarHref, DEFAULT_CALENDAR_VIEW } from "@/lib/calendar-view";
-import { ROOM_PAX_OPTIONS } from "@/lib/constants";
+import { isAdminRole, ROOM_PAX_OPTIONS } from "@/lib/constants";
 import { listCatalog } from "@/lib/data/resources";
 import { toLocalDate } from "@/lib/datetime";
 import { requireUser } from "@/lib/session";
@@ -46,7 +46,7 @@ export default async function ResourcesPage({
   searchParams,
 }: PageProps<"/resources">) {
   const user = await requireUser();
-  if (user.role === "admin") redirect("/admin/resources");
+  if (isAdminRole(user.role)) redirect("/admin/resources");
   const t = await getTranslations();
   const params = await searchParams;
   const typeParam = Array.isArray(params.type) ? params.type[0] : params.type;
