@@ -1,18 +1,23 @@
 import "server-only";
 
 import { toLocalDate } from "@/lib/datetime";
+import type { ResourceType } from "@/lib/types";
 
 import { isActiveBooking } from "./bookings";
 import { loadSnapshot } from "./snapshot";
 import { countActiveWaitingList } from "./waiting-list";
 
-// FR11.2: ringkasan hari ini untuk halaman Laporan
-export async function getAdminDashboard(now: Date) {
+// FR11.2: ringkasan hari ini untuk halaman Laporan. Laporan digabung untuk kedua-dua Admin, tetapi
+// Approval queue hanya kira bahagian Admin itu supaya sama dengan /admin/approvals (PRD v2.25).
+export async function getAdminDashboard(now: Date, managedType: ResourceType | null) {
   const { reservations, sections, rooms, equipments } = await loadSnapshot();
   const today = toLocalDate(now);
   const pendingIds = new Set(
     sections
-      .filter((section) => section.status === "pending")
+      .filter(
+        (section) =>
+          section.status === "pending" && section.section_type === managedType,
+      )
       .map((section) => section.reservation_id),
   );
 

@@ -45,7 +45,7 @@ import {
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 import { NoAccess } from "@/components/layout/no-access";
-import { isAdminRole } from "@/lib/constants";
+import { isAdminRole, managedResourceType } from "@/lib/constants";
 
 const MONTH_OPTIONS = 12;
 const YEAR_OPTIONS = 3; // tahun semasa dan 2 tahun sebelumnya
@@ -105,7 +105,7 @@ export default async function ReportsPage({
 
   const [report, today] = await Promise.all([
     getUsageReport({ period, resource }),
-    getAdminDashboard(now),
+    getAdminDashboard(now, managedResourceType(user.role)),
   ]);
 
   const monthLabel = (value: string) => {
