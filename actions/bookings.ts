@@ -15,6 +15,7 @@ import {
   checkBookingRules,
   reservationReasonSchema,
 } from "@/lib/validations";
+import { scheduleEmailFlush } from "@/lib/email/outbox";
 
 // FR3: hantar tempahan. Semak sesi, peranan dan Zod di sini, kemudian create_reservations buat semakan muktamad
 // (BR2 hingga BR6) dan cipta tempahan, bahagian kelulusan, log aktiviti dan notifikasi dalam satu transaction.
@@ -86,6 +87,7 @@ async function createReservations(
     return { ok: false, errorKey: rpcErrorKey(error.message) };
   }
 
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   // Tempahan sudah dicipta; jika bentuk pulangan tidak dijangka, dialog tunjuk mesej tanpa nombor rujukan
   const created = createdReservationsSchema.safeParse(data);
@@ -105,6 +107,7 @@ export async function cancelBooking(input: unknown): Promise<ActionResult> {
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message) };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
@@ -123,6 +126,7 @@ export async function requestCancellation(input: unknown): Promise<ActionResult>
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message, "bookingDetail.errors.reasonRequired") };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }

@@ -146,6 +146,32 @@ export const registerSchema = z
   });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
+// FR1.9 (PRD v2.23): lupa kata laluan dan tetapkan kata laluan baharu
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).refine(isRacEmail),
+});
+export const RESET_PASSWORD_ERROR_KEYS = [
+  "passwordShort",
+  "passwordLong",
+  "passwordMismatch",
+  "samePassword",
+  "expired",
+  "failed",
+] as const;
+export type ResetPasswordErrorKey = (typeof RESET_PASSWORD_ERROR_KEYS)[number];
+export function isResetPasswordErrorKey(value: unknown): value is ResetPasswordErrorKey {
+  return RESET_PASSWORD_ERROR_KEYS.some((key) => key === value);
+}
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(PASSWORD_MIN_LENGTH, "passwordShort").max(72, "passwordLong"),
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "passwordMismatch",
+    path: ["confirmPassword"],
+  });
+
 export const profileUpdateSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   department: z.string().trim().max(100),

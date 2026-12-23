@@ -7,6 +7,7 @@ import { rpcErrorKey } from "@/lib/rpc-errors";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { confirmReturnSchema, decideSectionSchema, reservationReasonSchema } from "@/lib/validations";
+import { scheduleEmailFlush } from "@/lib/email/outbox";
 
 // UC09: tindakan Admin. Setiap action semak sesi, peranan dan Zod di sini; fungsi database
 // semak semula peranan, kemas kini dalam satu transaction, tulis activity log dan cipta notifikasi.
@@ -35,6 +36,7 @@ export async function decideSection(input: unknown): Promise<ActionResult> {
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message, "approvals.errors.reasonRequired") };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
@@ -51,6 +53,7 @@ export async function adminCancel(input: unknown): Promise<ActionResult> {
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message) };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
@@ -64,6 +67,7 @@ export async function confirmReturn(input: unknown): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("confirm_return", { p_item_id: parsed.data.itemId });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message) };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }

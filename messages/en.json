@@ -48,15 +48,10 @@
     "emailPlaceholder": "name@rac.gov.my",
     "passwordLabel": "Password",
     "errorCredentialsTitle": "Wrong email or password",
-    "errorCredentials": "Check your email and password, then try again. If you forgot your password, contact the system administrator.",
+    "errorCredentials": "Check your email and password, then try again. If you forgot your password, choose Forgot password.",
     "forgotPassword": "Forgot password?",
     "forgotTitle": "Forgot password",
-    "forgotHelp": "Passwords are managed by the system administrator. This system does not send password reset emails.",
-    "forgotStepsTitle": "How to get a new password",
-    "forgotStep1": "Contact the system administrator in your division.",
-    "forgotStep2": "Give them your @rac.gov.my email. Do not share your old password.",
-    "forgotStep3": "The administrator will set a new password and give it to you.",
-    "forgotStep4": "Sign in with the new password.",
+    "forgotHelp": "Enter your @rac.gov.my email. We will email you a link to set a new password.",
     "backToLogin": "Back to Sign In",
     "demoTitle": "Demo accounts",
     "demoHelp": "Click an account to fill in the email and password, then press Sign in.",
@@ -71,7 +66,18 @@
     "showPassword": "Show",
     "hidePassword": "Hide",
     "showPasswordLabel": "Show password",
-    "hidePasswordLabel": "Hide password"
+    "hidePasswordLabel": "Hide password",
+    "forgotSubmit": "Send reset link",
+    "forgotSending": "Sending…",
+    "forgotInvalid": "Enter a valid @rac.gov.my email.",
+    "forgotSentTitle": "Check your email",
+    "forgotSent": "If an active account uses {email}, a reset link has been sent. The link works once and expires in 1 hour.",
+    "forgotUnavailableTitle": "Reset email not available",
+    "forgotUnavailable": "Password reset by email is not available right now. Contact the system administrator.",
+    "forgotLinkErrorTitle": "Link expired or invalid",
+    "forgotLinkError": "This reset link has expired or was already used. Request a new link below.",
+    "resetSuccessTitle": "Password updated",
+    "resetSuccess": "Sign in with your new password."
   },
   "register": {
     "title": "Register",
@@ -328,6 +334,7 @@
     "sectionRoom": "Room Section",
     "sectionEquipment": "Equipment Section",
     "decidedBy": "Decided by {name}, {date}",
+    "decidedOn": "Decided on {date}",
     "awaitingDecision": "Waiting for Admin decision",
     "rejectionReason": "Rejection reason",
     "returnPending": "Not returned",
@@ -662,5 +669,40 @@
     "property_unit": "Property Unit PO",
     "development_unit": "Development Unit PO",
     "meeting_secretariat": "Meeting Secretariat"
+  },
+  "resetPassword": {
+    "title": "Set a new password",
+    "help": "Choose a new password for {email}.",
+    "password": "New password",
+    "passwordHint": "At least {min} characters.",
+    "confirmPassword": "Confirm new password",
+    "submit": "Save new password",
+    "saving": "Saving…",
+    "errorTitle": "Password not updated",
+    "requestNew": "Request a new link",
+    "errors": {
+      "passwordShort": "Password must be at least {min} characters.",
+      "passwordLong": "Password must be 72 characters or fewer.",
+      "passwordMismatch": "The passwords do not match.",
+      "samePassword": "The new password must be different from your current password.",
+      "expired": "This reset link has expired. Request a new link.",
+      "failed": "The password could not be updated. Try again."
+    }
+  },
+  "email": {
+    "brand": "RAC Shared Resource Reservation",
+    "notification": {
+      "action": "Open in system",
+      "footer": "This email is a copy of a notification in the RAC Shared Resource Reservation System. Please do not reply."
+    },
+    "reset": {
+      "subject": "Reset your password",
+      "heading": "Reset your password",
+      "body": "We received a request to reset the password for {email}.",
+      "expiry": "The link below works once and expires in 1 hour.",
+      "ignore": "If you did not make this request, ignore this email. Your password will not change.",
+      "action": "Set new password",
+      "footer": "This email was sent by the RAC Shared Resource Reservation System. Please do not reply."
+    }
   }
 }

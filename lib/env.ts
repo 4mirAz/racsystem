@@ -20,3 +20,13 @@ function requireValue(name: string, value: string | undefined): string {
   }
   return value;
 }
+
+// Asas URL untuk pautan dalam emel (PRD v2.23). Production Vercel guna domain production sebenar,
+// bukan header Host permintaan, supaya pautan reset tidak boleh dipalsukan.
+export function getSiteUrl(): string {
+  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (process.env.VERCEL_ENV === "production" && productionHost) {
+    return `https://${productionHost}`;
+  }
+  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+}

@@ -48,15 +48,10 @@
     "emailPlaceholder": "nama@rac.gov.my",
     "passwordLabel": "Kata laluan",
     "errorCredentialsTitle": "Emel atau kata laluan salah",
-    "errorCredentials": "Semak emel dan kata laluan, kemudian cuba lagi. Jika terlupa kata laluan, hubungi pentadbir sistem.",
+    "errorCredentials": "Semak emel dan kata laluan, kemudian cuba lagi. Jika terlupa kata laluan, pilih Lupa kata laluan.",
     "forgotPassword": "Lupa kata laluan?",
     "forgotTitle": "Lupa kata laluan",
-    "forgotHelp": "Kata laluan diurus oleh pentadbir sistem. Sistem ini tidak menghantar emel untuk set semula kata laluan.",
-    "forgotStepsTitle": "Cara dapatkan kata laluan baharu",
-    "forgotStep1": "Hubungi pentadbir sistem di bahagian anda.",
-    "forgotStep2": "Berikan emel @rac.gov.my anda. Jangan kongsi kata laluan lama.",
-    "forgotStep3": "Pentadbir akan tetapkan kata laluan baharu dan memberikannya kepada anda.",
-    "forgotStep4": "Log masuk dengan kata laluan baharu itu.",
+    "forgotHelp": "Masukkan emel @rac.gov.my anda. Kami akan hantar pautan melalui emel untuk tetapkan kata laluan baharu.",
     "backToLogin": "Kembali ke Log Masuk",
     "demoTitle": "Akaun demo",
     "demoHelp": "Klik satu akaun untuk isi emel dan kata laluan, kemudian tekan Log masuk.",
@@ -71,7 +66,18 @@
     "showPassword": "Tunjuk",
     "hidePassword": "Sembunyi",
     "showPasswordLabel": "Tunjukkan kata laluan",
-    "hidePasswordLabel": "Sembunyikan kata laluan"
+    "hidePasswordLabel": "Sembunyikan kata laluan",
+    "forgotSubmit": "Hantar pautan reset",
+    "forgotSending": "Menghantar…",
+    "forgotInvalid": "Masukkan emel @rac.gov.my yang sah.",
+    "forgotSentTitle": "Semak emel anda",
+    "forgotSent": "Jika akaun aktif menggunakan {email}, pautan reset telah dihantar. Pautan boleh diguna sekali dan luput dalam 1 jam.",
+    "forgotUnavailableTitle": "Emel reset tidak tersedia",
+    "forgotUnavailable": "Reset kata laluan melalui emel tidak tersedia buat masa ini. Hubungi pentadbir sistem.",
+    "forgotLinkErrorTitle": "Pautan luput atau tidak sah",
+    "forgotLinkError": "Pautan reset ini sudah luput atau sudah digunakan. Minta pautan baharu di bawah.",
+    "resetSuccessTitle": "Kata laluan dikemas kini",
+    "resetSuccess": "Log masuk dengan kata laluan baharu anda."
   },
   "register": {
     "title": "Daftar Akaun",
@@ -328,6 +334,7 @@
     "sectionRoom": "Bahagian Bilik",
     "sectionEquipment": "Bahagian Peralatan",
     "decidedBy": "Diputuskan oleh {name}, {date}",
+    "decidedOn": "Diputuskan pada {date}",
     "awaitingDecision": "Menunggu keputusan Pentadbir",
     "rejectionReason": "Sebab ditolak",
     "returnPending": "Belum dipulangkan",
@@ -662,5 +669,40 @@
     "property_unit": "PO Unit Hartanah",
     "development_unit": "PO Unit Pembangunan",
     "meeting_secretariat": "Urus Setia Mesyuarat"
+  },
+  "resetPassword": {
+    "title": "Tetapkan kata laluan baharu",
+    "help": "Pilih kata laluan baharu untuk {email}.",
+    "password": "Kata laluan baharu",
+    "passwordHint": "Sekurang-kurangnya {min} aksara.",
+    "confirmPassword": "Sahkan kata laluan baharu",
+    "submit": "Simpan kata laluan baharu",
+    "saving": "Menyimpan…",
+    "errorTitle": "Kata laluan tidak dikemas kini",
+    "requestNew": "Minta pautan baharu",
+    "errors": {
+      "passwordShort": "Kata laluan mesti sekurang-kurangnya {min} aksara.",
+      "passwordLong": "Kata laluan mesti tidak melebihi 72 aksara.",
+      "passwordMismatch": "Kata laluan tidak sepadan.",
+      "samePassword": "Kata laluan baharu mesti berbeza daripada kata laluan semasa.",
+      "expired": "Pautan reset ini sudah luput. Minta pautan baharu.",
+      "failed": "Kata laluan tidak dapat dikemas kini. Cuba lagi."
+    }
+  },
+  "email": {
+    "brand": "Tempahan Sumber Kongsi RAC",
+    "notification": {
+      "action": "Buka dalam sistem",
+      "footer": "Emel ini salinan notifikasi dalam Sistem Tempahan Sumber Kongsi RAC. Jangan balas emel ini."
+    },
+    "reset": {
+      "subject": "Set semula kata laluan",
+      "heading": "Set semula kata laluan anda",
+      "body": "Kami terima permintaan untuk set semula kata laluan bagi {email}.",
+      "expiry": "Pautan di bawah boleh diguna sekali dan luput dalam 1 jam.",
+      "ignore": "Jika anda tidak membuat permintaan ini, abaikan emel ini. Kata laluan anda tidak berubah.",
+      "action": "Tetapkan kata laluan baharu",
+      "footer": "Emel ini dihantar oleh Sistem Tempahan Sumber Kongsi RAC. Jangan balas emel ini."
+    }
   }
 }

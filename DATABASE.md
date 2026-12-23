@@ -15,7 +15,7 @@ Database: Supabase Postgres. Semua masa simpan sebagai timestamptz UTC.
 | approval_sections | Bahagian kelulusan bilik dan equipment |
 | reservation_items | Butiran resource dalam tempahan + status pulangan |
 | waiting_list | Senarai menunggu FIFO |
-| notifications | Notifikasi dalam sistem sahaja |
+| notifications | Notifikasi dalam sistem, salinan ke emel (PRD v2.23) |
 | activity_logs | Log aktiviti ringkas |
 
 Tiada table users tambahan. Tiada table untuk kelulusan akaun. Tiada table untuk peranan it_admin.
@@ -203,7 +203,7 @@ Kedudukan queue dikira ikut created_at dalam kumpulan resource + slot yang sama.
 
 ## 9. notifications
 
-Dalam sistem sahaja. Tiada emel.
+Notifikasi dalam sistem. Setiap baris juga dihantar ke emel penerima oleh server (outbox, PRD v2.23, migration 20261223000100_email_outbox.sql).
 
 | Lajur | Jenis | Peraturan |
 | --- | --- | --- |
@@ -218,6 +218,11 @@ Dalam sistem sahaja. Tiada emel.
 | message_en | text not null | |
 | is_read | boolean not null default false | |
 | created_at | timestamptz default now() | |
+| emailed_at | timestamptz nullable | Masa emel berjaya dihantar. Null = belum (v2.23) |
+| email_claimed_at | timestamptz nullable | Pegangan semasa menghantar, tamat selepas 5 minit (v2.23) |
+| email_attempts | int not null default 0 | Cubaan hantar, berhenti selepas 3 (v2.23) |
+
+Fungsi claim_email_outbox(p_limit) (security definer, service_role sahaja): ambil notifikasi 24 jam terakhir yang belum diemel, belum dipegang dan cubaan kurang 3, dengan `for update skip locked` supaya emel tidak dihantar dua kali.
 
 6 jenis sahaja:
 

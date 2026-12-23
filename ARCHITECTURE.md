@@ -114,7 +114,7 @@ Semua laluan selain /login perlukan sesi. /admin/* dan /reports semak peranan ad
 
 Admin tidak buat tempahan dari kalendar. Admin tidak ada laluan /bookings/new.
 
-## 6. Aliran Auth (PRD v2.16, v2.19)
+## 6. Aliran Auth (PRD v2.16, v2.19, v2.23)
 
 1. Staff daftar di /register (FR1.8). Server Action signUp validasi Zod (emel @rac.gov.my, kata laluan 8 hingga 72 aksara), kemudian supabase.auth.signUp dengan full_name dalam metadata. Confirm email dimatikan, jadi sesi terus dipulangkan dan pengguna dibawa ke /calendar. Pentadbir sistem juga boleh cipta akaun di Supabase Dashboard.
 2. Pengguna isi emel dan kata laluan di /login. Server Action signIn semak emel @rac.gov.my, kemudian supabase.auth.signInWithPassword.
@@ -127,7 +127,9 @@ Admin tidak buat tempahan dari kalendar. Admin tidak ada laluan /bookings/new.
 9. proxy.ts segarkan sesi Supabase pada setiap request. Ia tidak buat semakan peranan.
 10. Lapisan tambahan: Auth Hook Before User Created (public.hook_restrict_rac_domain) tolak akaun bukan @rac.gov.my sebelum dicipta. Semakan di langkah 4 kekal walaupun hook tidak diaktifkan.
 
-Tiada pengesahan emel dan tiada kelulusan akaun semasa daftar. Tiada lupa kata laluan dan tiada tukar kata laluan dalam sistem (Admin set semula di Supabase Dashboard). Tiada akaun demo hardcode. Tiada kelulusan akaun pending atau suspended.
+11. Lupa kata laluan (PRD v2.23, FR1.9): Server Action requestPasswordReset (actions/password-reset.ts) cari profil aktif, jana pautan pemulihan dengan auth.admin.generateLink (service role, server sahaja) dan hantar emel melalui lib/email. Pautan menuju /auth/confirm?token_hash=...&type=recovery, route handler panggil verifyOtp (cookie sesi diset) dan bawa ke /reset-password. Server Action updatePassword panggil auth.updateUser, kemudian signOut dan redirect ke /login?reset=success.
+
+Tiada pengesahan emel dan tiada kelulusan akaun semasa daftar. Tiada tukar kata laluan dari halaman Profil. Tiada akaun demo hardcode. Tiada kelulusan akaun pending atau suspended.
 
 Peranan Admin ditetapkan oleh pentadbir sistem terus dalam database. Laluan /admin/users (PRD v2.20, FR13) hanya untuk nyahaktif, aktif semula dan sejarah pengguna; tiada ubah peranan. getCurrentUser dan completeSignIn anggap akaun is_active = false sebagai tiada sesi; trigger rac_block_inactive_user sekat tempahan dan waiting list di database.
 
@@ -173,7 +175,7 @@ Waiting list FIFO ikut created_at. Bila slot kosong sebab batal atau tolak, entr
 
 Tamat tempoh diproses secara malas: bila halaman waiting list dibuka atau bila slot baru kosong, semak entri notified yang sudah lepas expires_at, tandakan expired, dan maklumkan orang seterusnya. Boleh tambah cron ringan jika perlu, tetapi jangan cron berat.
 
-Notifikasi 6 jenis sahaja. Lihat API_CONTRACT.md. Semua dalam sistem. Jangan tambah servis emel.
+Notifikasi 6 jenis sahaja, dicipta oleh fungsi SQL. Salinan emel (PRD v2.23) guna corak outbox: selepas setiap Server Action yang mengubah tempahan dan selepas run_maintenance, server jadualkan flushEmailOutbox() dengan after() (lib/email/outbox.ts). Fungsi claim_email_outbox ambil baris belum diemel dengan `for update skip locked`, server hantar melalui Gmail SMTP (nodemailer, lib/email/mailer.ts) dan tanda emailed_at. Gagal = pegangan dilepaskan dan dicuba semula pada flush seterusnya (maks 3). Tanpa SMTP_USER dan SMTP_PASS, emel dilangkau dan sistem berjalan seperti biasa. EMAIL_TEST_INBOX hala semua emel ke satu peti ujian.
 
 ## 11. Dwibahasa dan Tema
 

@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -21,14 +21,14 @@ function isErrorKey(value: unknown): value is keyof typeof ERROR_KEYS {
   return typeof value === "string" && value in ERROR_KEYS;
 }
 
-// FR1.1 (PRD v2.19): emel dan kata laluan, dengan pautan ke /register (FR1.8). Lupa kata laluan: halaman arahan sahaja.
+// FR1.1 (PRD v2.19): emel dan kata laluan, dengan pautan ke /register (FR1.8). Lupa kata laluan: reset melalui emel (FR1.9, v2.23).
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const user = await getCurrentUser();
   if (user) {
     redirect(homePathFor(user.role));
   }
 
-  const { error } = await searchParams;
+  const { error, reset } = await searchParams;
   const t = await getTranslations();
   // FR1.3: emel bukan @rac.gov.my ditolak oleh signIn dan dipapar di sini
   const errorKeys = isErrorKey(error) ? ERROR_KEYS[error] : null;
@@ -37,6 +37,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <AuthShell>
       <h1 className="text-3xl font-bold tracking-tight">{t("login.title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("login.help")}</p>
+
+      {reset === "success" && !errorKeys && (
+        <Alert className="mt-6" role="status">
+          <CircleCheck aria-hidden />
+          <AlertTitle>{t("login.resetSuccessTitle")}</AlertTitle>
+          <AlertDescription>{t("login.resetSuccess")}</AlertDescription>
+        </Alert>
+      )}
 
       {errorKeys && (
         <Alert variant="destructive" className="mt-6" role="alert">

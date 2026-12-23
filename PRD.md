@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.22 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.21)
+Versi PRD: 2.23 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.22)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -62,6 +62,8 @@ Perubahan v2.20 (14 Disember 2026, disahkan pemilik projek): modul Urus Pengguna
 
 Perubahan v2.21 (14 Disember 2026, disahkan pemilik projek): menu "Reports / Laporan" dinamakan "Dashboard" (menu dan tajuk halaman; laluan /reports kekal). Export Report (PDF) ditambah selain CSV (FR10.5): butang buka dialog cetak pelayar (Simpan sebagai PDF) dengan susun atur cetakan khas. Tiada library PDF di server. Menggantikan "Hanya CSV, tiada PDF" dalam FR10.3.
 
+Perubahan v2.23 (23 Disember 2026, disahkan pemilik projek berdasarkan maklum balas F2 dan F3 iterasi pertama Chapter 4): (1) Reset kata laluan sendiri melalui emel (FR1.9). /forgot-password ada borang emel @rac.gov.my. Server hantar emel berisi pautan reset sekali guna yang luput dalam 1 jam; pautan buka /reset-password untuk tetapkan kata laluan baharu (8 hingga 72 aksara). Mesej sama dipapar sama ada akaun wujud atau tidak, akaun tidak aktif tidak dihantar emel, dan permintaan dihadkan sekali seminit bagi setiap akaun. Tiada tukar kata laluan dari halaman Profil. (2) Notifikasi emel (FR7.1): setiap satu daripada 6 jenis notifikasi dalam sistem juga dihantar ke emel penerima dalam bahasa pilihannya, dengan pautan ke halaman berkaitan. Notifikasi dalam sistem kekal sumber utama; emel hanya salinan. Emel dihantar oleh server melalui Gmail SMTP (App Password dalam .env.local dan Vercel, bukan dalam kod). Untuk ujian dan demo, pemboleh ubah EMAIL_TEST_INBOX hala semua emel ke satu peti ujian kerana akaun demo bukan peti emel sebenar. WhatsApp dan SMS kekal di luar skop. Menggantikan "tiada emel reset dan tiada reset sendiri" (v2.17, FR1.1) dan "Notifikasi dalam sistem sahaja, tiada emel" (FR7.1).
+
 Perubahan v2.22 (16 Disember 2026, disahkan pemilik projek): waktu kalendar dan tempahan dihadkan kepada 08:00 hingga 17:00 (waktu pejabat). Grid Day / Week, pemilih slot bilik dan borang equipment hanya tawar masa dalam julat ini. Server tolak tempahan yang mula sebelum 08:00 atau tamat selepas 17:00. Menggantikan 07:00 hingga 21:00 dalam FR6.1.
 
 ## 1. Latar Belakang dan Masalah
@@ -91,16 +93,17 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 - Admin lulus / tolak bahagian bilik dan bahagian equipment secara berasingan
 - Waiting list (FIFO) + notifikasi bila slot kosong
 - Cancel, Mohon Batal (kurang 2 jam), Pemulangan equipment (disahkan Admin), Laporan asas + export CSV dan PDF (v2.21)
-- Notifikasi dalam sistem sahaja
+- Notifikasi dalam sistem, dengan salinan ke emel penerima (v2.23)
+- Reset kata laluan sendiri melalui emel (v2.23)
 - Dwibahasa BM / EN dengan toggle, Dark Mode
 - Ringkasan hari ini dalam Laporan (Admin), carian dan tapis tempahan, gambar sumber (pilihan), log aktiviti untuk audit
 - Urus Pengguna (Admin): nyahaktif kakitangan yang berhenti, aktif semula, sejarah tempahan dan log aktiviti setiap pengguna (v2.20)
 - Responsive mobile + desktop
 
 ### Luar Skop (Jangan Buat)
-- Kelulusan / pengaktifan akaun semasa daftar, pengesahan emel, padam akaun atau ubah peranan dari UI, reset kata laluan sendiri atau melalui emel
+- Kelulusan / pengaktifan akaun semasa daftar, pengesahan emel, padam akaun atau ubah peranan dari UI, tukar kata laluan dari halaman Profil
 - Peranan IT Admin
-- Notifikasi emel, WhatsApp, SMS
+- Notifikasi WhatsApp, SMS
 - Hantar semula bahagian yang ditolak (Staff buat tempahan baharu)
 - Bayaran, denda, invoicing
 - Integrasi Google Calendar, Outlook
@@ -185,13 +188,14 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 | UC11 | Manage Users (v2.20) | Admin |
 
 ### FR1 - Login (UC01)
-- FR1.1 Halaman /login ada borang emel dan kata laluan, dan pautan "Daftar akaun" ke /register (v2.19). Pautan "Lupa kata laluan?" buka /forgot-password yang hanya beri arahan hubungi pentadbir sistem; tiada emel reset dan tiada reset sendiri (v2.17).
+- FR1.1 Halaman /login ada borang emel dan kata laluan, dan pautan "Daftar akaun" ke /register (v2.19). Pautan "Lupa kata laluan?" buka /forgot-password untuk reset kata laluan melalui emel (FR1.9, v2.23).
 - FR1.2 Supabase Auth sahkan emel dan kata laluan. Akaun dicipta melalui /register (FR1.8) atau oleh pentadbir sistem di Supabase Dashboard (v2.19).
 - FR1.3 Sistem semak emel berakhir @rac.gov.my. Jika tidak, tunjuk ralat dan tamatkan sesi.
 - FR1.4 Pada log masuk pertama, trigger handle_new_user cipta profil dengan peranan staff.
 - FR1.5 Redirect: Staff ke /calendar, Admin ke /reports.
 - FR1.6 Sign Out dari menu pengguna tamatkan sesi. Semua laluan selain /login perlukan sesi. /admin/* dan /reports perlukan peranan admin.
 - FR1.7 Peranan disimpan dalam table profiles, bukan dalam metadata Auth sahaja. RLS ikut peranan.
+- FR1.9 (v2.23) Reset kata laluan: /forgot-password terima emel @rac.gov.my (Zod di server) dan papar mesej yang sama sama ada akaun wujud atau tidak. Jika akaun wujud dan aktif, server jana pautan pemulihan sekali guna (Supabase Auth, luput 1 jam) dan hantar melalui emel; had sekali seminit bagi setiap akaun. Pautan buka /auth/confirm yang sahkan token dan bawa ke /reset-password. Halaman itu minta kata laluan baharu dan sahkan (8 hingga 72 aksara). Selepas berjaya, sesi ditamatkan dan pengguna log masuk semula di /login dengan mesej berjaya. Pautan luput atau tidak sah papar ralat dengan pautan minta semula.
 - FR1.8 (v2.19) Halaman /register: nama penuh (2 hingga 100 aksara), emel @rac.gov.my, bahagian / unit (pilihan), kata laluan (8 hingga 72 aksara) dan sahkan kata laluan. Semakan Zod di server; emel bukan @rac.gov.my ditolak sebelum hubungi Supabase. Emel yang sudah didaftar ditolak dengan mesej jelas. Selepas berjaya, profil Staff dicipta oleh handle_new_user dan pengguna terus dibawa ke /calendar. Tiada emel pengesahan dan tiada kelulusan akaun.
 
 ### FR2 - Manage Profile (UC02)
@@ -236,7 +240,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 - FR6.6 Mobile (360px) auto guna Day view, desktop guna Week.
 
 ### FR7 - View Notifications (UC07)
-- FR7.1 Notifikasi dalam sistem sahaja. Tiada emel, WhatsApp atau SMS.
+- FR7.1 Notifikasi dalam sistem, dan setiap notifikasi juga dihantar ke emel penerima dalam bahasa pilihannya dengan pautan ke halaman berkaitan (v2.23). Emel dihantar selepas tindakan selesai supaya tidak melambatkan sistem; kegagalan emel tidak membatalkan tindakan dan dicuba semula (paling banyak 3 kali, notifikasi 24 jam terakhir sahaja). Tiada WhatsApp atau SMS.
 - FR7.2 Enam jenis sahaja: booking_submitted, booking_approved, booking_rejected, booking_cancelled, cancel_request, waiting_list_available.
 - FR7.3 Senarai terbaru dahulu, belum dibaca diserlahkan. Loceng header tunjuk bilangan belum dibaca. Klik tandakan baca dan buka tempahan / waiting list berkaitan. Butang Mark all as read.
 - FR7.4 Gunakan Realtime Supabase hanya untuk notifikasi / status tempahan.
@@ -336,7 +340,8 @@ Tiada kitar status akaun pengguna.
 - Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
 - Hanya Admin boleh Confirm Return.
 - Resource bukan active tidak boleh ditempah (termasuk semakan di server).
-- 6 jenis notifikasi dalam sistem berfungsi, tiada emel dihantar.
+- 6 jenis notifikasi dalam sistem berfungsi, dan salinan emel diterima (atau di peti EMAIL_TEST_INBOX) (v2.23).
+- Lupa kata laluan: emel reset diterima, pautan tetapkan kata laluan baharu, pautan luput atau sudah diguna ditolak (v2.23).
 - Kalendar Week default, boleh tukar Day / Month.
 - Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.
 - Laporan, CSV dan PDF boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar (bukan nilai tetap 0), dan hanya Admin boleh akses.
@@ -353,7 +358,7 @@ Sistem mesti boleh ukur: masa nak siapkan satu tempahan, kadar double-booking se
 - Keputusan (v2.16): Log masuk emel dan kata laluan melalui Supabase Auth, menggantikan SSO Google Workspace (v2.11).
 - Risiko (v2.19): Tiada pengesahan emel, jadi seseorang boleh daftar dengan emel @rac.gov.my milik orang lain. Mitigasi: hanya domain @rac.gov.my diterima, peranan sentiasa staff, dan pentadbir sistem boleh padam akaun di Supabase Dashboard.
 - Risiko: Supabase Free Tier limit, mitigasi dengan query cekap dan gambar resource dimampat kurang 1MB.
-- Risiko: Tiada emel, jadi pengguna mesti buka sistem untuk lihat notifikasi. Mitigasi: loceng dengan badge belum dibaca yang jelas.
+- Risiko (v2.23): Had Gmail SMTP (lebih kurang 500 emel sehari) dan emel boleh masuk spam. Mitigasi: notifikasi dalam sistem kekal sumber utama, emel hanya salinan. App Password disimpan dalam pemboleh ubah persekitaran sahaja.
 
 ## 15. Nota Penjajaran
 

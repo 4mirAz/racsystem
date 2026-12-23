@@ -7,6 +7,7 @@ import { rpcErrorKey } from "@/lib/rpc-errors";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { setUserActiveSchema } from "@/lib/validations";
+import { scheduleEmailFlush } from "@/lib/email/outbox";
 
 // FR13.2 (PRD v2.20): Admin nyahaktif pengguna yang berhenti atau aktifkan semula.
 // Fungsi set_user_active semak peranan sekali lagi, batal tempahan akan datang, tamatkan
@@ -30,6 +31,7 @@ export async function setUserActive(input: unknown): Promise<ActionResult> {
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message, "users.errors.reasonRequired") };
 
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }

@@ -8,6 +8,7 @@ import { rpcErrorKey } from "@/lib/rpc-errors";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { waitingListActionSchema, waitingListJoinSchema } from "@/lib/validations";
+import { scheduleEmailFlush } from "@/lib/email/outbox";
 
 // UC07: waiting list (BR10). Giliran FIFO dan 2 jam claim diurus oleh fungsi database.
 
@@ -29,6 +30,7 @@ export async function joinWaitingList(input: unknown): Promise<ActionResult> {
     p_resources: resources,
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message) };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
@@ -46,6 +48,7 @@ export async function waitingListAction(input: unknown): Promise<ActionResult> {
     p_action: parsed.data.action,
   });
   if (error) return { ok: false, errorKey: rpcErrorKey(error.message) };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }

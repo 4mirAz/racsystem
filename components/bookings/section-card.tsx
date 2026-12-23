@@ -53,8 +53,11 @@ export async function SectionCard({ section, actions }: { section: BookingSectio
         )}
 
         <p className="text-xs text-muted-foreground">
-          {section.decidedAt && section.decidedByName
-            ? t("decidedBy", { name: section.decidedByName, date: dateTime(section.decidedAt) })
+          {/* Staff tidak boleh baca profil Admin (RLS), jadi nama mungkin tiada walaupun sudah diputuskan */}
+          {section.decidedAt
+            ? section.decidedByName
+              ? t("decidedBy", { name: section.decidedByName, date: dateTime(section.decidedAt) })
+              : t("decidedOn", { date: dateTime(section.decidedAt) })
             : t("awaitingDecision")}
         </p>
 

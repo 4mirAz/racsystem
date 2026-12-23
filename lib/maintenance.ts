@@ -1,5 +1,6 @@
 import "server-only";
 
+import { scheduleEmailFlush } from "@/lib/email/outbox";
 import { createClient } from "@/lib/supabase/server";
 
 // Proses malas tanpa cron (ARCHITECTURE Section 10): dipanggil di layout sebelum halaman dibaca.
@@ -20,4 +21,7 @@ export async function runMaintenance(): Promise<void> {
     globalState[STATE_KEY] = 0;
     console.error("run_maintenance failed", error.code);
   }
+  // PRD v2.23: hantar emel notifikasi dari maintenance (waiting list tamat dan seterusnya)
+  // dan emel yang tertinggal dari flush sebelum ini
+  scheduleEmailFlush();
 }

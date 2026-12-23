@@ -27,8 +27,8 @@ Jangan buat langsung, walaupun nampak logik:
 - Kelulusan akaun, status pending atau suspended untuk pengguna, pengesahan emel semasa daftar (halaman /register dibenarkan, PRD v2.19)
 - Ubah peranan atau padam akaun dari UI (/admin/users hanya untuk nyahaktif, aktif semula dan sejarah pengguna, PRD v2.20)
 - Peranan it_admin
-- Reset kata laluan sendiri atau melalui emel (halaman arahan /forgot-password dibenarkan, PRD v2.17), tukar kata laluan dalam sistem, akaun demo atau kata laluan hardcode dalam kod (senarai akaun demo dari DEMO_ACCOUNTS dibenarkan, PRD v2.18) (login emel + kata laluan dibenarkan mulai PRD v2.16)
-- Notifikasi emel, WhatsApp, SMS
+- Tukar kata laluan dari halaman Profil (reset kata laluan melalui emel di /forgot-password dibenarkan, PRD v2.23), akaun demo atau kata laluan hardcode dalam kod (senarai akaun demo dari DEMO_ACCOUNTS dibenarkan, PRD v2.18) (login emel + kata laluan dibenarkan mulai PRD v2.16)
+- Notifikasi WhatsApp, SMS (salinan notifikasi ke emel dibenarkan, PRD v2.23)
 - Hantar semula bahagian yang ditolak. Staff buat tempahan baharu.
 - Bayaran, denda, invoicing
 - Integrasi Google Calendar, Outlook
@@ -54,7 +54,7 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - Cancel lebih 2 jam terus. Kurang 2 jam mohon + sebab, Admin sahkan.
 - Hanya Admin boleh Confirm Return.
 - Resource bukan active tidak boleh ditempah, termasuk semakan di server.
-- 6 jenis notifikasi dalam sistem sahaja.
+- 6 jenis notifikasi dalam sistem, dengan salinan ke emel penerima (PRD v2.23). SMTP App Password hanya dalam pemboleh ubah persekitaran.
 - Kalendar Week default, boleh tukar Day dan Month.
 - Toggle BM/EN dan Dark Mode berfungsi di semua halaman utama.
 - Laporan, CSV dan PDF hanya Admin. Booking Conflict Rate dikira sebenar, bukan nilai tetap 0.
@@ -124,7 +124,8 @@ Semak semua ini ikut PRD Section 12:
 - [ ] Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
 - [ ] Hanya Admin boleh Confirm Return.
 - [ ] Resource bukan active tidak boleh ditempah termasuk semakan di server.
-- [ ] 6 jenis notifikasi dalam sistem berfungsi, tiada emel dihantar.
+- [ ] 6 jenis notifikasi dalam sistem berfungsi, salinan emel diterima (PRD v2.23).
+- [ ] Lupa kata laluan: emel reset diterima dan pautan sekali guna berfungsi (PRD v2.23).
 - [ ] Kalendar Week default, boleh tukar Day dan Month.
 - [ ] Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.
 - [ ] Laporan, CSV dan PDF boleh dieksport, nombor betul, Booking Conflict Rate dikira sebenar, hanya Admin boleh akses.

@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { type Locale, NOTIFICATION_TYPES, type NotificationType } from "@/lib/constants";
+import { type Locale, NOTIFICATION_TYPES, type NotificationType, type Role } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 import type { AppNotification, Profile } from "@/lib/types";
 
@@ -105,14 +105,14 @@ function toRow(notification: AppNotification, user: Profile, locale: Locale): No
     message: locale === "en" ? notification.message_en : notification.message_ms,
     isRead: notification.is_read,
     createdAt: new Date(notification.created_at).toISOString(),
-    href: notificationHref(notification, user),
+    href: notificationHref(notification.type, notification.reservation_id, user.role),
   };
 }
 
-// Klik notifikasi buka tempahan atau waiting list berkaitan (FR7.3)
-function notificationHref(notification: AppNotification, user: Profile): string {
-  if (notification.type === "waiting_list_available") return "/waiting-list";
-  if (user.role === "admin" && notification.type === "cancel_request") return "/admin/approvals?type=cancellation";
-  if (user.role === "admin" && notification.type === "booking_submitted") return "/admin/approvals";
-  return notification.reservation_id ? `/bookings/${notification.reservation_id}` : "/notifications";
+// Klik notifikasi (dan pautan dalam emel, PRD v2.23) buka tempahan atau waiting list berkaitan (FR7.3)
+export function notificationHref(type: NotificationType, reservationId: string | null, role: Role): string {
+  if (type === "waiting_list_available") return "/waiting-list";
+  if (role === "admin" && type === "cancel_request") return "/admin/approvals?type=cancellation";
+  if (role === "admin" && type === "booking_submitted") return "/admin/approvals";
+  return reservationId ? `/bookings/${reservationId}` : "/notifications";
 }
