@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   batchBookingRequestSchema,
+  bookingUpdateSchema,
   type BookingRequest,
   bookingRequestSchema,
   checkBookingRules,
@@ -129,4 +130,37 @@ export async function requestCancellation(input: unknown): Promise<ActionResult>
   scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
+}
+
+// FR3.10 (PRD v2.24): Staff ubah tempahan sendiri sebelum Admin membuat keputusan.
+// Peraturan sama seperti tempahan baharu (FR3.2), kemudian update_reservation semak semula syarat edit,
+// pertindihan (kecuali tempahan ini), cipta semula bahagian kelulusan, log dan notifikasi Admin.
+export async function updateBooking(input: unknown): Promise<ActionResult<{ reservationId: string }>> {
+  const user = await requireUser();
+  if (user.role !== "staff") return { ok: false, errorKey: "errors.noAccess" };
+  const parsed = bookingUpdateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errorKey: "errors.invalidInput" };
+
+  const { reservationId, ...request } = parsed.data;
+  const ruleError = checkBookingRules(request, new Date());
+  if (ruleError) return { ok: false, errorKey: `booking.errors.${ruleError.messageKey}` };
+  if (request.refreshmentProvider && !request.roomId) return { ok: false, errorKey: "errors.invalidInput" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_reservation", {
+    p_reservation_id: reservationId,
+    p_booking: {
+      title: request.title,
+      purpose: request.purpose,
+      refreshment_provider: request.roomId ? (request.refreshmentProvider ?? null) : null,
+      room_id: request.roomId,
+      equipment: request.equipment.map((line) => ({ equipment_id: line.equipmentId, quantity: line.quantity })),
+      start_at: localToInstant(request.date, request.startMinutes).toISOString(),
+      end_at: localToInstant(request.date, request.endMinutes).toISOString(),
+    },
+  });
+  if (error) return { ok: false, errorKey: rpcErrorKey(error.message) };
+  scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
+  revalidatePath("/", "layout");
+  return { ok: true, data: { reservationId } };
 }

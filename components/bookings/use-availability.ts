@@ -12,6 +12,7 @@ type AvailabilityQuery = {
   endMinutes: number;
   roomId: string | null;
   equipmentIds: string[];
+  excludeReservationId?: string | null; // FR3.10 (v2.24): mod edit
 };
 
 type AvailabilityByDate = Record<LocalDate, AvailabilityResult>;

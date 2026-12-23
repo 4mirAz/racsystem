@@ -54,7 +54,7 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - Cancel lebih 2 jam terus. Kurang 2 jam mohon + sebab, Admin sahkan.
 - Hanya Admin boleh Confirm Return.
 - Resource bukan active tidak boleh ditempah, termasuk semakan di server.
-- 6 jenis notifikasi dalam sistem, dengan salinan ke emel penerima (PRD v2.23). SMTP App Password hanya dalam pemboleh ubah persekitaran.
+- 7 jenis notifikasi dalam sistem (booking_updated ditambah PRD v2.24), dengan salinan ke emel penerima (PRD v2.23). SMTP App Password hanya dalam pemboleh ubah persekitaran.
 - Kalendar Week default, boleh tukar Day dan Month.
 - Toggle BM/EN dan Dark Mode berfungsi di semua halaman utama.
 - Laporan, CSV dan PDF hanya Admin. Booking Conflict Rate dikira sebenar, bukan nilai tetap 0.
@@ -124,7 +124,8 @@ Semak semua ini ikut PRD Section 12:
 - [ ] Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
 - [ ] Hanya Admin boleh Confirm Return.
 - [ ] Resource bukan active tidak boleh ditempah termasuk semakan di server.
-- [ ] 6 jenis notifikasi dalam sistem berfungsi, salinan emel diterima (PRD v2.23).
+- [ ] 7 jenis notifikasi dalam sistem berfungsi, salinan emel diterima (PRD v2.23, v2.24).
+- [ ] Staff boleh ubah tempahan pending sebelum keputusan Admin, semakan pertindihan di server (PRD v2.24).
 - [ ] Lupa kata laluan: emel reset diterima dan pautan sekali guna berfungsi (PRD v2.23).
 - [ ] Kalendar Week default, boleh tukar Day dan Month.
 - [ ] Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.

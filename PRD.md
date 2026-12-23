@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.23 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.22)
+Versi PRD: 2.24 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.23)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -61,6 +61,8 @@ Perubahan v2.19 (14 Disember 2026, disahkan pemilik projek): pendaftaran sendiri
 Perubahan v2.20 (14 Disember 2026, disahkan pemilik projek): modul Urus Pengguna untuk Admin di /admin/users (FR13). Admin boleh nyahaktif akaun kakitangan yang sudah berhenti (sebab wajib) dan aktifkan semula. Akaun tidak aktif tidak boleh log masuk, menempah atau masuk waiting list (disemak juga di database). Semasa nyahaktif, tempahan akan datang yang belum bermula dibatalkan dan slot dibuka kepada waiting list. Admin boleh lihat sejarah tempahan dan log aktiviti setiap pengguna. Tiada padam akaun dari UI, tiada ubah peranan dari UI, dan tiada status pending atau suspended. Menggantikan larangan "Tiada /admin/users" dalam v2.0.
 
 Perubahan v2.21 (14 Disember 2026, disahkan pemilik projek): menu "Reports / Laporan" dinamakan "Dashboard" (menu dan tajuk halaman; laluan /reports kekal). Export Report (PDF) ditambah selain CSV (FR10.5): butang buka dialog cetak pelayar (Simpan sebagai PDF) dengan susun atur cetakan khas. Tiada library PDF di server. Menggantikan "Hanya CSV, tiada PDF" dalam FR10.3.
+
+Perubahan v2.24 (23 Disember 2026, disahkan pemilik projek): Staff boleh ubah tempahan sendiri sebelum Admin membuat keputusan (FR3.10). Butang Ubah Tempahan dipapar di butiran tempahan dan di My Bookings bila tempahan Pending, semua bahagian kelulusan masih Pending, belum bermula dan tiada permohonan batal. Semua butiran boleh diubah: tajuk, tujuan, makan/minum, tarikh, masa, bilik dan equipment. Semakan sama seperti tempahan baharu (BR2 hingga BR6, waktu 08:00 hingga 17:00), dan tempahan itu sendiri tidak dikira sebagai pertindihan. Edit terpakai pada satu tempahan sahaja, termasuk tempahan dari kumpulan beberapa tarikh. Notifikasi jenis ke-7 booking_updated dihantar kepada semua Admin (dalam sistem dan emel). Slot lama yang dilepaskan ditawarkan kepada waiting list. Tempahan yang sudah diputuskan (sebahagian atau penuh) tidak boleh diubah; hantar semula bahagian yang ditolak kekal di luar skop. Menggantikan "Enam jenis sahaja" dalam FR7.2.
 
 Perubahan v2.23 (23 Disember 2026, disahkan pemilik projek berdasarkan maklum balas F2 dan F3 iterasi pertama Chapter 4): (1) Reset kata laluan sendiri melalui emel (FR1.9). /forgot-password ada borang emel @rac.gov.my. Server hantar emel berisi pautan reset sekali guna yang luput dalam 1 jam; pautan buka /reset-password untuk tetapkan kata laluan baharu (8 hingga 72 aksara). Mesej sama dipapar sama ada akaun wujud atau tidak, akaun tidak aktif tidak dihantar emel, dan permintaan dihadkan sekali seminit bagi setiap akaun. Tiada tukar kata laluan dari halaman Profil. (2) Notifikasi emel (FR7.1): setiap satu daripada 6 jenis notifikasi dalam sistem juga dihantar ke emel penerima dalam bahasa pilihannya, dengan pautan ke halaman berkaitan. Notifikasi dalam sistem kekal sumber utama; emel hanya salinan. Emel dihantar oleh server melalui Gmail SMTP (App Password dalam .env.local dan Vercel, bukan dalam kod). Untuk ujian dan demo, pemboleh ubah EMAIL_TEST_INBOX hala semua emel ke satu peti ujian kerana akaun demo bukan peti emel sebenar. WhatsApp dan SMS kekal di luar skop. Menggantikan "tiada emel reset dan tiada reset sendiri" (v2.17, FR1.1) dan "Notifikasi dalam sistem sahaja, tiada emel" (FR7.1).
 
@@ -213,6 +215,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 - FR3.6 Cancel (BR9): lebih 2 jam sebelum mula, Cancel Reservation terus jadi cancelled. Kurang 2 jam, butang jadi Request Cancellation (< 2 Hours) dengan sebab wajib, dan Admin sahkan. Admin boleh batalkan bila-bila masa. Hanya tempahan aktif (pending, approved) yang belum tamat boleh dibatalkan.
 - FR3.7 Selepas pembatalan, sistem proses waiting list (UC05).
 - FR3.8 Beberapa tarikh (halaman bilik dan borang peralatan sahaja): Staff boleh pilih sehingga 10 tarikh (jalur tarikh di halaman bilik, kalendar pilih banyak di borang peralatan) dengan slot masa yang sama. Satu Hantar cipta satu tempahan biasa bagi setiap tarikh, dengan nombor rujukan sendiri dan batch_id yang sama. Setiap tempahan ikut BR2 hingga BR10 secara berasingan (kelulusan, pembatalan, waiting list). Jika mana-mana tarikh bertindih atau gagal semakan, tiada tempahan dicipta dan tarikh bermasalah ditunjukkan (semua atau tiada).
+- FR3.10 (v2.24) Ubah tempahan: Staff pemilik boleh ubah tempahan di /bookings/[id]/edit selagi status Pending, semua bahagian kelulusan Pending, belum bermula dan tiada permohonan batal. Semua medan tempahan boleh diubah (satu tarikh). Tempahan bilik boleh tukar bilik. Server (update_reservation) semak semula semua syarat dan pertindihan kecuali tempahan itu sendiri, cipta semula bahagian kelulusan ikut sumber baharu, rekod log aktiviti booking_updated (dengan nilai lama) dan maklumkan Admin. Admin tidak boleh ubah tempahan Staff.
 - FR3.9 Makan/Minum (tempahan bilik sahaja, pilihan): Makan/Minum disediakan oleh salah satu: PO Unit Pentadbiran, PO Unit Kewangan, PO Unit Hartanah, PO Unit Pembangunan, Urus Setia Mesyuarat. Default Tiada. Dipapar dalam ringkasan, butiran tempahan dan kad kelulusan Admin. Server tolak nilai ini jika tempahan tiada bilik. Maklumat sahaja: tiada notifikasi kepada unit berkenaan (FR7.1).
 
 ### FR4 - Check Resource Availability (UC04)
@@ -241,7 +244,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 
 ### FR7 - View Notifications (UC07)
 - FR7.1 Notifikasi dalam sistem, dan setiap notifikasi juga dihantar ke emel penerima dalam bahasa pilihannya dengan pautan ke halaman berkaitan (v2.23). Emel dihantar selepas tindakan selesai supaya tidak melambatkan sistem; kegagalan emel tidak membatalkan tindakan dan dicuba semula (paling banyak 3 kali, notifikasi 24 jam terakhir sahaja). Tiada WhatsApp atau SMS.
-- FR7.2 Enam jenis sahaja: booking_submitted, booking_approved, booking_rejected, booking_cancelled, cancel_request, waiting_list_available.
+- FR7.2 Tujuh jenis sahaja: booking_submitted, booking_approved, booking_rejected, booking_cancelled, cancel_request, waiting_list_available, booking_updated (v2.24, kepada Admin bila Staff ubah tempahan pending).
 - FR7.3 Senarai terbaru dahulu, belum dibaca diserlahkan. Loceng header tunjuk bilangan belum dibaca. Klik tandakan baca dan buka tempahan / waiting list berkaitan. Butang Mark all as read.
 - FR7.4 Gunakan Realtime Supabase hanya untuk notifikasi / status tempahan.
 
@@ -340,7 +343,8 @@ Tiada kitar status akaun pengguna.
 - Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
 - Hanya Admin boleh Confirm Return.
 - Resource bukan active tidak boleh ditempah (termasuk semakan di server).
-- 6 jenis notifikasi dalam sistem berfungsi, dan salinan emel diterima (atau di peti EMAIL_TEST_INBOX) (v2.23).
+- 7 jenis notifikasi dalam sistem berfungsi, dan salinan emel diterima (atau di peti EMAIL_TEST_INBOX) (v2.23, v2.24).
+- Staff boleh ubah tempahan pending sebelum keputusan Admin; butang hilang selepas mana-mana bahagian diputuskan; ubah ke slot bertindih ditolak (v2.24).
 - Lupa kata laluan: emel reset diterima, pautan tetapkan kata laluan baharu, pautan luput atau sudah diguna ditolak (v2.23).
 - Kalendar Week default, boleh tukar Day / Month.
 - Toggle BM/EN dan Dark Mode berfungsi pada semua halaman utama.

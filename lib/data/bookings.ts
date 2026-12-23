@@ -27,6 +27,8 @@ export type BookingListRow = {
   resources: BookingResource[];
   // BR7 v2.1: bahagian yang ditolak dalam tempahan yang masih Approved (bahagian lain kekal)
   rejectedSections: ResourceType[];
+  // FR3.10 (PRD v2.24): pending, semua bahagian pending, belum bermula, tiada permohonan batal
+  isEditable: boolean;
 };
 
 export type BookingListFilters = {
@@ -77,7 +79,14 @@ export type BookingSectionDetail = {
   decidedByName: string | null;
   decidedAt: string | null;
   rejectionReason: string | null;
-  items: { id: string; label: string; quantity: number; returnStatus: ReturnStatus; returnedAt: string | null }[];
+  items: {
+    id: string;
+    resourceId: string | null; // room_id atau equipment_id, untuk borang edit (PRD v2.24)
+    label: string;
+    quantity: number;
+    returnStatus: ReturnStatus;
+    returnedAt: string | null;
+  }[];
 };
 
 export type BookingDetail = {
@@ -142,6 +151,7 @@ export function buildBookingDetail(reservation: Reservation, snapshot: Snapshot)
           .filter((item) => item.reservation_id === reservation.id && item.resource_type === section.section_type)
           .map((item) => ({
             id: item.id,
+            resourceId: item.room_id ?? item.equipment_id,
             label: itemLabel(item, snapshot),
             quantity: item.quantity,
             returnStatus: item.return_status,
@@ -149,6 +159,19 @@ export function buildBookingDetail(reservation: Reservation, snapshot: Snapshot)
           })),
       })),
   };
+}
+
+// PRD v2.24 (FR3.10): Staff pemilik boleh ubah tempahan selagi Admin belum membuat keputusan
+// pada mana-mana bahagian, tempahan belum bermula dan tiada permohonan batal. Server semak semula.
+export function isEditableBooking(booking: BookingDetail, user: Profile, now: Date): boolean {
+  return (
+    user.role === "staff" &&
+    booking.requesterId === user.id &&
+    booking.status === "pending" &&
+    booking.cancelRequestedAt === null &&
+    new Date(booking.startAt) > now &&
+    booking.sections.every((section) => section.status === "pending")
+  );
 }
 
 export function isActiveBooking(status: BookingStatus): boolean {

@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { submitBooking, submitBookingBatch } from "@/actions/bookings";
+import { submitBooking, submitBookingBatch, updateBooking } from "@/actions/bookings";
 import { BookingSubmittedDialog } from "@/components/bookings/booking-submitted-dialog";
 import { joinWaitingList } from "@/actions/waiting-list";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -41,7 +41,7 @@ import { ConflictAlert } from "./conflict-alert";
 import { DateField } from "./date-field";
 import { EquipmentAddOns } from "./equipment-add-ons";
 import { durationValues } from "./format-duration";
-import type { ConflictSummary, EquipmentOption } from "./form-types";
+import type { BookingEditTarget, ConflictSummary, EquipmentOption } from "./form-types";
 import { useAvailability } from "./use-availability";
 
 const TIME_OPTIONS = timeOptions();
@@ -62,16 +62,19 @@ export type EquipmentBookingInitialValues = {
   endMinutes: number;
   quantities: Record<string, number>;
   title: string;
+  purpose?: string;
 };
 
 type EquipmentBookingFormProps = {
   equipments: EquipmentOption[];
   today: LocalDate;
   initial: EquipmentBookingInitialValues;
+  // FR3.10 (PRD v2.24): mod edit. Satu tarikh sahaja, simpan melalui updateBooking.
+  edit?: BookingEditTarget;
 };
 
 // FR3.1 dan FR3.8: tempahan peralatan sahaja untuk satu atau beberapa tarikh. Susunan ikut DESIGN_SYSTEM Section 8.
-export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBookingFormProps) {
+export function EquipmentBookingForm({ equipments, today, initial, edit }: EquipmentBookingFormProps) {
   const t = useTranslations();
   const format = useFormatter();
   const router = useRouter();
@@ -81,7 +84,7 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
   const [isJoining, startJoin] = useTransition();
 
   const [title, setTitle] = useState(initial.title);
-  const [purpose, setPurpose] = useState("");
+  const [purpose, setPurpose] = useState(initial.purpose ?? "");
   const [dates, setDates] = useState<LocalDate[]>(initial.dates);
   const [isMultiple, setIsMultiple] = useState(initial.dates.length > 1);
   const [startMinutes, setStartMinutes] = useState(initial.startMinutes);
@@ -99,6 +102,7 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
     endMinutes,
     roomId: null,
     equipmentIds: equipments.filter((item) => item.status === "active").map((item) => item.id),
+    excludeReservationId: edit?.reservationId ?? null,
   });
 
   const conflict = findConflicts(availability, equipmentLines);
@@ -152,6 +156,18 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
       return;
     }
 
+    if (edit) {
+      startSubmit(async () => {
+        const result = await updateBooking({ ...requests[0], reservationId: edit.reservationId });
+        if (result.ok) {
+          toast.success(t("bookingEdit.saved", { reference: edit.reference }));
+          router.push(`/bookings/${edit.reservationId}`);
+        } else {
+          toast.error(t(result.errorKey));
+        }
+      });
+      return;
+    }
     startSubmit(async () => {
       // FR3.8: semua tarikh lulus atau tiada satu pun dicipta
       const result =
@@ -216,10 +232,12 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
 
           {/* 3. Tarikh */}
           <Field id={FIELD_IDS.date} label={t("booking.date")} error={errorFor("date")}>
-            <Label className="w-fit cursor-pointer text-[13px] font-normal">
-              <Switch checked={isMultiple} onCheckedChange={toggleMultiple} />
-              {t("booking.multiDay")}
-            </Label>
+            {!edit && (
+              <Label className="w-fit cursor-pointer text-[13px] font-normal">
+                <Switch checked={isMultiple} onCheckedChange={toggleMultiple} />
+                {t("booking.multiDay")}
+              </Label>
+            )}
             {isMultiple && (
               <p className="text-xs text-muted-foreground">{t("booking.multiDayHint", { max: MAX_BOOKING_DATES })}</p>
             )}
@@ -323,9 +341,15 @@ export function EquipmentBookingForm({ equipments, today, initial }: EquipmentBo
 
         <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
           <Button type="submit" disabled={isSubmitting || hasConflict} className="sm:flex-1 lg:flex-none">
-            {isSubmitting ? t("booking.submitting") : t("booking.submit")}
+            {edit
+              ? isSubmitting
+                ? t("bookingEdit.saving")
+                : t("bookingEdit.save")
+              : isSubmitting
+                ? t("booking.submitting")
+                : t("booking.submit")}
           </Button>
-          <Link href="/resources?type=equipment" className={buttonVariants({ variant: "outline", className: "sm:flex-1 lg:flex-none" })}>
+          <Link href={edit ? `/bookings/${edit.reservationId}` : "/resources?type=equipment"} className={buttonVariants({ variant: "outline", className: "sm:flex-1 lg:flex-none" })}>
             {t("common.cancel")}
           </Link>
         </div>

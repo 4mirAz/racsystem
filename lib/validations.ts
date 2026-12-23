@@ -62,6 +62,10 @@ export const batchBookingRequestSchema = bookingRequestSchema
   .refine((request) => new Set(request.dates).size === request.dates.length);
 export type BatchBookingRequest = z.infer<typeof batchBookingRequestSchema>;
 
+// FR3.10 (PRD v2.24): ubah satu tempahan pending. Medan sama seperti tempahan baharu, satu tarikh sahaja.
+export const bookingUpdateSchema = bookingRequestSchema.extend({ reservationId: z.uuid() });
+export type BookingUpdateRequest = z.infer<typeof bookingUpdateSchema>;
+
 export type BookingField = "title" | "date" | "time" | "resources";
 
 export type BookingRuleError = { field: BookingField; messageKey: BookingErrorKey };

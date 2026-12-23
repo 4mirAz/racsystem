@@ -113,6 +113,6 @@ function toRow(notification: AppNotification, user: Profile, locale: Locale): No
 export function notificationHref(type: NotificationType, reservationId: string | null, role: Role): string {
   if (type === "waiting_list_available") return "/waiting-list";
   if (role === "admin" && type === "cancel_request") return "/admin/approvals?type=cancellation";
-  if (role === "admin" && type === "booking_submitted") return "/admin/approvals";
+  if (role === "admin" && (type === "booking_submitted" || type === "booking_updated")) return "/admin/approvals";
   return reservationId ? `/bookings/${reservationId}` : "/notifications";
 }

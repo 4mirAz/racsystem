@@ -97,7 +97,7 @@ export default async function MyBookingsPage({ searchParams }: PageProps<"/booki
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{t("myBookings.total", { count: result.total })}</p>
-          <BookingsTable rows={result.rows} />
+          <BookingsTable rows={result.rows} allowEdit={user.role === "staff"} />
           <PaginationLinks
             basePath="/bookings"
             params={{ ...filterParams, ...(status ? { status } : {}) }}

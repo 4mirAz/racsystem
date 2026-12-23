@@ -323,7 +323,8 @@
     "emptyHelp": "Bookings you make will appear here.",
     "emptyFiltered": "No bookings match these filters.",
     "total": "{count, plural, =1 {# booking} other {# bookings}}",
-    "sectionRejected": "{type, select, room {Room rejected} other {Equipment rejected}}"
+    "sectionRejected": "{type, select, room {Room rejected} other {Equipment rejected}}",
+    "edit": "Edit"
   },
   "bookingDetail": {
     "requester": "Requester",
@@ -703,6 +704,23 @@
       "ignore": "If you did not make this request, ignore this email. Your password will not change.",
       "action": "Set new password",
       "footer": "This email was sent by the RAC Shared Resource Reservation System. Please do not reply."
+    }
+  },
+  "bookingEdit": {
+    "button": "Edit Booking",
+    "title": "Edit Booking {reference}",
+    "help": "You can change this booking until an Admin makes a decision. Availability is checked again when you save.",
+    "back": "Back to Booking",
+    "save": "Save Changes",
+    "saving": "Saving…",
+    "saved": "{reference} updated. The Admin has been notified.",
+    "room": "Room",
+    "roomHint": "Changing the room reloads the form with that room's schedule. Choose the room first, then the time.",
+    "roomNotActive": "This room is no longer available for booking. Choose another room.",
+    "notEditableTitle": "This booking cannot be edited",
+    "editableHint": "You can edit this booking until an Admin decides on it.",
+    "errors": {
+      "notEditable": "Only pending bookings that have not started and have no Admin decision or cancellation request can be edited. Cancel it and make a new booking if needed."
     }
   }
 }

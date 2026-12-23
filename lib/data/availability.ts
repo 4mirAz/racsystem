@@ -10,6 +10,8 @@ export type AvailabilityQuery = {
   endAt: Date;
   roomId: string | null;
   equipmentIds: string[];
+  // FR3.10 (v2.24): tempahan yang sedang diubah tidak dikira sebagai pertindihan dengan dirinya
+  excludeReservationId?: string | null;
 };
 
 // Overlap [mula, tamat): start < p_end DAN end > p_start. Paparan sahaja; semakan muktamad
@@ -21,6 +23,7 @@ export async function getAvailability(query: AvailabilityQuery): Promise<Availab
     listAllResources(),
   ]);
   const overlapping = holdings.filter((holding) => {
+    if (query.excludeReservationId && holding.details?.reservationId === query.excludeReservationId) return false;
     const { start, end } = heldInterval(holding, now);
     return start < query.endAt.getTime() && end > query.startAt.getTime();
   });

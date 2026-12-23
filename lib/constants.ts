@@ -54,6 +54,7 @@ export const NOTIFICATION_TYPES = [
   "booking_cancelled",
   "cancel_request",
   "waiting_list_available",
+  "booking_updated", // PRD v2.24: Staff ubah tempahan pending, kepada Admin
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

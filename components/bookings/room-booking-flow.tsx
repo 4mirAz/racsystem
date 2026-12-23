@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { submitBooking, submitBookingBatch } from "@/actions/bookings";
+import { submitBooking, submitBookingBatch, updateBooking } from "@/actions/bookings";
 import { BookingSubmittedDialog } from "@/components/bookings/booking-submitted-dialog";
 import { joinWaitingList } from "@/actions/waiting-list";
 import { useNow } from "@/components/calendar/use-now";
@@ -63,6 +63,7 @@ import { BookingSummary } from "./booking-summary";
 import { ConflictAlert } from "./conflict-alert";
 import { EquipmentAddOns } from "./equipment-add-ons";
 import type {
+  BookingEditTarget,
   ConflictSummary,
   EquipmentOption,
   RoomOption,
@@ -93,7 +94,16 @@ type RoomBookingFlowProps = {
   dates: LocalDate[];
   today: LocalDate;
   nowIso: string;
-  initial: { date: LocalDate; selection: Selection | null; title: string };
+  initial: {
+    date: LocalDate;
+    selection: Selection | null;
+    title: string;
+    purpose?: string;
+    refreshment?: RefreshmentProvider | null;
+    quantities?: Record<string, number>;
+  };
+  // FR3.10 (PRD v2.24): mod edit. Satu tarikh sahaja, simpan melalui updateBooking.
+  edit?: BookingEditTarget;
 };
 
 // FR3.1 dan FR3.8: pilih satu atau beberapa tarikh, slot sama untuk semua, add-on peralatan, hantar
@@ -105,6 +115,7 @@ export function RoomBookingFlow({
   today,
   nowIso,
   initial,
+  edit,
 }: RoomBookingFlowProps) {
   const t = useTranslations();
   const format = useFormatter();
@@ -123,11 +134,13 @@ export function RoomBookingFlow({
     initial.selection,
   );
   const [busyPick, setBusyPick] = useState<BusyOnDate[]>([]);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [quantities, setQuantities] = useState<Record<string, number>>(
+    initial.quantities ?? {},
+  );
   const [title, setTitle] = useState(initial.title);
-  const [purpose, setPurpose] = useState("");
+  const [purpose, setPurpose] = useState(initial.purpose ?? "");
   const [refreshment, setRefreshment] = useState<RefreshmentProvider | null>(
-    null,
+    initial.refreshment ?? null,
   );
   const [error, setError] = useState<{
     target: "time" | "title";
@@ -148,6 +161,7 @@ export function RoomBookingFlow({
     equipmentIds: equipments
       .filter((item) => item.status === "active")
       .map((item) => item.id),
+    excludeReservationId: edit?.reservationId ?? null,
   });
   const conflict: ConflictSummary = {
     room: selection && availability?.roomAvailable === false ? room : null,
@@ -304,6 +318,21 @@ export function RoomBookingFlow({
       document.getElementById("booking-conflict")?.focus();
       return;
     }
+    if (edit) {
+      startSubmit(async () => {
+        const result = await updateBooking({
+          ...requests[0],
+          reservationId: edit.reservationId,
+        });
+        if (result.ok) {
+          toast.success(t("bookingEdit.saved", { reference: edit.reference }));
+          router.push(`/bookings/${edit.reservationId}`);
+        } else {
+          toast.error(t(result.errorKey));
+        }
+      });
+      return;
+    }
     startSubmit(async () => {
       // FR3.8: semua tarikh lulus atau tiada satu pun dicipta
       const result =
@@ -332,18 +361,20 @@ export function RoomBookingFlow({
           <CardHeader>
             <CardTitle>{t("booking.pickSlot")}</CardTitle>
             <CardDescription>{t("booking.slotHint")}</CardDescription>
-            <CardAction>
-              <Link
-                href={equipmentOnlyHref}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                <Laptop aria-hidden />
-                {t("booking.equipmentOnlyLink")}
-              </Link>
-            </CardAction>
+            {!edit && (
+              <CardAction>
+                <Link
+                  href={equipmentOnlyHref}
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  <Laptop aria-hidden />
+                  {t("booking.equipmentOnlyLink")}
+                </Link>
+              </CardAction>
+            )}
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
+            <div className={edit ? "hidden" : "flex flex-col gap-1"}>
               <Label className="w-fit cursor-pointer text-[13px]">
                 <Switch checked={isMultiple} onCheckedChange={toggleMultiple} />
                 {t("booking.multiDay")}
@@ -574,10 +605,16 @@ export function RoomBookingFlow({
             disabled={isSubmitting || hasConflict}
             className="sm:flex-1 lg:flex-none"
           >
-            {isSubmitting ? t("booking.submitting") : t("booking.submit")}
+            {edit
+              ? isSubmitting
+                ? t("bookingEdit.saving")
+                : t("bookingEdit.save")
+              : isSubmitting
+                ? t("booking.submitting")
+                : t("booking.submit")}
           </Button>
           <Link
-            href="/resources?type=room"
+            href={edit ? `/bookings/${edit.reservationId}` : "/resources?type=room"}
             className={buttonVariants({
               variant: "outline",
               className: "sm:flex-1 lg:flex-none",

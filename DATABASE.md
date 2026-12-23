@@ -209,7 +209,7 @@ Notifikasi dalam sistem. Setiap baris juga dihantar ke emel penerima oleh server
 | --- | --- | --- |
 | id | uuid PK default gen_random_uuid() | |
 | recipient_id | uuid not null FK profiles.id | |
-| type | text not null | 6 jenis sahaja, lihat bawah |
+| type | text not null | 7 jenis sahaja, lihat bawah (booking_updated, v2.24) |
 | reservation_id | uuid nullable FK reservations.id | |
 | waiting_list_id | uuid nullable FK waiting_list.id | |
 | title_ms | text not null | |
@@ -224,7 +224,7 @@ Notifikasi dalam sistem. Setiap baris juga dihantar ke emel penerima oleh server
 
 Fungsi claim_email_outbox(p_limit) (security definer, service_role sahaja): ambil notifikasi 24 jam terakhir yang belum diemel, belum dipegang dan cubaan kurang 3, dengan `for update skip locked` supaya emel tidak dihantar dua kali.
 
-6 jenis sahaja:
+7 jenis sahaja:
 
 | Jenis | Penerima | Pencetus |
 | --- | --- | --- |
@@ -234,6 +234,7 @@ Fungsi claim_email_outbox(p_limit) (security definer, service_role sahaja): ambi
 | booking_cancelled | Peminta | Tempahan dibatalkan |
 | cancel_request | Admin | Staff mohon batal kurang 2 jam |
 | waiting_list_available | Pengguna waiting list | Slot kosong, 2 jam untuk claim |
+| booking_updated | Admin | Staff ubah tempahan pending (v2.24, fungsi update_reservation, migration 20261223000200_booking_edit.sql) |
 
 ## 10. activity_logs
 

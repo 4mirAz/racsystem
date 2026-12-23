@@ -175,7 +175,7 @@ Waiting list FIFO ikut created_at. Bila slot kosong sebab batal atau tolak, entr
 
 Tamat tempoh diproses secara malas: bila halaman waiting list dibuka atau bila slot baru kosong, semak entri notified yang sudah lepas expires_at, tandakan expired, dan maklumkan orang seterusnya. Boleh tambah cron ringan jika perlu, tetapi jangan cron berat.
 
-Notifikasi 6 jenis sahaja, dicipta oleh fungsi SQL. Salinan emel (PRD v2.23) guna corak outbox: selepas setiap Server Action yang mengubah tempahan dan selepas run_maintenance, server jadualkan flushEmailOutbox() dengan after() (lib/email/outbox.ts). Fungsi claim_email_outbox ambil baris belum diemel dengan `for update skip locked`, server hantar melalui Gmail SMTP (nodemailer, lib/email/mailer.ts) dan tanda emailed_at. Gagal = pegangan dilepaskan dan dicuba semula pada flush seterusnya (maks 3). Tanpa SMTP_USER dan SMTP_PASS, emel dilangkau dan sistem berjalan seperti biasa. EMAIL_TEST_INBOX hala semua emel ke satu peti ujian.
+Notifikasi 7 jenis sahaja (booking_updated, PRD v2.24), dicipta oleh fungsi SQL. Salinan emel (PRD v2.23) guna corak outbox: selepas setiap Server Action yang mengubah tempahan dan selepas run_maintenance, server jadualkan flushEmailOutbox() dengan after() (lib/email/outbox.ts). Fungsi claim_email_outbox ambil baris belum diemel dengan `for update skip locked`, server hantar melalui Gmail SMTP (nodemailer, lib/email/mailer.ts) dan tanda emailed_at. Gagal = pegangan dilepaskan dan dicuba semula pada flush seterusnya (maks 3). Tanpa SMTP_USER dan SMTP_PASS, emel dilangkau dan sistem berjalan seperti biasa. EMAIL_TEST_INBOX hala semua emel ke satu peti ujian.
 
 ## 11. Dwibahasa dan Tema
 

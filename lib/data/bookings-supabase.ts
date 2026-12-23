@@ -26,6 +26,7 @@ const listRowSchema = z.object({
   start_at: z.string(),
   end_at: z.string(),
   status: z.enum(BOOKING_STATUSES),
+  cancel_requested_at: z.string().nullable(),
   approval_sections: z.array(z.object({ section_type: resourceType, status: z.enum(APPROVAL_SECTION_STATUSES) })),
   reservation_items: z.array(
     z.object({ resource_type: resourceType, quantity: z.number(), rooms: roomRef, equipments: equipmentRef }),
@@ -63,6 +64,8 @@ const detailSchema = z.object({
     z.object({
       id: z.string(),
       resource_type: resourceType,
+      room_id: z.string().nullable(),
+      equipment_id: z.string().nullable(),
       quantity: z.number(),
       return_status: z.enum(["not_required", "pending", "returned"]),
       returned_at: z.string().nullable(),
@@ -86,7 +89,7 @@ export async function listSupabaseBookings(userId: string): Promise<BookingListR
   const { data, error } = await supabase
     .from("reservations")
     .select(
-      "id, reference_number, title, start_at, end_at, status, approval_sections(section_type, status), reservation_items(resource_type, quantity, rooms(code, name), equipments(name))",
+      "id, reference_number, title, start_at, end_at, status, cancel_requested_at, approval_sections(section_type, status), reservation_items(resource_type, quantity, rooms(code, name), equipments(name))",
     )
     .eq("requester_id", userId)
     .order("start_at", { ascending: false });
@@ -94,6 +97,7 @@ export async function listSupabaseBookings(userId: string): Promise<BookingListR
     throw new Error(`Failed to load bookings: ${error.code}`);
   }
 
+  const now = Date.now();
   return z
     .array(listRowSchema)
     .parse(data)
@@ -113,6 +117,11 @@ export async function listSupabaseBookings(userId: string): Promise<BookingListR
         row.status === "rejected"
           ? []
           : row.approval_sections.filter((section) => section.status === "rejected").map((section) => section.section_type),
+      isEditable:
+        row.status === "pending" &&
+        row.cancel_requested_at === null &&
+        new Date(row.start_at).getTime() > now &&
+        row.approval_sections.every((section) => section.status === "pending"),
     }));
 }
 
@@ -126,7 +135,7 @@ export async function getSupabaseBookingDetail(reservationId: string): Promise<B
        requester:profiles!reservations_requester_id_fkey(full_name, department),
        approval_sections(id, section_type, status, decided_at, rejection_reason,
          decider:profiles!approval_sections_decided_by_fkey(full_name)),
-       reservation_items(id, resource_type, quantity, return_status, returned_at, rooms(code, name), equipments(name))`,
+       reservation_items(id, resource_type, room_id, equipment_id, quantity, return_status, returned_at, rooms(code, name), equipments(name))`,
     )
     .eq("id", reservationId)
     .maybeSingle();
@@ -165,6 +174,7 @@ export async function getSupabaseBookingDetail(reservationId: string): Promise<B
           .filter((item) => item.resource_type === section.section_type)
           .map((item) => ({
             id: item.id,
+            resourceId: item.room_id ?? item.equipment_id,
             label: labelOf(item),
             quantity: item.quantity,
             returnStatus: item.return_status,

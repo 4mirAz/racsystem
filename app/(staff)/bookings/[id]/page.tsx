@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DIRECT_CANCEL_THRESHOLD_MINUTES } from "@/lib/constants";
-import { type BookingDetail, getBookingDetail, isActiveBooking } from "@/lib/data/bookings";
+import { type BookingDetail, getBookingDetail, isActiveBooking, isEditableBooking } from "@/lib/data/bookings";
 import { requireUser } from "@/lib/session";
 import type { Profile } from "@/lib/types";
 
@@ -29,19 +29,28 @@ export default async function BookingDetailPage({ params }: PageProps<"/bookings
   const start = new Date(booking.startAt);
   const end = new Date(booking.endAt);
   const cancelMode = resolveCancelMode(booking, user, now);
+  const canEdit = isEditableBooking(booking, user, now); // FR3.10 (PRD v2.24)
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title={booking.title}
         actions={
-          <Link
-            href={user.role === "admin" ? "/admin/approvals" : "/bookings"}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <ArrowLeft aria-hidden />
-            {user.role === "admin" ? t("nav.approvals") : t("bookingDetail.backToBookings")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={user.role === "admin" ? "/admin/approvals" : "/bookings"}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <ArrowLeft aria-hidden />
+              {user.role === "admin" ? t("nav.approvals") : t("bookingDetail.backToBookings")}
+            </Link>
+            {canEdit && (
+              <Link href={`/bookings/${booking.id}/edit`} className={buttonVariants()}>
+                <Pencil aria-hidden />
+                {t("bookingEdit.button")}
+              </Link>
+            )}
+          </div>
         }
       />
 
@@ -83,6 +92,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/bookings
                 )}
                 <Detail label={t("bookingDetail.submittedAt")}>{dateTime(booking.createdAt)}</Detail>
               </dl>
+              {canEdit && <p className="mt-3 text-xs text-muted-foreground">{t("bookingEdit.editableHint")}</p>}
             </CardContent>
           </Card>
 

@@ -10,7 +10,8 @@ import { BookingResources } from "./booking-resources";
 
 // DESIGN_SYSTEM Section 10: Rujukan, Tajuk, Tarikh Masa, Resource, Status, Tindakan View.
 // Klik baris buka butiran (pautan tajuk meliputi seluruh baris).
-export async function BookingsTable({ rows }: { rows: BookingListRow[] }) {
+// allowEdit: My Bookings Staff sahaja (FR3.10, PRD v2.24). Sejarah pengguna Admin tiada butang Edit.
+export async function BookingsTable({ rows, allowEdit = false }: { rows: BookingListRow[]; allowEdit?: boolean }) {
   const t = await getTranslations("myBookings");
   const tCommon = await getTranslations("common");
   const format = await getFormatter();
@@ -56,7 +57,16 @@ export async function BookingsTable({ rows }: { rows: BookingListRow[] }) {
                 <TableCell>
                   <BookingStatusCell row={row} />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right whitespace-nowrap">
+                  {allowEdit && row.isEditable && (
+                    // relative z-10: di atas pautan baris supaya butang Edit boleh diklik sendiri
+                    <Link
+                      href={`/bookings/${row.id}/edit`}
+                      className={buttonVariants({ variant: "outline", size: "sm", className: "relative z-10 mr-1" })}
+                    >
+                      {t("edit")}
+                    </Link>
+                  )}
                   <span className={buttonVariants({ variant: "ghost", size: "sm" })} aria-hidden>
                     {tCommon("view")}
                   </span>

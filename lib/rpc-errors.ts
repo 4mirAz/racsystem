@@ -17,6 +17,8 @@ const RPC_ERROR_KEYS: Record<string, MessageKey> = {
   RAC_NOT_IN_QUEUE: "waiting.errors.notInQueue",
   RAC_INACTIVE_USER: "errors.accountInactive",
   RAC_SELF: "users.errors.self",
+  RAC_NOT_EDITABLE: "bookingEdit.errors.notEditable",
+  RAC_NOT_FOUND: "errors.noAccess",
 };
 
 export function rpcErrorKey(message: string, reasonRequiredKey: MessageKey = "errors.invalidInput"): MessageKey {

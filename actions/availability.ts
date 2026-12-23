@@ -16,6 +16,7 @@ const availabilityInputSchema = z
     endMinutes: z.number().int().min(0).max(24 * 60),
     roomId: z.uuid().nullable(),
     equipmentIds: z.array(z.uuid()).max(MAX_EQUIPMENT_LINES),
+    excludeReservationId: z.uuid().nullable().optional(), // FR3.10 (v2.24)
   })
   .refine((input) => input.endMinutes > input.startMinutes);
 
@@ -28,12 +29,13 @@ export async function checkAvailability(input: unknown): Promise<ActionResult<Av
     return { ok: false, errorKey: "errors.invalidInput" };
   }
 
-  const { date, startMinutes, endMinutes, roomId, equipmentIds } = parsed.data;
+  const { date, startMinutes, endMinutes, roomId, equipmentIds, excludeReservationId } = parsed.data;
   const result = await getAvailability({
     startAt: localToInstant(date, startMinutes),
     endAt: localToInstant(date, endMinutes),
     roomId,
     equipmentIds,
+    excludeReservationId,
   });
 
   return { ok: true, data: result };

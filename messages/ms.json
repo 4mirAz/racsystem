@@ -323,7 +323,8 @@
     "emptyHelp": "Tempahan yang anda buat akan dipapar di sini.",
     "emptyFiltered": "Tiada tempahan sepadan dengan tapisan ini.",
     "total": "{count} tempahan",
-    "sectionRejected": "{type, select, room {Bilik ditolak} other {Peralatan ditolak}}"
+    "sectionRejected": "{type, select, room {Bilik ditolak} other {Peralatan ditolak}}",
+    "edit": "Ubah"
   },
   "bookingDetail": {
     "requester": "Peminta",
@@ -703,6 +704,23 @@
       "ignore": "Jika anda tidak membuat permintaan ini, abaikan emel ini. Kata laluan anda tidak berubah.",
       "action": "Tetapkan kata laluan baharu",
       "footer": "Emel ini dihantar oleh Sistem Tempahan Sumber Kongsi RAC. Jangan balas emel ini."
+    }
+  },
+  "bookingEdit": {
+    "button": "Ubah Tempahan",
+    "title": "Ubah Tempahan {reference}",
+    "help": "Anda boleh ubah tempahan ini sehingga Admin membuat keputusan. Ketersediaan disemak semula semasa simpan.",
+    "back": "Kembali ke Tempahan",
+    "save": "Simpan Perubahan",
+    "saving": "Menyimpan…",
+    "saved": "{reference} dikemas kini. Admin telah dimaklumkan.",
+    "room": "Bilik",
+    "roomHint": "Tukar bilik akan memuat semula borang dengan jadual bilik itu. Pilih bilik dahulu, kemudian masa.",
+    "roomNotActive": "Bilik ini tidak lagi boleh ditempah. Pilih bilik lain.",
+    "notEditableTitle": "Tempahan ini tidak boleh diubah",
+    "editableHint": "Anda boleh ubah tempahan ini sehingga Admin membuat keputusan.",
+    "errors": {
+      "notEditable": "Hanya tempahan pending yang belum bermula, belum diputuskan Admin dan tiada permohonan batal boleh diubah. Batalkan dan buat tempahan baharu jika perlu."
     }
   }
 }
