@@ -138,8 +138,11 @@ export async function getUsageReport(
       : decided.reduce(
           (sum, section) =>
             sum +
-            (new Date(section.decided_at ?? 0).getTime() -
-              new Date(section.created_at).getTime()),
+            // Data seed boleh ada decided_at sebelum created_at; tempoh negatif dikira 0
+            Math.max(
+              0,
+              new Date(section.decided_at ?? 0).getTime() - new Date(section.created_at).getTime(),
+            ),
           0,
         ) /
         decided.length /
