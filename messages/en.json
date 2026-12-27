@@ -273,7 +273,8 @@
       "free": "Free",
       "busy": "Reserved",
       "mine": "Your booking",
-      "past": "Past"
+      "past": "Past",
+      "partial": "Busy on some dates"
     },
     "noSlotSelected": "No time slot selected yet.",
     "busySlotTitle": "{start} – {end} is already booked",

@@ -273,7 +273,8 @@
       "free": "Kosong",
       "busy": "Reserved",
       "mine": "Tempahan anda",
-      "past": "Sudah lepas"
+      "past": "Sudah lepas",
+      "partial": "Sibuk pada sebahagian tarikh"
     },
     "noSlotSelected": "Belum pilih slot masa.",
     "busySlotTitle": "{start} – {end} sudah ditempah",

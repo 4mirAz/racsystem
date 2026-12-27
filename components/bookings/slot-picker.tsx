@@ -8,11 +8,13 @@ import { type LocalDate, localDateToDisplayDate, localToInstant, minutesToTimeLa
 import { cn } from "@/lib/utils";
 
 export type BusyInterval = { startAt: string; endAt: string; isMine: boolean };
-export type SlotState = "free" | "busy" | "mine" | "past";
+// partial (PRD v2.27): sibuk pada sebahagian tarikh dipilih sahaja; boleh dipilih, tarikh bertindih dilangkau semasa hantar
+export type SlotState = "free" | "partial" | "busy" | "mine" | "past";
 export type BusyHit = { date: LocalDate; interval: BusyInterval };
 export type Slot = { startMinutes: number; state: SlotState; busy: BusyHit[] };
 
 // Status setiap slot 30 minit merentas tarikh dipilih (FR3.8): kosong hanya jika kosong pada semua tarikh.
+// Sibuk pada sebahagian tarikh sahaja = partial (PRD v2.27, FR3.8).
 // Overlap [mula, tamat) seperti BR4.
 export function buildSlots(dates: LocalDate[], busy: BusyInterval[], now: Date): Slot[] {
   const slots: Slot[] = [];
@@ -30,7 +32,9 @@ export function buildSlots(dates: LocalDate[], busy: BusyInterval[], now: Date):
       ? "past"
       : hits.length === 0
         ? "free"
-        : hits.every((hit) => hit.interval.isMine)
+        : hits.length < dates.length
+          ? "partial"
+          : hits.every((hit) => hit.interval.isMine)
           ? "mine"
           : "busy";
     slots.push({ startMinutes: start, state, busy: hits });
@@ -120,12 +124,13 @@ export function SlotGrid({ slots, selection, onSelect }: SlotGridProps) {
                   isSelected && "border-primary bg-primary font-semibold text-primary-foreground",
                   !isSelected && slot.state === "free" && "border-border bg-surface hover:border-primary hover:bg-primary-soft",
                   !isSelected && slot.state === "busy" && "border-info/40 bg-info/10 text-foreground",
+                  !isSelected && slot.state === "partial" && "border-dashed border-info/60 bg-surface hover:border-primary hover:bg-primary-soft",
                   !isSelected && slot.state === "mine" && "border-primary/40 bg-primary-soft text-foreground",
                   slot.state === "past" && "border-transparent bg-muted text-muted-foreground opacity-60",
                 )}
               >
                 <span>{label}</span>
-                {(slot.state === "busy" || slot.state === "mine") && !isSelected && (
+                {(slot.state === "busy" || slot.state === "mine" || slot.state === "partial") && !isSelected && (
                   <span className="text-[11px] leading-none text-muted-foreground">{t(`slotState.${slot.state}`)}</span>
                 )}
               </button>
@@ -137,6 +142,9 @@ export function SlotGrid({ slots, selection, onSelect }: SlotGridProps) {
         <LegendItem className="border-border bg-surface" label={t("slotState.free")} />
         <LegendItem className="border-primary bg-primary" label={t("slotSelected")} />
         <LegendItem className="border-info/40 bg-info/10" label={t("slotState.busy")} />
+        {slots.some((slot) => slot.state === "partial") && (
+          <LegendItem className="border-dashed border-info/60 bg-surface" label={t("slotState.partial")} />
+        )}
         <LegendItem className="border-primary/40 bg-primary-soft" label={t("slotState.mine")} />
         <LegendItem className="border-transparent bg-muted" label={t("slotState.past")} />
       </ul>
@@ -154,6 +162,7 @@ function LegendItem({ className, label }: { className: string; label: string }) 
 }
 
 // Pilihan slot: klik pertama tetapkan mula, klik slot kemudian lanjutkan hingga slot itu jika semua di antara kosong
+// (atau partial: kosong pada sekurang-kurangnya satu tarikh)
 export function nextSelection(
   slots: Slot[],
   current: { startMinutes: number; endMinutes: number } | null,
@@ -169,6 +178,6 @@ export function nextSelection(
 
   const endMinutes = clicked.startMinutes + TIME_STEP_MINUTES;
   const span = slots.filter((slot) => slot.startMinutes >= current.startMinutes && slot.startMinutes < endMinutes);
-  const allFree = span.every((slot) => slot.state === "free");
+  const allFree = span.every((slot) => slot.state === "free" || slot.state === "partial");
   return allFree && endMinutes - current.startMinutes <= maxMinutes ? { startMinutes: current.startMinutes, endMinutes } : single;
 }
