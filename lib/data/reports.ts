@@ -1,13 +1,16 @@
 import "server-only";
 
-import type { BookingStatus } from "@/lib/constants";
+import { z } from "zod";
+
+import { type BookingStatus, MAINTENANCE_STATUSES, type MaintenanceStatus, type ResourceStatus } from "@/lib/constants";
 import { toLocalDate } from "@/lib/datetime";
 import {
   periodMonths,
   type ReportPeriod,
   trendMonths,
 } from "@/lib/report-period";
-import type { Reservation, ResourceRef } from "@/lib/types";
+import { createClient } from "@/lib/supabase/server";
+import type { Reservation, ResourceRef, ResourceType } from "@/lib/types";
 
 import { itemLabel, profileSummary } from "./lookups";
 import { loadSnapshot } from "./snapshot";
@@ -31,6 +34,48 @@ export type ReportRow = {
   createdAt: string;
 };
 
+// PRD v2.27 (PQ10): penggunaan setiap bilik dan peralatan, termasuk yang tidak digunakan
+export type ResourceUsageRow = {
+  type: ResourceType;
+  id: string;
+  label: string;
+  status: ResourceStatus;
+  bookings: number; // tempahan bukan batal / tolak yang bermula dalam tempoh
+  hours: number; // jumlah jam ditempah
+  units: number; // peralatan: jumlah unit dipinjam; bilik: 0
+  maintenanceCount: number; // jadual penyelenggaraan (bukan batal) yang bermula dalam tempoh
+  maintenanceHours: number;
+};
+
+// PRD v2.27 (PQ25): rekod pinjaman dan pemulangan peralatan yang diluluskan
+export const LOAN_STATES = ["outstanding", "overdue", "returned", "returned_late"] as const;
+export type LoanState = (typeof LOAN_STATES)[number];
+export type LoanRow = {
+  reference: string;
+  borrower: string;
+  department: string;
+  phone: string;
+  equipment: string;
+  quantity: number;
+  startAt: string;
+  dueAt: string;
+  returnedAt: string | null;
+  state: LoanState;
+  confirmedBy: string;
+};
+
+// PRD v2.27 (PQ10): senarai jadual penyelenggaraan dalam tempoh
+export type MaintenanceRow = {
+  label: string;
+  type: ResourceType;
+  startAt: string;
+  endAt: string;
+  reason: string;
+  status: MaintenanceStatus;
+  cancelledBookings: number;
+  createdBy: string;
+};
+
 export type UsageReport = {
   totalBookings: number;
   conflictRate: number | null; // 0 hingga 1, null jika tiada percubaan
@@ -40,6 +85,9 @@ export type UsageReport = {
   topResources: { label: string; count: number }[];
   trend: { month: string; count: number }[];
   rows: ReportRow[];
+  resourceUsage: ResourceUsageRow[];
+  loans: LoanRow[];
+  maintenance: MaintenanceRow[];
 };
 
 const TOP_RESOURCES = 5;
@@ -47,7 +95,7 @@ const TOP_RESOURCES = 5;
 export async function getUsageReport(
   filters: ReportFilters,
 ): Promise<UsageReport> {
-  const snapshot = await loadSnapshot();
+  const [snapshot, schedules] = await Promise.all([loadSnapshot(), loadMaintenanceSchedules()]);
   const { reservations, items, sections, activityLogs } = snapshot;
 
   const matchesResource = (reservation: Reservation) =>
@@ -114,6 +162,127 @@ export async function getUsageReport(
       usage.set(label, (usage.get(label) ?? 0) + 1);
     });
 
+  const hoursBetween = (startIso: string, endIso: string) =>
+    (new Date(endIso).getTime() - new Date(startIso).getTime()) / 3_600_000;
+  const activeBookings = new Map(
+    periodBookings
+      .filter((reservation) => reservation.status !== "cancelled" && reservation.status !== "rejected")
+      .map((reservation) => [reservation.id, reservation]),
+  );
+  const matchesSchedule = (schedule: ScheduleRow) =>
+    !filters.resource ||
+    (filters.resource.type === "room" ? schedule.room_id : schedule.equipment_id) === filters.resource.id;
+  const periodSchedules = schedules.filter(
+    (schedule) => schedule.status !== "cancelled" && inPeriod(schedule.start_at) && matchesSchedule(schedule),
+  );
+
+  // Semua sumber disenaraikan (termasuk 0 tempahan) supaya sumber kurang digunakan kelihatan
+  const resourceRows: { type: ResourceType; id: string; label: string; status: ResourceStatus }[] = [
+    ...snapshot.rooms.map((room) => ({
+      type: "room" as const,
+      id: room.id,
+      label: `${room.code} · ${room.name}`,
+      status: room.status,
+    })),
+    ...snapshot.equipments.map((item) => ({
+      type: "equipment" as const,
+      id: item.id,
+      label: item.name,
+      status: item.status,
+    })),
+  ].filter((row) => !filters.resource || (filters.resource.type === row.type && filters.resource.id === row.id));
+  const resourceUsage: ResourceUsageRow[] = resourceRows
+    .map((row) => {
+      const used = items.filter(
+        (item) =>
+          activeBookings.has(item.reservation_id) &&
+          (row.type === "room" ? item.room_id : item.equipment_id) === row.id,
+      );
+      const maintenance = periodSchedules.filter(
+        (schedule) => (row.type === "room" ? schedule.room_id : schedule.equipment_id) === row.id,
+      );
+      return {
+        ...row,
+        bookings: used.length,
+        hours: used.reduce((sum, item) => {
+          const reservation = activeBookings.get(item.reservation_id);
+          return reservation ? sum + hoursBetween(reservation.start_at, reservation.end_at) : sum;
+        }, 0),
+        units: row.type === "equipment" ? used.reduce((sum, item) => sum + item.quantity, 0) : 0,
+        maintenanceCount: maintenance.length,
+        maintenanceHours: maintenance.reduce(
+          (sum, schedule) => sum + hoursBetween(schedule.start_at, schedule.end_at),
+          0,
+        ),
+      };
+    })
+    // Bilik dahulu, kemudian peralatan; dalam setiap jenis paling banyak digunakan dahulu
+    .sort(
+      (a, b) =>
+        Number(a.type === "equipment") - Number(b.type === "equipment") ||
+        b.bookings - a.bookings ||
+        a.label.localeCompare(b.label),
+    );
+
+  // Pinjaman: peralatan dalam tempahan yang diluluskan / selesai (return_status bukan not_required)
+  const nowIso = new Date().toISOString();
+  const returnConfirmer = new Map<string, string>();
+  activityLogs
+    .filter((log) => log.action === "return_confirmed" && log.reservation_id)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .forEach((log) => returnConfirmer.set(log.reservation_id ?? "", profileSummary(log.actor_id, snapshot).name));
+  const loans: LoanRow[] = items
+    .filter((item) => {
+      if (item.resource_type !== "equipment" || item.return_status === "not_required") return false;
+      if (filters.resource?.type === "equipment") return item.equipment_id === filters.resource.id;
+      return periodIds.has(item.reservation_id);
+    })
+    .flatMap((item) => {
+      const reservation = periodBookings.find((candidate) => candidate.id === item.reservation_id);
+      if (!reservation || (reservation.status !== "approved" && reservation.status !== "completed")) return [];
+      const borrower = profileSummary(reservation.requester_id, snapshot);
+      const returnedAt = item.return_status === "returned" ? item.returned_at : null;
+      const state: LoanState = returnedAt
+        ? returnedAt > reservation.end_at
+          ? "returned_late"
+          : "returned"
+        : reservation.end_at < nowIso
+          ? "overdue"
+          : "outstanding";
+      return [
+        {
+          reference: reservation.reference_number,
+          borrower: borrower.name,
+          department: borrower.department ?? "",
+          phone: borrower.phone ?? "",
+          equipment: itemLabel(item, snapshot),
+          quantity: item.quantity,
+          startAt: reservation.start_at,
+          dueAt: reservation.end_at,
+          returnedAt,
+          state,
+          confirmedBy: returnedAt ? (returnConfirmer.get(reservation.id) ?? "") : "",
+        },
+      ];
+    })
+    .sort((a, b) => b.startAt.localeCompare(a.startAt) || a.equipment.localeCompare(b.equipment));
+
+  const maintenance: MaintenanceRow[] = periodSchedules
+    .map((schedule) => ({
+      label:
+        schedule.resource_type === "room"
+          ? itemLabel({ resource_type: "room", room_id: schedule.room_id, equipment_id: null }, snapshot)
+          : itemLabel({ resource_type: "equipment", room_id: null, equipment_id: schedule.equipment_id }, snapshot),
+      type: schedule.resource_type,
+      startAt: schedule.start_at,
+      endAt: schedule.end_at,
+      reason: schedule.reason,
+      status: schedule.status,
+      cancelledBookings: schedule.cancelled_bookings,
+      createdBy: profileSummary(schedule.created_by, snapshot).name,
+    }))
+    .sort((a, b) => b.startAt.localeCompare(a.startAt));
+
   return {
     totalBookings: periodBookings.length, // tempahan yang bermula dalam tempoh dipilih
     conflictRate:
@@ -161,5 +330,32 @@ export async function getUsageReport(
           createdAt: reservation.created_at,
         };
       }),
+    resourceUsage,
+    loans,
+    maintenance,
   };
+}
+
+// FR8.6: jadual penyelenggaraan. RLS: Admin sahaja boleh baca (maintenance_schedules_select_admin).
+const instant = z.string().transform((value) => new Date(value).toISOString());
+const scheduleSchema = z.object({
+  resource_type: z.enum(["room", "equipment"]),
+  room_id: z.string().nullable(),
+  equipment_id: z.string().nullable(),
+  start_at: instant,
+  end_at: instant,
+  reason: z.string(),
+  status: z.enum(MAINTENANCE_STATUSES),
+  cancelled_bookings: z.number(),
+  created_by: z.string(),
+});
+type ScheduleRow = z.infer<typeof scheduleSchema>;
+
+async function loadMaintenanceSchedules(): Promise<ScheduleRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("maintenance_schedules")
+    .select(Object.keys(scheduleSchema.shape).join(", "));
+  if (error) throw new Error(`Failed to load maintenance schedules: ${error.code}`);
+  return z.array(scheduleSchema).parse(data);
 }

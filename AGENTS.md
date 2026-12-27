@@ -51,7 +51,8 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - Tempahan campur bilik + equipment mesti ada dua approval section dan status keseluruhan ikut BR7.
 - Tolak wajib ada sebab. Tanpa sebab, tolak di server.
 - Waiting list FIFO, 2 jam claim, lepas itu expired dan orang seterusnya dimaklumkan.
-- Cancel lebih 2 jam terus. Kurang 2 jam mohon + sebab, Admin sahkan.
+- Cancel lebih 24 jam terus. Kurang 24 jam mohon + sebab, Admin sahkan (PRD v2.27).
+- Telefon wajib sebelum menempah, disemak di server. Tempahan beberapa tarikh melangkau tarikh bertindih sahaja (PRD v2.27).
 - Hanya Admin IT boleh Confirm Return (PRD v2.25).
 - Resource bukan active tidak boleh ditempah, termasuk semakan di server.
 - Jadual penyelenggaraan (PRD v2.26): tempoh menyekat tempahan di server, tempahan bertindih dibatalkan dengan notifikasi, status resource maintenance lalu active secara automatik.
@@ -122,7 +123,8 @@ Semak semua ini ikut PRD Section 12:
 - [ ] Staff hanya nampak Reserved untuk tempahan orang lain.
 - [ ] Rejection tanpa sebab ditolak oleh sistem.
 - [ ] Waiting list: orang pertama dapat notifikasi, ada 2 jam untuk claim, kemudian orang seterusnya.
-- [ ] Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
+- [ ] Cancel lebih 24 jam terus, kurang 24 jam perlu mohon + sebab, Admin sahkan (PRD v2.27).
+- [ ] Laporan Penggunaan Sumber, Pinjaman & Pemulangan dan Penyelenggaraan boleh dieksport ke CSV (PRD v2.27).
 - [ ] Hanya Admin IT boleh Confirm Return. Admin Bilik dan Admin IT hanya nampak dan putuskan bahagian sendiri (PRD v2.25).
 - [ ] Resource bukan active tidak boleh ditempah termasuk semakan di server.
 - [ ] Jadual penyelenggaraan sekat tempahan dalam tempohnya, batal tempahan bertindih dan tukar status resource secara automatik (PRD v2.26).

@@ -97,6 +97,8 @@ export type BookingDetail = {
   requesterId: string;
   requesterName: string;
   requesterDepartment: string | null;
+  requesterPosition: string | null; // PRD v2.27
+  requesterPhone: string | null; // PQ11: Admin hubungi peminta
   cancelReason: string | null;
   cancelRequestReason: string | null;
   cancelRequestedAt: string | null;
@@ -128,6 +130,8 @@ export function buildBookingDetail(reservation: Reservation, snapshot: Snapshot)
     requesterId: reservation.requester_id,
     requesterName: requester.name,
     requesterDepartment: requester.department,
+    requesterPosition: requester.position,
+    requesterPhone: requester.phone,
     cancelReason: reservation.cancel_reason,
     cancelRequestReason: reservation.cancel_request_reason,
     cancelRequestedAt: reservation.cancel_requested_at,

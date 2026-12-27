@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { EquipmentBookingForm, type EquipmentBookingInitialValues } from "@/components/bookings/equipment-booking-form";
+import { PhoneRequiredNotice } from "@/components/bookings/phone-required-notice";
 import { NoAccess } from "@/components/layout/no-access";
 import { PageHeader } from "@/components/layout/page-header";
 import { DEFAULT_DURATION_MINUTES, firstValue, nextAvailableSlot, parseQuantity, parseTime } from "@/lib/booking-params";
@@ -17,6 +18,15 @@ export default async function EquipmentBookingPage({ searchParams }: PageProps<"
   if (user.role !== "staff") return <NoAccess />;
 
   const t = await getTranslations("booking");
+  // FR2.1 (PRD v2.27): telefon wajib sebelum menempah
+  if (!user.phone?.trim()) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader title={t("equipmentFormTitle")} description={t("equipmentFormDescription")} />
+        <PhoneRequiredNotice />
+      </div>
+    );
+  }
   const params = await searchParams;
   const { equipments } = await listVisibleResources();
 

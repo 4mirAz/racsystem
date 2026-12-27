@@ -121,10 +121,14 @@ export function checkBookingRules(request: BookingRequest, now: Date): BookingRu
 // FR2.1: nama penuh min 2 aksara. Emel dan peranan tiada di sini kerana tidak boleh diubah.
 // FR1.8 (PRD v2.19): pendaftaran sendiri. Kunci ralat dipadankan dengan register.errors.* dalam messages.
 export const PASSWORD_MIN_LENGTH = 8;
+// FR2.1 (PRD v2.27): telefon wajib (Admin hubungi peminta), jawatan wajib (profil dan daftar)
+export const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{8,19}$/;
 export const REGISTER_ERROR_KEYS = [
   "fullName",
   "email",
   "department",
+  "position",
+  "phone",
   "passwordShort",
   "passwordLong",
   "passwordMismatch",
@@ -142,6 +146,8 @@ export const registerSchema = z
     fullName: z.string().trim().min(2, "fullName").max(100, "fullName"),
     email: z.string().trim().toLowerCase().max(254, "email").refine(isRacEmail, "email"),
     department: z.string().trim().max(100, "department"),
+    position: z.string().trim().min(2, "position").max(100, "position"),
+    phone: z.string().trim().regex(PHONE_PATTERN, "phone"),
     password: z.string().min(PASSWORD_MIN_LENGTH, "passwordShort").max(72, "passwordLong"),
     confirmPassword: z.string(),
   })
@@ -180,7 +186,8 @@ export const resetPasswordSchema = z
 export const profileUpdateSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   department: z.string().trim().max(100),
-  phone: z.string().trim().regex(/^[0-9+\-\s]{0,20}$/),
+  position: z.string().trim().min(2).max(100),
+  phone: z.string().trim().regex(PHONE_PATTERN),
   language: z.enum(LOCALES),
   theme: z.enum(THEMES),
 });

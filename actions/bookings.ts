@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { ActionResult } from "@/lib/action-result";
-import { localToInstant } from "@/lib/datetime";
+import { localToInstant, toLocalDate, type LocalDate } from "@/lib/datetime";
 import { rpcErrorKey } from "@/lib/rpc-errors";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -21,10 +21,13 @@ import { scheduleEmailFlush } from "@/lib/email/outbox";
 // FR3: hantar tempahan. Semak sesi, peranan dan Zod di sini, kemudian create_reservations buat semakan muktamad
 // (BR2 hingga BR6) dan cipta tempahan, bahagian kelulusan, log aktiviti dan notifikasi dalam satu transaction.
 
-// Pulangan create_reservations: satu baris bagi setiap tempahan yang dicipta (FR3.3)
-const createdReservationsSchema = z.array(z.object({ id: z.string(), reference_number: z.string() }));
+// Pulangan create_reservations: tempahan yang dicipta (FR3.3) dan masa mula tarikh yang dilangkau kerana bertindih (FR3.8, PRD v2.27)
+const createdReservationsSchema = z.object({
+  created: z.array(z.object({ id: z.string(), reference_number: z.string() })),
+  failed: z.array(z.string()),
+});
 
-export type SubmittedBookings = { referenceNumbers: string[] };
+export type SubmittedBookings = { referenceNumbers: string[]; skippedDates: LocalDate[] };
 
 export async function submitBooking(input: unknown): Promise<ActionResult<SubmittedBookings>> {
   const parsed = bookingRequestSchema.safeParse(input);
@@ -35,7 +38,7 @@ export async function submitBooking(input: unknown): Promise<ActionResult<Submit
   return createReservations(shared, [date]);
 }
 
-// FR3.8: beberapa tarikh, semua atau tiada, satu batch_id
+// FR3.8 (PRD v2.27): beberapa tarikh, tarikh bertindih dilangkau dan tarikh lain tetap ditempah
 export async function submitBookingBatch(input: unknown): Promise<ActionResult<SubmittedBookings>> {
   const parsed = batchBookingRequestSchema.safeParse(input);
   if (!parsed.success) {
@@ -91,11 +94,18 @@ async function createReservations(
   scheduleEmailFlush(); // PRD v2.23: salinan emel notifikasi
   revalidatePath("/", "layout");
   // Tempahan sudah dicipta; jika bentuk pulangan tidak dijangka, dialog tunjuk mesej tanpa nombor rujukan
-  const created = createdReservationsSchema.safeParse(data);
-  return { ok: true, data: { referenceNumbers: created.success ? created.data.map((row) => row.reference_number) : [] } };
+  const result = createdReservationsSchema.safeParse(data);
+  if (!result.success) return { ok: true, data: { referenceNumbers: [], skippedDates: [] } };
+  return {
+    ok: true,
+    data: {
+      referenceNumbers: result.data.created.map((row) => row.reference_number),
+      skippedDates: result.data.failed.map((startAt) => toLocalDate(new Date(startAt))),
+    },
+  };
 }
 
-// BR9: batal terus jika lebih 2 jam sebelum mula. Masa disemak semula di database.
+// BR9: batal terus jika lebih 24 jam sebelum mula. Masa disemak semula di database.
 export async function cancelBooking(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
   if (user.role !== "staff") return { ok: false, errorKey: "errors.noAccess" };
@@ -113,7 +123,7 @@ export async function cancelBooking(input: unknown): Promise<ActionResult> {
   return { ok: true, data: undefined };
 }
 
-// BR9: kurang 2 jam, mohon dengan sebab wajib. Admin sahkan di Kelulusan.
+// BR9: kurang 24 jam, mohon dengan sebab wajib. Admin sahkan di Kelulusan.
 export async function requestCancellation(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
   if (user.role !== "staff") return { ok: false, errorKey: "errors.noAccess" };

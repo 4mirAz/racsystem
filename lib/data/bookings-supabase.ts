@@ -48,7 +48,14 @@ const detailSchema = z.object({
   cancel_request_reason: z.string().nullable(),
   cancel_requested_at: z.string().nullable(),
   cancelled_at: z.string().nullable(),
-  requester: z.object({ full_name: z.string(), department: z.string().nullable() }).nullable(),
+  requester: z
+    .object({
+      full_name: z.string(),
+      department: z.string().nullable(),
+      position: z.string().nullable(),
+      phone: z.string().nullable(),
+    })
+    .nullable(),
   approval_sections: z.array(
     z.object({
       id: z.string(),
@@ -132,7 +139,7 @@ export async function getSupabaseBookingDetail(reservationId: string): Promise<B
     .select(
       `id, reference_number, title, purpose, refreshment_provider, start_at, end_at, status, created_at, requester_id,
        cancel_reason, cancel_request_reason, cancel_requested_at, cancelled_at,
-       requester:profiles!reservations_requester_id_fkey(full_name, department),
+       requester:profiles!reservations_requester_id_fkey(full_name, department, position, phone),
        approval_sections(id, section_type, status, decided_at, rejection_reason,
          decider:profiles!approval_sections_decided_by_fkey(full_name)),
        reservation_items(id, resource_type, room_id, equipment_id, quantity, return_status, returned_at, rooms(code, name), equipments(name))`,
@@ -157,6 +164,8 @@ export async function getSupabaseBookingDetail(reservationId: string): Promise<B
     requesterId: row.requester_id,
     requesterName: row.requester?.full_name ?? "",
     requesterDepartment: row.requester?.department ?? null,
+    requesterPosition: row.requester?.position ?? null,
+    requesterPhone: row.requester?.phone ?? null,
     cancelReason: row.cancel_reason,
     cancelRequestReason: row.cancel_request_reason,
     cancelRequestedAt: isoOrNull(row.cancel_requested_at),

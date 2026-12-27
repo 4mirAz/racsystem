@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { submitBooking, submitBookingBatch, updateBooking } from "@/actions/bookings";
+import { submitBooking, submitBookingBatch, type SubmittedBookings, updateBooking } from "@/actions/bookings";
 import { BookingSubmittedDialog } from "@/components/bookings/booking-submitted-dialog";
 import { joinWaitingList } from "@/actions/waiting-list";
 import { useNow } from "@/components/calendar/use-now";
@@ -123,7 +123,7 @@ export function RoomBookingFlow({
   const now = useNow(nowIso);
   const [isSubmitting, startSubmit] = useTransition();
   // FR3.3: nombor rujukan tempahan yang baru dihantar; bukan null = dialog dibuka
-  const [submittedReferences, setSubmittedReferences] = useState<string[] | null>(null);
+  const [submitted, setSubmitted] = useState<SubmittedBookings | null>(null);
   const [isJoining, startJoin] = useTransition();
 
   const [selectedDates, setSelectedDates] = useState<LocalDate[]>([
@@ -188,6 +188,10 @@ export function RoomBookingFlow({
           });
         })
       : [];
+  // FR3.8 (PRD v2.27): sebahagian tarikh bertindih, tarikh lain masih boleh dihantar
+  const openDateCount = selectedDates.length - conflictDates.length;
+  const isPartialConflict = !edit && conflictDates.length > 0 && openDateCount > 0;
+  const blocksSubmit = hasConflict && !isPartialConflict;
 
   // FR3.1: tukar ke borang peralatan sahaja dengan tarikh dan masa yang sama
   const equipmentOnlyHref = buildEquipmentOnlyHref(selectedDates, selection);
@@ -314,7 +318,7 @@ export function RoomBookingFlow({
         ?.focus();
       return;
     }
-    if (hasConflict) {
+    if (blocksSubmit) {
       document.getElementById("booking-conflict")?.focus();
       return;
     }
@@ -334,7 +338,7 @@ export function RoomBookingFlow({
       return;
     }
     startSubmit(async () => {
-      // FR3.8: semua tarikh lulus atau tiada satu pun dicipta
+      // FR3.8 (PRD v2.27): tarikh bertindih dilangkau oleh server, tarikh lain dicipta
       const result =
         requests.length === 1
           ? await submitBooking(requests[0])
@@ -343,7 +347,7 @@ export function RoomBookingFlow({
               dates: selectedDates,
             });
       if (result.ok) {
-        setSubmittedReferences(result.data.referenceNumbers);
+        setSubmitted(result.data);
       } else {
         toast.error(t(result.errorKey));
       }
@@ -586,6 +590,7 @@ export function RoomBookingFlow({
           <ConflictAlert
             conflict={conflict}
             conflictDates={conflictDates.map(formatDate)}
+            isPartial={isPartialConflict}
             isJoining={isJoining}
             onJoinWaitingList={() =>
               selection &&
@@ -602,7 +607,7 @@ export function RoomBookingFlow({
         <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
           <Button
             type="submit"
-            disabled={isSubmitting || hasConflict}
+            disabled={isSubmitting || blocksSubmit}
             className="sm:flex-1 lg:flex-none"
           >
             {edit
@@ -611,7 +616,9 @@ export function RoomBookingFlow({
                 : t("bookingEdit.save")
               : isSubmitting
                 ? t("booking.submitting")
-                : t("booking.submit")}
+                : isPartialConflict
+                  ? t("booking.submitOpenDates", { count: openDateCount })
+                  : t("booking.submit")}
           </Button>
           <Link
             href={edit ? `/bookings/${edit.reservationId}` : "/resources?type=room"}
@@ -625,10 +632,10 @@ export function RoomBookingFlow({
         </div>
       </div>
       <BookingSubmittedDialog
-        referenceNumbers={submittedReferences}
+        submitted={submitted}
         onClose={() => {
           // Borang sudah dihantar: kembali ke Kalendar supaya tempahan sama tidak dihantar dua kali
-          setSubmittedReferences(null);
+          setSubmitted(null);
           router.push("/calendar");
         }}
       />

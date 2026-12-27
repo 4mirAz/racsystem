@@ -29,7 +29,7 @@ export async function listPendingApprovals(): Promise<BookingDetail[]> {
     .map((reservation) => buildBookingDetail(reservation, snapshot));
 }
 
-// FR9.2: permohonan batal kurang 2 jam yang belum disahkan
+// FR9.2: permohonan batal kurang 24 jam yang belum disahkan
 export async function listCancellationRequests(): Promise<BookingDetail[]> {
   const snapshot = await loadSnapshot();
   return snapshot.reservations

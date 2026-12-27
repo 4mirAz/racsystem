@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { isRacEmail } from "@/lib/validations";
 
-export const PROFILE_COLUMNS = "id, email, full_name, department, phone, language, theme, role, is_active";
+export const PROFILE_COLUMNS = "id, email, full_name, department, position, phone, language, theme, role, is_active";
 
 // Baris profiles dari Supabase disemak dengan Zod. Tiada jenis DB dijana, jadi jangan percaya bentuknya.
 const profileRowSchema = z.object({
@@ -18,6 +18,7 @@ const profileRowSchema = z.object({
   email: z.string(),
   full_name: z.string(),
   department: z.string().nullable(),
+  position: z.string().nullable(),
   phone: z.string().nullable(),
   language: z.enum(LOCALES),
   theme: z.enum(THEMES),

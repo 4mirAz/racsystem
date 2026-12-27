@@ -13,10 +13,10 @@ import { createClient } from "@supabase/supabase-js";
 const ENV_FILE = ".env.local";
 
 const ACCOUNTS = {
-  roomAdmin: { email: "adminbilik.demo@rac.gov.my", fullName: "Admin Bilik Demo", role: "room_admin" },
-  itAdmin: { email: "adminit.demo@rac.gov.my", fullName: "Admin IT Demo", role: "it_admin" },
-  staf1: { email: "staf1.demo@rac.gov.my", fullName: "Staf Demo Satu", role: "staff" },
-  staf2: { email: "staf2.demo@rac.gov.my", fullName: "Staf Demo Dua", role: "staff" },
+  roomAdmin: { email: "adminbilik.demo@rac.gov.my", fullName: "Admin Bilik Demo", role: "room_admin", position: "Pentadbir Bilik Mesyuarat" },
+  itAdmin: { email: "adminit.demo@rac.gov.my", fullName: "Admin IT Demo", role: "it_admin", position: "Pegawai Teknologi Maklumat" },
+  staf1: { email: "staf1.demo@rac.gov.my", fullName: "Staf Demo Satu", role: "staff", position: "Eksekutif" },
+  staf2: { email: "staf2.demo@rac.gov.my", fullName: "Staf Demo Dua", role: "staff", position: "Pembantu Tadbir" },
 };
 // Akaun demo versi lama (sebelum PRD v2.25), dipadam oleh reset
 const LEGACY_EMAILS = ["admin.demo@rac.gov.my"];
@@ -52,9 +52,10 @@ async function create() {
     }
     demoAccounts.push({ role: account.role, email: account.email, password });
     // Profil dicipta oleh trigger handle_new_user sebagai staff. Admin ditetapkan di database (BR1).
+    // Jawatan dan telefon wajib sebelum menempah (PRD v2.27); nombor contoh, bukan nombor sebenar.
     const { error } = await supabase
       .from("profiles")
-      .update({ role: account.role, department: "Demo Sistem" })
+      .update({ role: account.role, department: "Demo Sistem", position: account.position, phone: "03-1234 5678" })
       .eq("id", ids[key]);
     check(error, `kemas kini profil ${account.email}`);
     console.log(`Akaun: ${account.email} (${account.role})`);

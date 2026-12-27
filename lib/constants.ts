@@ -91,7 +91,7 @@ export const REFRESHMENT_PROVIDERS = [
 ] as const;
 export type RefreshmentProvider = (typeof REFRESHMENT_PROVIDERS)[number];
 export const ROOM_PAX_OPTIONS = [8, 10, 12, 20, 30, 50] as const; // FR4.5 tapis kapasiti minimum
-export const DIRECT_CANCEL_THRESHOLD_MINUTES = 2 * 60; // BR9
+export const DIRECT_CANCEL_THRESHOLD_MINUTES = 24 * 60; // BR9 (PRD v2.27)
 export const WAITING_LIST_CLAIM_MINUTES = 2 * 60; // BR10
 
 export const CALENDAR_START_HOUR = 8; // FR6.1 (PRD v2.22)

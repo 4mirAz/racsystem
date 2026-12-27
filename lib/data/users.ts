@@ -26,6 +26,7 @@ export type UserListRow = {
 };
 
 export type UserDetail = UserListRow & {
+  position: string | null;
   phone: string | null;
   deactivationReason: string | null;
   deactivatedByName: string | null;
@@ -55,6 +56,7 @@ const listRowSchema = z.object({
 });
 
 const detailSchema = listRowSchema.extend({
+  position: z.string().nullable(),
   phone: z.string().nullable(),
   deactivation_reason: z.string().nullable(),
   deactivated_by: z.string().nullable(),
@@ -126,7 +128,7 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select(`${LIST_COLUMNS}, phone, deactivation_reason, deactivated_by`)
+    .select(`${LIST_COLUMNS}, position, phone, deactivation_reason, deactivated_by`)
     .eq("id", userId)
     .maybeSingle();
   if (error) {
@@ -143,6 +145,7 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
   }
   return {
     ...toListRow(row),
+    position: row.position,
     phone: row.phone,
     deactivationReason: row.deactivation_reason,
     deactivatedByName,

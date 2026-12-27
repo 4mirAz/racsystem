@@ -109,8 +109,13 @@
       "emailTaken": "Emel ini sudah didaftarkan. Log masuk atau hubungi pentadbir sistem jika lupa kata laluan.",
       "closed": "Pendaftaran sedang ditutup. Hubungi pentadbir sistem.",
       "confirmRequired": "Akaun dicipta tetapi belum boleh log masuk. Hubungi pentadbir sistem.",
-      "failed": "Pendaftaran tidak dapat diselesaikan. Cuba lagi."
-    }
+      "failed": "Pendaftaran tidak dapat diselesaikan. Cuba lagi.",
+      "position": "Masukkan jawatan (2 hingga 100 aksara).",
+      "phone": "Masukkan nombor telefon yang sah (9 hingga 20 digit, boleh ada +, - dan ruang)."
+    },
+    "position": "Jawatan",
+    "phone": "Nombor telefon",
+    "phoneHint": "Contoh: 012-345 6789. Admin guna nombor ini untuk hubungi anda tentang tempahan."
   },
   "common": {
     "saved": "Disimpan.",
@@ -247,7 +252,8 @@
       "durationTooLong": "Tempoh maksimum 8 jam.",
       "outsideHours": "Tempahan hanya antara 08:00 hingga 17:00.",
       "resourceRequired": "Pilih sekurang-kurangnya satu bilik atau peralatan.",
-      "resourceNotActive": "Sumber ini tidak aktif dan tidak boleh ditempah."
+      "resourceNotActive": "Sumber ini tidak aktif dan tidak boleh ditempah.",
+      "phoneRequired": "Nombor telefon wajib sebelum menempah. Kemas kini di halaman Profil."
     },
     "chooseTitle": "Buat Tempahan",
     "chooseDescription": "Pilih jenis tempahan.",
@@ -298,7 +304,14 @@
     "submittedHelp": "Permohonan anda telah dihantar kepada Admin RAC untuk kelulusan.",
     "submittedHelpBatch": "{count} tempahan telah dihantar kepada Admin RAC untuk kelulusan.",
     "referenceNumbers": "Nombor rujukan",
-    "viewMyBookings": "Lihat Tempahan Saya"
+    "viewMyBookings": "Lihat Tempahan Saya",
+    "phoneRequiredTitle": "Lengkapkan nombor telefon dahulu",
+    "phoneRequiredHelp": "Nombor telefon wajib sebelum menempah supaya Admin boleh menghubungi anda. Kemas kini di halaman Profil.",
+    "phoneRequiredAction": "Pergi ke Profil",
+    "skippedTitle": "{count, plural, other {# tarikh tidak ditempah}}",
+    "skippedHelp": "Bertindih dengan tempahan lain: {dates}. Pilih masa lain atau sertai senarai menunggu untuk tarikh ini.",
+    "submitOpenDates": "{count, plural, other {Hantar # tarikh yang tersedia}}",
+    "conflictPartialHelp": "Tarikh lain masih tersedia. Jika anda hantar, hanya tarikh yang tersedia akan ditempah."
   },
   "waiting": {
     "join": "Join Waiting List",
@@ -348,13 +361,13 @@
     "returnNotRequired": "Tiada pulangan",
     "cancellation": "Pembatalan",
     "cancel": "Batal Tempahan",
-    "cancelHelp": "Lebih 2 jam sebelum mula: tempahan dibatalkan terus.",
+    "cancelHelp": "Lebih 24 jam sebelum mula: tempahan dibatalkan terus.",
     "cancelConfirmTitle": "Batalkan tempahan ini?",
     "cancelConfirmBody": "Slot akan dilepaskan kepada senarai menunggu. Tindakan ini tidak boleh diundur.",
     "reasonOptional": "Sebab (pilihan)",
     "confirmCancel": "Sahkan Pembatalan",
-    "requestCancel": "Mohon Batal (< 2 Jam)",
-    "requestHelp": "Kurang 2 jam sebelum mula: permohonan perlu disahkan Pentadbir.",
+    "requestCancel": "Mohon Batal (< 24 Jam)",
+    "requestHelp": "Kurang 24 jam sebelum mula: permohonan perlu disahkan Pentadbir.",
     "requestReason": "Sebab permohonan",
     "sendRequest": "Hantar Permohonan",
     "cancelRequested": "Permohonan batal dihantar {date}. Menunggu pengesahan Pentadbir.",
@@ -366,7 +379,7 @@
     "backToBookings": "Kembali ke Tempahan Saya",
     "errors": {
       "notCancellable": "Tempahan ini tidak boleh dibatalkan lagi.",
-      "mustRequest": "Kurang 2 jam sebelum mula. Sila hantar permohonan batal.",
+      "mustRequest": "Kurang 24 jam sebelum mula. Sila hantar permohonan batal.",
       "reasonRequired": "Sebab wajib diisi."
     },
     "refreshment": "Makan/Minum"
@@ -416,7 +429,7 @@
     "emailHint": "Dari akaun emel RAC. Tidak boleh diubah.",
     "department": "Jabatan",
     "phone": "Telefon",
-    "phoneHint": "Contoh: 03-1234 5678",
+    "phoneHint": "Wajib. Admin guna nombor ini untuk hubungi anda tentang tempahan.",
     "role": "Peranan",
     "roleHint": "Ditetapkan oleh pentadbir sistem.",
     "language": "Bahasa",
@@ -428,10 +441,12 @@
     "errors": {
       "invalid": "Sila semak maklumat profil.",
       "nameMin": "Nama penuh sekurang-kurangnya 2 aksara.",
-      "phoneInvalid": "Nombor telefon hanya boleh ada nombor, +, - dan ruang.",
-      "saveFailed": "Profil tidak dapat disimpan. Cuba lagi."
+      "phoneInvalid": "Masukkan nombor telefon yang sah (9 hingga 20 digit, boleh ada +, - dan ruang).",
+      "saveFailed": "Profil tidak dapat disimpan. Cuba lagi.",
+      "positionRequired": "Masukkan jawatan (2 hingga 100 aksara)."
     },
-    "saved": "Profil disimpan."
+    "saved": "Profil disimpan.",
+    "position": "Jawatan"
   },
   "approvals": {
     "approve": "Lulus",
@@ -465,7 +480,7 @@
       "cancellation": "Tiada permohonan batal.",
       "return": "Tiada peralatan menunggu pulangan."
     },
-    "cancelHelp": "Dimohon kurang 2 jam sebelum mula, jadi perlu pengesahan Admin.",
+    "cancelHelp": "Dimohon kurang 24 jam sebelum mula, jadi perlu pengesahan Admin.",
     "returnDue": "Patut dipulangkan {date}"
   },
   "manageResources": {
@@ -579,7 +594,8 @@
     "errors": {
       "self": "Anda tidak boleh ubah status akaun sendiri.",
       "reasonRequired": "Sebab wajib diisi untuk nyahaktif akaun."
-    }
+    },
+    "fieldPosition": "Jawatan"
   },
   "reports": {
     "description": "Ringkasan operasi hari ini, penggunaan sumber dan prestasi kelulusan.",
@@ -624,7 +640,48 @@
     "trendHelpMonth": "6 bulan hingga bulan dipilih",
     "trendHelpPeriod": "Setiap bulan dalam tempoh dipilih",
     "exportPdf": "Export Report (PDF)",
-    "pdfFileName": "Laporan-RAC-{period}"
+    "pdfFileName": "Laporan-RAC-{period}",
+    "exportShort": "CSV",
+    "usageTitle": "Penggunaan Sumber",
+    "usageHelp": "{period}. {unused, plural, =0 {Semua sumber digunakan.} other {# sumber tidak digunakan.}}",
+    "colType": "Jenis",
+    "colResourceStatus": "Status Sumber",
+    "colBookings": "Tempahan",
+    "colHours": "Jam Ditempah",
+    "colUnits": "Unit Dipinjam",
+    "colMaintenanceCount": "Penyelenggaraan",
+    "colMaintenanceHours": "Jam Penyelenggaraan",
+    "unused": "Tidak digunakan",
+    "resourceTypes": {
+      "room": "Bilik",
+      "equipment": "Peralatan"
+    },
+    "loansTitle": "Rekod Pinjaman & Pemulangan",
+    "loansHelp": "{shown} daripada {total} rekod. Senarai penuh dalam CSV.",
+    "noLoans": "Tiada pinjaman peralatan dalam tempoh ini.",
+    "loanSummary": "Ringkasan status pemulangan",
+    "loanStates": {
+      "outstanding": "Belum dipulangkan",
+      "overdue": "Lewat (belum dipulangkan)",
+      "returned": "Dipulangkan",
+      "returned_late": "Dipulangkan lewat"
+    },
+    "colBorrower": "Peminjam",
+    "colPhone": "Telefon",
+    "colEquipment": "Peralatan",
+    "colQuantity": "Kuantiti",
+    "colBorrowed": "Tarikh Pinjam",
+    "colDue": "Patut Dipulangkan",
+    "colReturned": "Dipulangkan Pada",
+    "colReturnStatus": "Status Pemulangan",
+    "colConfirmedBy": "Disahkan Oleh",
+    "maintenanceTitle": "Kekerapan Penyelenggaraan",
+    "maintenanceHelp": "{count, plural, other {# jadual penyelenggaraan dalam tempoh ini, paling kerap dahulu.}}",
+    "noMaintenance": "Tiada penyelenggaraan dalam tempoh ini.",
+    "colReason": "Sebab",
+    "colCancelledBookings": "Tempahan Dibatalkan",
+    "colCreatedBy": "Dijadualkan Oleh",
+    "colLatestReason": "Sebab Terkini"
   },
   "reportDoc": {
     "org": "Railway Assets Corporation (RAC)",
@@ -663,7 +720,26 @@
     "notesTitle": "Nota",
     "note1": "Laporan ini dijana daripada Sistem Tempahan Sumber Bersama RAC.",
     "note2": "Kadar konflik = percubaan disekat ÷ (tempahan dicipta + percubaan disekat), dikira untuk semua sumber.",
-    "logoAlt": "Logo Railway Assets Corporation"
+    "logoAlt": "Logo Railway Assets Corporation",
+    "usageTitle": "Penggunaan Sumber",
+    "colType": "Jenis",
+    "colBookings": "Tempahan",
+    "colHours": "Jam",
+    "colUnits": "Unit",
+    "colMaintenance": "Penyelenggaraan",
+    "unused": "tidak digunakan",
+    "loansTitle": "Rekod Pinjaman dan Pemulangan Peralatan",
+    "colBorrower": "Peminjam",
+    "colEquipment": "Peralatan",
+    "colBorrowed": "Pinjam",
+    "colDue": "Patut Pulang",
+    "colReturned": "Dipulangkan",
+    "noLoans": "Tiada pinjaman dalam tempoh ini",
+    "maintenanceTitle": "Penyelenggaraan",
+    "colPeriod": "Tempoh",
+    "colReason": "Sebab",
+    "colCancelled": "Tempahan Dibatalkan",
+    "noMaintenance": "Tiada penyelenggaraan dalam tempoh ini"
   },
   "dashboard": {
     "approvalQueue": "Baris Gilir Kelulusan",

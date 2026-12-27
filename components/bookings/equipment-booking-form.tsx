@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { submitBooking, submitBookingBatch, updateBooking } from "@/actions/bookings";
+import { submitBooking, submitBookingBatch, type SubmittedBookings, updateBooking } from "@/actions/bookings";
 import { BookingSubmittedDialog } from "@/components/bookings/booking-submitted-dialog";
 import { joinWaitingList } from "@/actions/waiting-list";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -80,7 +80,7 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
   const router = useRouter();
   const [isSubmitting, startSubmit] = useTransition();
   // FR3.3: nombor rujukan tempahan yang baru dihantar; bukan null = dialog dibuka
-  const [submittedReferences, setSubmittedReferences] = useState<string[] | null>(null);
+  const [submitted, setSubmitted] = useState<SubmittedBookings | null>(null);
   const [isJoining, startJoin] = useTransition();
 
   const [title, setTitle] = useState(initial.title);
@@ -111,6 +111,10 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
     byDate && dates.length > 1
       ? dates.filter((date) => findConflicts(byDate[date], equipmentLines).equipment.length > 0)
       : [];
+  // FR3.8 (PRD v2.27): sebahagian tarikh bertindih, tarikh lain masih boleh dihantar
+  const openDateCount = dates.length - conflictDates.length;
+  const isPartialConflict = !edit && conflictDates.length > 0 && openDateCount > 0;
+  const blocksSubmit = hasConflict && !isPartialConflict;
 
   function formatDate(date: LocalDate) {
     return format.dateTime(localDateToDisplayDate(date), { weekday: "short", day: "numeric", month: "short" });
@@ -151,7 +155,7 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
       document.getElementById(FIELD_IDS[ruleError.field])?.focus();
       return;
     }
-    if (hasConflict) {
+    if (blocksSubmit) {
       document.getElementById("booking-conflict")?.focus();
       return;
     }
@@ -169,13 +173,13 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
       return;
     }
     startSubmit(async () => {
-      // FR3.8: semua tarikh lulus atau tiada satu pun dicipta
+      // FR3.8 (PRD v2.27): tarikh bertindih dilangkau oleh server, tarikh lain dicipta
       const result =
         requests.length === 1
           ? await submitBooking(requests[0])
           : await submitBookingBatch({ ...shared, dates });
       if (result.ok) {
-        setSubmittedReferences(result.data.referenceNumbers);
+        setSubmitted(result.data);
       } else {
         toast.error(t(result.errorKey));
       }
@@ -333,6 +337,7 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
           <ConflictAlert
             conflict={conflict}
             conflictDates={conflictDates.map(formatDate)}
+            isPartial={isPartialConflict}
             isJoining={isJoining}
             onJoinWaitingList={handleJoinWaitingList}
             onChangeTime={() => document.getElementById(FIELD_IDS.time)?.focus()}
@@ -340,14 +345,16 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
         )}
 
         <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
-          <Button type="submit" disabled={isSubmitting || hasConflict} className="sm:flex-1 lg:flex-none">
+          <Button type="submit" disabled={isSubmitting || blocksSubmit} className="sm:flex-1 lg:flex-none">
             {edit
               ? isSubmitting
                 ? t("bookingEdit.saving")
                 : t("bookingEdit.save")
               : isSubmitting
                 ? t("booking.submitting")
-                : t("booking.submit")}
+                : isPartialConflict
+                  ? t("booking.submitOpenDates", { count: openDateCount })
+                  : t("booking.submit")}
           </Button>
           <Link href={edit ? `/bookings/${edit.reservationId}` : "/resources?type=equipment"} className={buttonVariants({ variant: "outline", className: "sm:flex-1 lg:flex-none" })}>
             {t("common.cancel")}
@@ -355,10 +362,10 @@ export function EquipmentBookingForm({ equipments, today, initial, edit }: Equip
         </div>
       </div>
       <BookingSubmittedDialog
-        referenceNumbers={submittedReferences}
+        submitted={submitted}
         onClose={() => {
           // Borang sudah dihantar: kembali ke Kalendar supaya tempahan sama tidak dihantar dua kali
-          setSubmittedReferences(null);
+          setSubmitted(null);
           router.push("/calendar");
         }}
       />

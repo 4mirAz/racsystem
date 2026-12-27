@@ -1,10 +1,12 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
+import type { SubmittedBookings } from "@/actions/bookings";
 import { StatusBadge } from "@/components/bookings/status-badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,20 +16,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { localDateToDisplayDate } from "@/lib/datetime";
 
 // FR3.3: selepas hantar, tunjuk nombor rujukan dan status pending. Satu dialog untuk satu atau beberapa tarikh (FR3.8).
+// PRD v2.27: tarikh yang bertindih dilangkau dan disenaraikan di sini.
 export function BookingSubmittedDialog({
-  referenceNumbers,
+  submitted,
   onClose,
 }: {
-  referenceNumbers: string[] | null;
+  submitted: SubmittedBookings | null;
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const format = useFormatter();
+  const referenceNumbers = submitted?.referenceNumbers;
   const count = referenceNumbers?.length ?? 0;
+  const skippedDates = (submitted?.skippedDates ?? []).map((date) =>
+    format.dateTime(localDateToDisplayDate(date), { weekday: "short", day: "numeric", month: "short" }),
+  );
 
   return (
-    <Dialog open={referenceNumbers !== null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={submitted !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader className="items-center text-center">
           <span className="mb-1 flex size-12 items-center justify-center rounded-full bg-status-approved/15 text-status-approved">
@@ -53,6 +62,14 @@ export function BookingSubmittedDialog({
             </ul>
             <StatusBadge status="pending" />
           </div>
+        )}
+
+        {skippedDates.length > 0 && (
+          <Alert variant="destructive">
+            <CircleAlert aria-hidden />
+            <AlertTitle>{t("booking.skippedTitle", { count: skippedDates.length })}</AlertTitle>
+            <AlertDescription>{t("booking.skippedHelp", { dates: skippedDates.join(", ") })}</AlertDescription>
+          </Alert>
         )}
 
         <DialogFooter className="sm:justify-center">

@@ -99,6 +99,7 @@ export default async function UserDetailPage({ params, searchParams }: PageProps
             />
           </Field>
           <Field label={t("users.fieldRole")}>{t(`roles.${detail.role}`)}</Field>
+          <Field label={t("users.fieldPosition")}>{detail.position ?? t("users.notSet")}</Field>
           <Field label={t("users.fieldDepartment")}>{detail.department ?? t("users.notSet")}</Field>
           <Field label={t("users.fieldPhone")}>{detail.phone ?? t("users.notSet")}</Field>
           <Field label={t("users.fieldJoined")}>{date(detail.createdAt)}</Field>

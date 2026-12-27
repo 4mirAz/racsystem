@@ -2,6 +2,7 @@ import { Layers, MapPin, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { PhoneRequiredNotice } from "@/components/bookings/phone-required-notice";
 import { RoomBookingFlow } from "@/components/bookings/room-booking-flow";
 import { NoAccess } from "@/components/layout/no-access";
 import { PageHeader } from "@/components/layout/page-header";
@@ -76,6 +77,16 @@ export default async function RoomBookingPage({ params, searchParams }: PageProp
           <AlertTitle>{t(`resourceStatus.${room.status}`)}</AlertTitle>
           <AlertDescription>{t("booking.errors.resourceNotActive")}</AlertDescription>
         </Alert>
+      </div>
+    );
+  }
+
+  // FR2.1 (PRD v2.27): telefon wajib sebelum menempah
+  if (!user.phone?.trim()) {
+    return (
+      <div className="flex flex-col gap-4">
+        {header}
+        <PhoneRequiredNotice />
       </div>
     );
   }

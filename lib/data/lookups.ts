@@ -25,7 +25,12 @@ export function itemLabel(
 export function profileSummary(
   profileId: string | null,
   snapshot: Pick<Snapshot, "profiles">,
-): { name: string; department: string | null } {
+): { name: string; department: string | null; position: string | null; phone: string | null } {
   const profile = profileId ? snapshot.profiles.find((candidate) => candidate.id === profileId) : undefined;
-  return { name: profile?.full_name ?? "", department: profile?.department ?? null };
+  return {
+    name: profile?.full_name ?? "",
+    department: profile?.department ?? null,
+    position: profile?.position ?? null,
+    phone: profile?.phone ?? null,
+  };
 }

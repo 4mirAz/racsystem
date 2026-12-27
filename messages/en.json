@@ -109,8 +109,13 @@
       "emailTaken": "This email is already registered. Sign in, or contact the system administrator if you forgot your password.",
       "closed": "Registration is currently closed. Contact the system administrator.",
       "confirmRequired": "The account was created but cannot sign in yet. Contact the system administrator.",
-      "failed": "Registration could not be completed. Try again."
-    }
+      "failed": "Registration could not be completed. Try again.",
+      "position": "Enter your position (2 to 100 characters).",
+      "phone": "Enter a valid phone number (9 to 20 digits; +, - and spaces allowed)."
+    },
+    "position": "Position",
+    "phone": "Phone number",
+    "phoneHint": "Example: 012-345 6789. Admins use this number to contact you about bookings."
   },
   "common": {
     "saved": "Saved.",
@@ -247,7 +252,8 @@
       "durationTooLong": "Maximum duration is 8 hours.",
       "outsideHours": "Bookings are only between 08:00 and 17:00.",
       "resourceRequired": "Choose at least one room or equipment item.",
-      "resourceNotActive": "This resource is not active and cannot be booked."
+      "resourceNotActive": "This resource is not active and cannot be booked.",
+      "phoneRequired": "A phone number is required before booking. Update it on your Profile page."
     },
     "chooseTitle": "New Booking",
     "chooseDescription": "Choose what you want to book.",
@@ -298,7 +304,14 @@
     "submittedHelp": "Your request has been sent to the RAC Admin for approval.",
     "submittedHelpBatch": "{count} reservations have been sent to the RAC Admin for approval.",
     "referenceNumbers": "Reference numbers",
-    "viewMyBookings": "View My Bookings"
+    "viewMyBookings": "View My Bookings",
+    "phoneRequiredTitle": "Add your phone number first",
+    "phoneRequiredHelp": "A phone number is required before booking so Admins can contact you. Update it on your Profile page.",
+    "phoneRequiredAction": "Go to Profile",
+    "skippedTitle": "{count, plural, one {# date not booked} other {# dates not booked}}",
+    "skippedHelp": "Overlaps another booking: {dates}. Choose another time or join the waiting list for these dates.",
+    "submitOpenDates": "{count, plural, one {Submit # available date} other {Submit # available dates}}",
+    "conflictPartialHelp": "Other dates are still available. If you submit, only the available dates will be booked."
   },
   "waiting": {
     "join": "Join Waiting List",
@@ -348,13 +361,13 @@
     "returnNotRequired": "No return needed",
     "cancellation": "Cancellation",
     "cancel": "Cancel Reservation",
-    "cancelHelp": "More than 2 hours before start: the booking is cancelled immediately.",
+    "cancelHelp": "More than 24 hours before start: the booking is cancelled immediately.",
     "cancelConfirmTitle": "Cancel this booking?",
     "cancelConfirmBody": "The slot will be released to the waiting list. This cannot be undone.",
     "reasonOptional": "Reason (optional)",
     "confirmCancel": "Confirm Cancellation",
-    "requestCancel": "Request Cancellation (< 2 Hours)",
-    "requestHelp": "Less than 2 hours before start: the request needs Admin confirmation.",
+    "requestCancel": "Request Cancellation (< 24 Hours)",
+    "requestHelp": "Less than 24 hours before start: the request needs Admin confirmation.",
     "requestReason": "Reason for request",
     "sendRequest": "Send Request",
     "cancelRequested": "Cancellation requested {date}. Waiting for Admin confirmation.",
@@ -366,7 +379,7 @@
     "backToBookings": "Back to My Bookings",
     "errors": {
       "notCancellable": "This booking can no longer be cancelled.",
-      "mustRequest": "Less than 2 hours before start. Please send a cancellation request.",
+      "mustRequest": "Less than 24 hours before start. Please send a cancellation request.",
       "reasonRequired": "A reason is required."
     },
     "refreshment": "Food and drinks"
@@ -416,7 +429,7 @@
     "emailHint": "From your RAC email account. Cannot be changed.",
     "department": "Department",
     "phone": "Phone",
-    "phoneHint": "Example: 03-1234 5678",
+    "phoneHint": "Required. Admins use this number to contact you about bookings.",
     "role": "Role",
     "roleHint": "Set by the system administrator.",
     "language": "Language",
@@ -428,10 +441,12 @@
     "errors": {
       "invalid": "Please check your profile details.",
       "nameMin": "Full name must be at least 2 characters.",
-      "phoneInvalid": "Phone can only contain digits, +, - and spaces.",
-      "saveFailed": "Profile could not be saved. Try again."
+      "phoneInvalid": "Enter a valid phone number (9 to 20 digits; +, - and spaces allowed).",
+      "saveFailed": "Profile could not be saved. Try again.",
+      "positionRequired": "Enter your position (2 to 100 characters)."
     },
-    "saved": "Profile saved."
+    "saved": "Profile saved.",
+    "position": "Position"
   },
   "approvals": {
     "approve": "Approve",
@@ -465,7 +480,7 @@
       "cancellation": "No cancellation requests.",
       "return": "No equipment awaiting return."
     },
-    "cancelHelp": "Requested less than 2 hours before start, so it needs Admin confirmation.",
+    "cancelHelp": "Requested less than 24 hours before start, so it needs Admin confirmation.",
     "returnDue": "Due back {date}"
   },
   "manageResources": {
@@ -579,7 +594,8 @@
     "errors": {
       "self": "You cannot change your own account status.",
       "reasonRequired": "A reason is required to deactivate an account."
-    }
+    },
+    "fieldPosition": "Position"
   },
   "reports": {
     "description": "Today’s operations, resource usage and approval performance.",
@@ -624,7 +640,48 @@
     "trendHelpMonth": "6 months up to the selected month",
     "trendHelpPeriod": "Each month in the selected period",
     "exportPdf": "Export Report (PDF)",
-    "pdfFileName": "RAC-Report-{period}"
+    "pdfFileName": "RAC-Report-{period}",
+    "exportShort": "CSV",
+    "usageTitle": "Resource Usage",
+    "usageHelp": "{period}. {unused, plural, =0 {Every resource was used.} one {# resource not used.} other {# resources not used.}}",
+    "colType": "Type",
+    "colResourceStatus": "Resource Status",
+    "colBookings": "Bookings",
+    "colHours": "Hours Booked",
+    "colUnits": "Units Borrowed",
+    "colMaintenanceCount": "Maintenance",
+    "colMaintenanceHours": "Maintenance Hours",
+    "unused": "Not used",
+    "resourceTypes": {
+      "room": "Room",
+      "equipment": "Equipment"
+    },
+    "loansTitle": "Borrowing & Return Records",
+    "loansHelp": "{shown} of {total} records. Full list in CSV.",
+    "noLoans": "No equipment loans in this period.",
+    "loanSummary": "Return status summary",
+    "loanStates": {
+      "outstanding": "Not returned",
+      "overdue": "Overdue (not returned)",
+      "returned": "Returned",
+      "returned_late": "Returned late"
+    },
+    "colBorrower": "Borrower",
+    "colPhone": "Phone",
+    "colEquipment": "Equipment",
+    "colQuantity": "Quantity",
+    "colBorrowed": "Borrowed",
+    "colDue": "Due",
+    "colReturned": "Returned On",
+    "colReturnStatus": "Return Status",
+    "colConfirmedBy": "Confirmed By",
+    "maintenanceTitle": "Maintenance Frequency",
+    "maintenanceHelp": "{count, plural, one {# maintenance schedule in this period, most frequent first.} other {# maintenance schedules in this period, most frequent first.}}",
+    "noMaintenance": "No maintenance in this period.",
+    "colReason": "Reason",
+    "colCancelledBookings": "Bookings Cancelled",
+    "colCreatedBy": "Scheduled By",
+    "colLatestReason": "Latest Reason"
   },
   "reportDoc": {
     "org": "Railway Assets Corporation (RAC)",
@@ -663,7 +720,26 @@
     "notesTitle": "Notes",
     "note1": "This report is generated from the RAC Shared Resource Reservation System.",
     "note2": "Conflict rate = blocked attempts ÷ (bookings created + blocked attempts), calculated across all resources.",
-    "logoAlt": "Railway Assets Corporation logo"
+    "logoAlt": "Railway Assets Corporation logo",
+    "usageTitle": "Resource Usage",
+    "colType": "Type",
+    "colBookings": "Bookings",
+    "colHours": "Hours",
+    "colUnits": "Units",
+    "colMaintenance": "Maintenance",
+    "unused": "not used",
+    "loansTitle": "Equipment Borrowing and Return Records",
+    "colBorrower": "Borrower",
+    "colEquipment": "Equipment",
+    "colBorrowed": "Borrowed",
+    "colDue": "Due",
+    "colReturned": "Returned",
+    "noLoans": "No loans in this period",
+    "maintenanceTitle": "Maintenance",
+    "colPeriod": "Period",
+    "colReason": "Reason",
+    "colCancelled": "Bookings Cancelled",
+    "noMaintenance": "No maintenance in this period"
   },
   "dashboard": {
     "approvalQueue": "Approval Queue",

@@ -68,7 +68,7 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
     return { ok: false, errorKey: "profile.errors.invalid" };
   }
 
-  const { fullName, department, phone, language, theme } = parsed.data;
+  const { fullName, department, position, phone, language, theme } = parsed.data;
   (await cookies()).set(LOCALE_COOKIE, language, { path: "/", maxAge: ONE_YEAR_SECONDS, sameSite: "lax" });
   const supabase = await createClient();
   const { error } = await supabase
@@ -76,7 +76,8 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
     .update({
       full_name: fullName,
       department: department || null,
-      phone: phone || null,
+      position,
+      phone,
       language,
       theme,
     })

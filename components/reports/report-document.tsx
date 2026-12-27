@@ -43,6 +43,10 @@ export async function ReportDocument({
       minute: "2-digit",
       hourCycle: "h23",
     });
+  const tLoan = await getTranslations("reports.loanStates");
+  const tMaintenance = await getTranslations("maintenance.statuses");
+  const tType = await getTranslations("reports.resourceTypes");
+  const hours = (value: number) => format.number(value, { maximumFractionDigits: 1 });
   const statusCounts = BOOKING_STATUSES.map((status) => ({
     status,
     count: rows.filter((row) => row.status === status).length,
@@ -172,6 +176,48 @@ export async function ReportDocument({
       </section>
 
       {/* Tandatangan */}
+      {/* PRD v2.27 (PQ10, PQ25): penggunaan sumber, pinjaman dan pemulangan, penyelenggaraan */}
+      <DocTable
+        title={t("usageTitle")}
+        headers={[t("colResource"), t("colType"), t("colBookings"), t("colHours"), t("colUnits"), t("colMaintenance")]}
+        numericFrom={2}
+        empty={t("noData")}
+        rows={report.resourceUsage.map((row) => [
+          row.bookings === 0 ? `${row.label} (${t("unused")})` : row.label,
+          tType(row.type),
+          format.number(row.bookings),
+          hours(row.hours),
+          row.type === "equipment" ? format.number(row.units) : "-",
+          format.number(row.maintenanceCount),
+        ])}
+      />
+      <DocTable
+        title={t("loansTitle")}
+        headers={[t("colReference"), t("colBorrower"), t("colEquipment"), t("colBorrowed"), t("colDue"), t("colReturned"), t("colStatus")]}
+        empty={t("noLoans")}
+        rows={report.loans.map((loan) => [
+          loan.reference,
+          loan.borrower,
+          `${loan.equipment} x${loan.quantity}`,
+          dateTime(loan.startAt),
+          dateTime(loan.dueAt),
+          loan.returnedAt ? dateTime(loan.returnedAt) : "-",
+          tLoan(loan.state),
+        ])}
+      />
+      <DocTable
+        title={t("maintenanceTitle")}
+        headers={[t("colResource"), t("colPeriod"), t("colReason"), t("colStatus"), t("colCancelled")]}
+        empty={t("noMaintenance")}
+        rows={report.maintenance.map((row) => [
+          row.label,
+          `${dateTime(row.startAt)} – ${dateTime(row.endAt)}`,
+          row.reason,
+          tMaintenance(row.status),
+          format.number(row.cancelledBookings),
+        ])}
+      />
+
       <section className="mt-12 grid grid-cols-2 gap-16 break-inside-avoid">
         <Signature label={t("preparedBy")} name={generatedBy} nameLabel={t("nameLine")} dateLabel={t("dateLine")} />
         <Signature label={t("verifiedBy")} name="" nameLabel={t("nameLine")} dateLabel={t("dateLine")} />
@@ -207,6 +253,58 @@ function Td({ className = "", colSpan, children }: { className?: string; colSpan
     <td colSpan={colSpan} className={`border border-neutral-400 px-2 py-1.5 align-top ${className}`}>
       {children}
     </td>
+  );
+}
+
+function DocTable({
+  title,
+  headers,
+  rows,
+  empty,
+  numericFrom,
+}: {
+  title: string;
+  headers: string[];
+  rows: string[][];
+  empty: string;
+  // Lajur dari indeks ini dijajar kanan (nombor)
+  numericFrom?: number;
+}) {
+  const isNumeric = (index: number) => numericFrom !== undefined && index >= numericFrom;
+  return (
+    <section className="mt-8">
+      <h2 className="mb-2 text-xs font-bold">{title}</h2>
+      <table className="w-full border-collapse border border-neutral-400">
+        <thead className="bg-neutral-100">
+          <tr>
+            {headers.map((header, index) => (
+              <Th key={header} className={isNumeric(index) ? "text-right" : ""}>
+                {header}
+              </Th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <Td className="text-neutral-600" colSpan={headers.length}>
+                {empty}
+              </Td>
+            </tr>
+          ) : (
+            rows.map((cells, rowIndex) => (
+              <tr key={rowIndex} className="break-inside-avoid">
+                {cells.map((cell, index) => (
+                  <Td key={index} className={isNumeric(index) ? "text-right tabular-nums" : ""}>
+                    {cell}
+                  </Td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

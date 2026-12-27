@@ -18,6 +18,7 @@ export type Profile = {
   email: string;
   full_name: string;
   department: string | null;
+  position: string | null; // jawatan (PRD v2.27)
   phone: string | null;
   language: Locale;
   theme: Theme;

@@ -48,16 +48,16 @@ export async function signIn(formData: FormData) {
   redirect(homePathFor(role));
 }
 
-export type RegisterField = "fullName" | "email" | "department" | "password" | "confirmPassword";
+export type RegisterField = "fullName" | "email" | "department" | "position" | "phone" | "password" | "confirmPassword";
 export type RegisterState = {
   // Kunci di bawah register.errors.* dalam messages/
   formError: RegisterErrorKey | null;
   fieldErrors: Partial<Record<RegisterField, RegisterErrorKey>>;
   // Nilai dihantar semula supaya borang tidak kosong selepas ralat (kata laluan tidak dipulangkan)
-  values: { fullName: string; email: string; department: string };
+  values: { fullName: string; email: string; department: string; position: string; phone: string };
 };
 
-const REGISTER_FIELDS: RegisterField[] = ["fullName", "email", "department", "password", "confirmPassword"];
+const REGISTER_FIELDS: RegisterField[] = ["fullName", "email", "department", "position", "phone", "password", "confirmPassword"];
 
 function isRegisterField(value: unknown): value is RegisterField {
   return REGISTER_FIELDS.some((field) => field === value);
@@ -70,10 +70,12 @@ export async function signUp(_previous: RegisterState, formData: FormData): Prom
     fullName: String(formData.get("fullName") ?? ""),
     email: String(formData.get("email") ?? ""),
     department: String(formData.get("department") ?? ""),
+    position: String(formData.get("position") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
     password: String(formData.get("password") ?? ""),
     confirmPassword: String(formData.get("confirmPassword") ?? ""),
   };
-  const values = { fullName: raw.fullName, email: raw.email, department: raw.department };
+  const values = { fullName: raw.fullName, email: raw.email, department: raw.department, position: raw.position, phone: raw.phone };
 
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) {
@@ -87,7 +89,7 @@ export async function signUp(_previous: RegisterState, formData: FormData): Prom
     return { formError: null, fieldErrors, values };
   }
 
-  const { fullName, email, department, password } = parsed.data;
+  const { fullName, email, department, position, phone, password } = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -120,13 +122,14 @@ export async function signUp(_previous: RegisterState, formData: FormData): Prom
     return { formError: "failed", fieldErrors: {}, values };
   }
 
-  // Jabatan dan bahasa semasa disimpan dalam profil (hak lajur membenarkan pengguna kemas kini profil sendiri)
+  // Jawatan, telefon (PRD v2.27), jabatan dan bahasa semasa disimpan dalam profil
+  // (hak lajur membenarkan pengguna kemas kini profil sendiri)
   const locale = (await cookies()).get(LOCALE_COOKIE)?.value;
   const language = LOCALES.find((value) => value === locale);
-  const changes = { ...(department ? { department } : {}), ...(language ? { language } : {}) };
-  if (Object.keys(changes).length > 0) {
-    await supabase.from("profiles").update(changes).eq("id", data.user.id);
-  }
+  await supabase
+    .from("profiles")
+    .update({ position, phone, ...(department ? { department } : {}), ...(language ? { language } : {}) })
+    .eq("id", data.user.id);
 
   redirect(homePathFor(role));
 }

@@ -31,7 +31,8 @@ Dicipta automatik oleh trigger handle_new_user bila akaun dicipta dalam Supabase
 | email | text unique not null | Mesti berakhir @rac.gov.my, baca sahaja di UI |
 | full_name | text not null | Min 2 aksara |
 | department | text | Boleh kosong pada awal, boleh edit |
-| phone | text nullable | Pilihan |
+| position | text nullable | Jawatan, maksimum 100 aksara. Wajib di borang daftar dan Profil (PRD v2.27) |
+| phone | text nullable | Wajib sebelum menempah, disemak oleh create_reservations (PRD v2.27) |
 | language | text not null default ms | ms atau en |
 | theme | text not null default light | light atau dark |
 | role | text not null default staff | staff, room_admin (Admin Bilik) atau it_admin (Admin IT) sahaja (PRD v2.25) |
@@ -119,7 +120,7 @@ Satu tempahan ada paling banyak 1 bilik dan sebarang bilangan equipment, sekuran
 | batch_id | uuid nullable | Sama untuk tempahan yang dihantar bersama (PRD FR3.8). Null untuk tempahan satu tarikh |
 | status | text not null default pending | pending, approved, rejected, cancelled, completed |
 | cancel_reason | text nullable | Sebab batal terus atau sebab Admin batal |
-| cancel_request_reason | text nullable | Sebab mohon batal kurang 2 jam |
+| cancel_request_reason | text nullable | Sebab mohon batal kurang 24 jam (PRD v2.27) |
 | cancel_requested_at | timestamptz nullable | Bila mohon batal dihantar |
 | cancelled_at | timestamptz nullable | Untuk ukur FYP |
 | cancelled_by | uuid nullable FK profiles.id | |
@@ -233,7 +234,7 @@ Fungsi claim_email_outbox(p_limit) (security definer, service_role sahaja): ambi
 | booking_approved | Peminta | Satu bahagian diluluskan |
 | booking_rejected | Peminta | Satu bahagian ditolak dengan sebab |
 | booking_cancelled | Peminta | Tempahan dibatalkan |
-| cancel_request | Admin | Staff mohon batal kurang 2 jam |
+| cancel_request | Admin | Staff mohon batal kurang 24 jam |
 | waiting_list_available | Pengguna waiting list | Slot kosong, 2 jam untuk claim |
 | booking_updated | Admin | Staff ubah tempahan pending (v2.24, fungsi update_reservation, migration 20261223000200_booking_edit.sql) |
 
@@ -313,9 +314,11 @@ Senarai item yang memegang slot dalam [p_from, p_to), termasuk peralatan lewat d
 Cipta satu tempahan bagi setiap slot dalam satu transaction (FR3, FR3.8). Langkah:
 - Semak peminta ialah Staff, tajuk, 1 hingga 10 slot, BR2, BR6, refreshment_provider hanya dengan bilik, dan satu baris bagi setiap peralatan.
 - Kunci advisory bagi setiap bilik dan peralatan, ikut susunan tetap. Dua tempahan serentak untuk resource sama diproses satu demi satu (BR4, BR5).
-- Semak semua slot dahulu, kemudian cipta reservations, approval_sections, reservation_items, activity_logs dan notifikasi booking_submitted kepada peminta dan semua Admin.
-- Slot lebih dari satu berkongsi batch_id.
-- Ralat: RAC_NOT_STAFF, RAC_INVALID, RAC_PAST, RAC_DURATION, RAC_NOT_ACTIVE, RAC_CONFLICT.
+- PRD v2.27 (fail `20261228000100_stakeholder_alignment.sql`): peminta mesti ada nombor telefon (RAC_PHONE_REQUIRED).
+- Semak semua slot dahulu. BR2 gagal menolak semua. Slot yang bertindih (BR4, BR5) dilangkau dan direkod sebagai activity_logs booking_conflict (satu bagi setiap slot); slot lain dicipta (PRD v2.27). Kemudian cipta reservations, approval_sections, reservation_items, activity_logs dan notifikasi booking_submitted kepada peminta dan Admin bahagian berkenaan.
+- Pulangan: `{ created: [{id, reference_number}], failed: [start_at] }`.
+- Slot yang dicipta lebih dari satu berkongsi batch_id.
+- Ralat: RAC_NOT_STAFF, RAC_PHONE_REQUIRED, RAC_INVALID, RAC_PAST, RAC_DURATION, RAC_NOT_ACTIVE, RAC_CONFLICT (semua slot bertindih).
 - Bila RAC_CONFLICT, Server Action tulis activity_logs booking_conflict supaya Booking Conflict Rate dikira dari data sebenar (FR10.2).
 
 ### Fungsi aliran kerja - Fasa 3 dan 4
@@ -325,7 +328,7 @@ Fail `20261209000200_workflow_functions.sql`. Semua security definer, semak pera
 | Fungsi | Siapa | Peraturan |
 |---|---|---|
 | decide_section(p_section_id, p_decision, p_reason) | Admin | FR9.1, BR7, BR8. Tolak tanpa sebab: RAC_REASON_REQUIRED. Bahagian ditolak bebaskan slot kepada waiting list. Pulangkan status keseluruhan. |
-| cancel_booking(p_reservation_id, p_reason) | Staff pemilik | BR9: lebih 2 jam sebelum mula. Jika tidak: RAC_MUST_REQUEST. |
+| cancel_booking(p_reservation_id, p_reason) | Staff pemilik | BR9: lebih 24 jam sebelum mula (PRD v2.27). Jika tidak: RAC_MUST_REQUEST. |
 | request_cancellation(p_reservation_id, p_reason) | Staff pemilik | BR9: sebab wajib, notifikasi cancel_request kepada semua Admin. |
 | admin_cancel(p_reservation_id, p_reason) | Admin Bilik jika ada bilik, Admin IT jika ada equipment (v2.25) | FR9.2: sahkan permohonan atau batal tempahan aktif. Sebab ambil dari permohonan jika kosong. |
 | confirm_return(p_item_id) | Admin | FR9.3: rekod pemulangan. Semua pulang dan tamat: completed. Proses waiting list peralatan. |
@@ -386,7 +389,7 @@ Semua polisi mesti guna auth.uid() dan semakan role dari profiles, bukan dari JW
 Tambahan pelaksanaan (Fasa 1):
 
 - anon tiada hak pada mana-mana table.
-- Hak lajur: profiles hanya full_name, department, phone, language, theme boleh dikemas kini oleh pengguna. notifications hanya is_read. waiting_list hanya status (left atau claimed) dan claimed_at.
+- Hak lajur: profiles hanya full_name, department, position, phone, language, theme boleh dikemas kini oleh pengguna. notifications hanya is_read. waiting_list hanya status (left atau claimed) dan claimed_at.
 - Tiada delete dari client pada mana-mana table.
 - Kekangan database: BR2 (tempoh), BR3 (unique index satu bilik), BR8 (sebab tolak), refreshment_provider, satu entri aktif waiting list bagi setiap pengguna dan slot.
 - Fail SQL: supabase/migrations/ (skema, fungsi, RLS) dan supabase/seed.sql. Langkah pasang dalam supabase/SETUP.md.
@@ -408,5 +411,5 @@ Seed mesti idempotent. Jalankan sekali sahaja. Jika seed sudah wujud, jangan cip
 - BR5: kuantiti equipment tidak melebihi baki.
 - BR6: resource bukan active tidak boleh ditempah.
 - BR8: reject wajib ada sebab.
-- BR9: batal ikut peraturan 2 jam.
+- BR9: batal ikut peraturan 24 jam (PRD v2.27).
 - BR10: FIFO waiting list.

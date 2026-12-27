@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/bookings/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { ExportCsvButton } from "@/components/reports/export-csv-button";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
+import { ReportDetailCards } from "@/components/reports/report-detail-cards";
 import { ReportDocument } from "@/components/reports/report-document";
 import { ReportFilters } from "@/components/reports/report-filters";
 import { TrendChart } from "@/components/reports/trend-chart";
@@ -445,6 +446,13 @@ export default async function ReportsPage({
                 )}
               </CardContent>
             </Card>
+
+            <ReportDetailCards
+              report={report}
+              period={period}
+              resource={resource}
+              periodLabel={periodLabel(period)}
+            />
           </section>
         </div>
       </div>

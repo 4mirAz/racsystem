@@ -59,3 +59,7 @@ export function periodSlug(period: ReportPeriod): string {
     ? months[0]
     : `${months[0]}_${months[months.length - 1]}`;
 }
+
+// PRD v2.27 (PQ25): satu CSV bagi setiap jenis laporan, boleh dibuka dalam Excel
+export const REPORT_EXPORT_KINDS = ["bookings", "usage", "loans", "maintenance"] as const;
+export type ReportExportKind = (typeof REPORT_EXPORT_KINDS)[number];

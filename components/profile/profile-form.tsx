@@ -28,13 +28,14 @@ export function ProfileForm({ profile, currentLocale }: { profile: Profile; curr
 
   const [fullName, setFullName] = useState(profile.full_name);
   const [department, setDepartment] = useState(profile.department ?? "");
+  const [position, setPosition] = useState(profile.position ?? "");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const language = currentLocale;
   const theme: Theme = resolvedTheme === "dark" ? "dark" : "light";
   // Tema hanya diketahui di pelayar; elak beza render server dan klien
   const isMounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
-  const parsed = profileUpdateSchema.safeParse({ fullName, department, phone, language, theme });
+  const parsed = profileUpdateSchema.safeParse({ fullName, department, position, phone, language, theme });
   const invalid = new Set(parsed.success ? [] : parsed.error.issues.map((issue) => String(issue.path[0])));
 
   // FR12.2 / FR12.4: pilihan paparan berkuat kuasa serta-merta
@@ -84,6 +85,13 @@ export function ProfileForm({ profile, currentLocale }: { profile: Profile; curr
               <Input id="profile-email" value={profile.email} readOnly className="h-10 bg-muted" />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                id="profile-position"
+                label={t("profile.position")}
+                error={showErrors && invalid.has("position") ? t("profile.errors.positionRequired") : null}
+              >
+                <Input id="profile-position" value={position} maxLength={100} aria-required className="h-10" onChange={(event) => setPosition(event.target.value)} />
+              </Field>
               <Field id="profile-department" label={t("profile.department")}>
                 <Input id="profile-department" value={department} maxLength={100} className="h-10" onChange={(event) => setDepartment(event.target.value)} />
               </Field>
@@ -93,7 +101,7 @@ export function ProfileForm({ profile, currentLocale }: { profile: Profile; curr
                 hint={t("profile.phoneHint")}
                 error={showErrors && invalid.has("phone") ? t("profile.errors.phoneInvalid") : null}
               >
-                <Input id="profile-phone" type="tel" value={phone} maxLength={20} className="h-10" onChange={(event) => setPhone(event.target.value)} />
+                <Input id="profile-phone" type="tel" value={phone} maxLength={20} aria-required className="h-10" onChange={(event) => setPhone(event.target.value)} />
               </Field>
             </div>
             <Field id="profile-role" label={t("profile.role")} hint={t("profile.roleHint")}>

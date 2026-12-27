@@ -65,7 +65,7 @@ const KIND_ICONS: Record<Kind, LucideIcon> = {
   return: PackageCheck,
 };
 
-// Paling mendesak dahulu: permohonan batal (< 2 jam, BR9), pulangan lewat, kelulusan (FIFO), pulangan dalam tempoh
+// Paling mendesak dahulu: permohonan batal (< 24 jam, BR9), pulangan lewat, kelulusan (FIFO), pulangan dalam tempoh
 const PRIORITY = {
   cancellation: 0,
   lateReturn: 1,
@@ -240,6 +240,7 @@ async function ActionCard({
         <p className="text-sm text-muted-foreground">
           {booking.requesterName}
           {booking.requesterDepartment && ` · ${booking.requesterDepartment}`}
+          {booking.requesterPhone && ` · ${booking.requesterPhone}`}
           {" · "}
           {format.dateTime(start, {
             weekday: "short",
@@ -321,7 +322,7 @@ async function ApprovalBody({
   );
 }
 
-// FR9.2 / BR9: Staff mohon batal kurang 2 jam sebelum mula, Admin sahkan
+// FR9.2 / BR9: Staff mohon batal kurang 24 jam sebelum mula, Admin sahkan
 async function CancellationBody({ booking }: { booking: BookingDetail }) {
   const t = await getTranslations("approvals");
   const format = await getFormatter();

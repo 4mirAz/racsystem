@@ -14,7 +14,7 @@ import { PASSWORD_MIN_LENGTH } from "@/lib/validations";
 const INITIAL_STATE: RegisterState = {
   formError: null,
   fieldErrors: {},
-  values: { fullName: "", email: "", department: "" },
+  values: { fullName: "", email: "", department: "", position: "", phone: "" },
 };
 
 type FieldProps = {
@@ -93,12 +93,31 @@ export function RegisterForm() {
         error={errorFor("email")}
       />
       <Field
+        name="position"
+        label={t("position")}
+        autoComplete="organization-title"
+        required
+        defaultValue={state.values.position}
+        error={errorFor("position")}
+      />
+      <Field
         name="department"
         label={t("department")}
         hint={t("optional")}
-        autoComplete="organization-title"
+        autoComplete="organization"
         defaultValue={state.values.department}
         error={errorFor("department")}
+      />
+      <Field
+        name="phone"
+        type="tel"
+        label={t("phone")}
+        hint={t("phoneHint")}
+        autoComplete="tel"
+        required
+        maxLength={20}
+        defaultValue={state.values.phone}
+        error={errorFor("phone")}
       />
       <Field
         name="password"

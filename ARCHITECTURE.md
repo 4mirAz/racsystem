@@ -221,7 +221,7 @@ Sebelum kata siap, uji:
 3. Staff hanya nampak Reserved untuk tempahan orang lain.
 4. Reject tanpa sebab ditolak.
 5. Waiting list FIFO, 2 jam claim, orang seterusnya dimaklumkan.
-6. Cancel lebih 2 jam terus, kurang 2 jam perlu mohon dan Admin sahkan.
+6. Cancel lebih 24 jam terus, kurang 24 jam perlu mohon dan Admin sahkan (PRD v2.27).
 7. Hanya Admin IT boleh Confirm Return (PRD v2.25).
 8. Resource bukan active tidak boleh ditempah walaupun dipanggil terus dari Server Action.
 9. Hanya Admin boleh akses /reports dan export CSV.

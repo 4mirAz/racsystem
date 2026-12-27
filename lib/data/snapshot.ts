@@ -29,7 +29,13 @@ import { listAllResources } from "./resources";
 // RLS menentukan baris yang dipulangkan: Admin dapat semua, Staff dapat miliknya sahaja.
 // Muat sekali bagi setiap request (React cache).
 
-export type ProfileName = { id: string; full_name: string; department: string | null };
+export type ProfileName = {
+  id: string;
+  full_name: string;
+  department: string | null;
+  position: string | null;
+  phone: string | null;
+};
 
 export type Snapshot = {
   reservations: Reservation[];
@@ -144,7 +150,13 @@ const activitySchema = z.object({
   created_at: instant,
 });
 
-const profileSchema = z.object({ id: z.string(), full_name: z.string(), department: z.string().nullable() });
+const profileSchema = z.object({
+  id: z.string(),
+  full_name: z.string(),
+  department: z.string().nullable(),
+  position: z.string().nullable(),
+  phone: z.string().nullable(),
+});
 
 async function loadSupabaseSnapshot(rooms: Room[], equipments: Equipment[]): Promise<Snapshot> {
   const supabase = await createClient();
@@ -158,7 +170,7 @@ async function loadSupabaseSnapshot(rooms: Room[], equipments: Equipment[]): Pro
       .from("activity_logs")
       .select(Object.keys(activitySchema.shape).join(", "))
       .in("action", [...ACTIVITY_ACTIONS]),
-    supabase.from("profiles").select("id, full_name, department"),
+    supabase.from("profiles").select("id, full_name, department, position, phone"),
   ]);
   const failed = [reservations, sections, items, waitingList, notifications, activityLogs, profiles].find(
     (result) => result.error,

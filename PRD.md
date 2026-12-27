@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.26 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.25)
+Versi PRD: 2.27 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.26)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -66,6 +66,8 @@ Perubahan v2.24 (23 Disember 2026, disahkan pemilik projek): Staff boleh ubah te
 
 Perubahan v2.25 (23 Disember 2026, disahkan pemilik projek): tiga aktor. Peranan Admin dipecahkan kepada Admin Bilik (room_admin, Bahagian Pentadbiran, urus bilik mesyuarat) dan Admin IT (it_admin, Unit IT, urus peralatan IT). Kedua-dua Admin guna halaman yang sama; setiap halaman hanya papar dan benarkan tindakan bagi bahagian sendiri. Admin Bilik lulus / tolak bahagian bilik dan urus bilik. Admin IT lulus / tolak bahagian equipment, sahkan pemulangan (Confirm Return), urus equipment dan urus pengguna (/admin/users). Permohonan batal dan batal oleh Admin: tempahan yang ada bilik oleh Admin Bilik, yang ada equipment oleh Admin IT (tempahan campur oleh mana-mana satu). Notifikasi booking_submitted, booking_updated dan cancel_request dihantar kepada Admin bahagian berkaitan sahaja. Kedua-dua Admin nampak kalendar penuh, Dashboard dan semua laporan (digabung). Peranan kekal ditetapkan dalam database; akaun Admin sedia ada menjadi Admin Bilik. Semakan peranan dibuat di halaman, Server Action, fungsi database dan RLS. Menggantikan "Hanya dua peranan" dalam Section 4 dan "Peranan IT Admin" dalam Luar Skop.
 
+Perubahan v2.27 (28 Disember 2026, disahkan pemilik projek berdasarkan jawapan temu bual stakeholder PQ1 hingga PQ30): (1) Laporan (FR10.2, FR10.3, FR10.5, PQ10 dan PQ25): ditambah tiga jadual, setiap satu dengan Export CSV sendiri (boleh dibuka dalam Excel), selain penunjuk sedia ada: Penggunaan Sumber (setiap bilik dan peralatan, termasuk yang tidak digunakan: bilangan tempahan, jam ditempah, unit dipinjam, bilangan penyelenggaraan), Rekod Pinjaman & Pemulangan (peralatan dalam tempahan diluluskan: peminjam, telefon, tarikh pinjam, patut dipulangkan, dipulangkan pada, status Belum dipulangkan / Lewat / Dipulangkan / Dipulangkan lewat, disahkan oleh) dan Kekerapan Penyelenggaraan (dari jadual FR8.6). Jadual sama dimasukkan dalam PDF. Format kekal CSV, tiada fail .xlsx. Laporan kekal untuk Admin sahaja. (2) Jawatan dan telefon (FR2.1, PQ11 dan PQ14): medan jawatan ditambah pada /register dan Profil; jawatan dan nombor telefon wajib. Staff tanpa telefon tidak boleh menempah (disemak di server, RAC_PHONE_REQUIRED) dan halaman tempahan memaparkan pautan ke Profil. Admin nampak telefon dan jawatan peminta dalam butiran tempahan dan Kelulusan. (3) Beberapa tarikh (FR3.8, PQ17): tarikh yang bertindih dilangkau dan dipaparkan kepada Staff, tarikh lain tetap ditempah. Jika semua tarikh bertindih, tiada tempahan dicipta. Setiap tarikh yang dilangkau direkod sebagai booking_conflict. (4) Pembatalan (BR9, FR3.6, PQ19): had batal terus ditukar daripada 2 jam kepada 24 jam (1 hari) sebelum mula; kurang 24 jam perlu mohon dengan sebab dan Admin sahkan. Tidak berubah atas keputusan pemilik: daftar sendiri tanpa kelulusan akaun (PQ14, v2.19) dan Staff hanya nampak Reserved untuk tempahan orang lain (PQ21).
+
 Perubahan v2.26 (26 Disember 2026, disahkan pemilik projek): modul Penyelenggaraan untuk Admin (FR8.6). Admin Bilik jadualkan penyelenggaraan bilik, Admin IT jadualkan penyelenggaraan peralatan (seluruh jenis, semua unit) di /admin/maintenance dengan medan sumber, tarikh dan masa mula, tarikh dan masa tamat serta sebab. Tempoh penyelenggaraan menyekat tempahan baharu di server dan dipapar sebagai blok Penyelenggaraan dalam kalendar. Tempahan aktif yang bertindih dibatalkan automatik bila jadual disimpan, dan Staff berkenaan menerima notifikasi booking_cancelled (dalam sistem dan emel). Status sumber bertukar kepada maintenance bila tempoh bermula dan kembali active bila tempoh tamat (disemak oleh run_maintenance). Admin boleh batal jadual yang belum bermula atau tamatkan awal tempoh yang sedang berjalan; tempahan yang telah dibatalkan tidak dipulihkan. Sejarah jadual disimpan dan setiap tindakan direkod dalam log aktiviti. Tiada jenis notifikasi baharu; tiada kos atau vendor (bayaran kekal luar skop).
 
 Perubahan v2.23 (23 Disember 2026, disahkan pemilik projek berdasarkan maklum balas F2 dan F3 iterasi pertama Chapter 4): (1) Reset kata laluan sendiri melalui emel (FR1.9). /forgot-password ada borang emel @rac.gov.my. Server hantar emel berisi pautan reset sekali guna yang luput dalam 1 jam; pautan buka /reset-password untuk tetapkan kata laluan baharu (8 hingga 72 aksara). Mesej sama dipapar sama ada akaun wujud atau tidak, akaun tidak aktif tidak dihantar emel, dan permintaan dihadkan sekali seminit bagi setiap akaun. Tiada tukar kata laluan dari halaman Profil. (2) Notifikasi emel (FR7.1): setiap satu daripada 6 jenis notifikasi dalam sistem juga dihantar ke emel penerima dalam bahasa pilihannya, dengan pautan ke halaman berkaitan. Notifikasi dalam sistem kekal sumber utama; emel hanya salinan. Emel dihantar oleh server melalui Gmail SMTP (App Password dalam .env.local dan Vercel, bukan dalam kod). Untuk ujian dan demo, pemboleh ubah EMAIL_TEST_INBOX hala semua emel ke satu peti ujian kerana akaun demo bukan peti emel sebenar. WhatsApp dan SMS kekal di luar skop. Menggantikan "tiada emel reset dan tiada reset sendiri" (v2.17, FR1.1) dan "Notifikasi dalam sistem sahaja, tiada emel" (FR7.1).
@@ -98,7 +100,7 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 - Kalendar Week (default) / Day / Month. Staff nampak slot orang lain sebagai Reserved sahaja.
 - Admin lulus / tolak bahagian bilik dan bahagian equipment secara berasingan
 - Waiting list (FIFO) + notifikasi bila slot kosong
-- Cancel, Mohon Batal (kurang 2 jam), Pemulangan equipment (disahkan Admin), Laporan asas + export CSV dan PDF (v2.21)
+- Cancel, Mohon Batal (kurang 24 jam, v2.27), Pemulangan equipment (disahkan Admin), Laporan asas + export CSV dan PDF (v2.21)
 - Notifikasi dalam sistem, dengan salinan ke emel penerima (v2.23)
 - Reset kata laluan sendiri melalui emel (v2.23)
 - Dwibahasa BM / EN dengan toggle, Dark Mode
@@ -206,7 +208,7 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 - FR1.8 (v2.19) Halaman /register: nama penuh (2 hingga 100 aksara), emel @rac.gov.my, bahagian / unit (pilihan), kata laluan (8 hingga 72 aksara) dan sahkan kata laluan. Semakan Zod di server; emel bukan @rac.gov.my ditolak sebelum hubungi Supabase. Emel yang sudah didaftar ditolak dengan mesej jelas. Selepas berjaya, profil Staff dicipta oleh handle_new_user dan pengguna terus dibawa ke /calendar. Tiada emel pengesahan dan tiada kelulusan akaun.
 
 ### FR2 - Manage Profile (UC02)
-- FR2.1 Profil: nama penuh (min. 2 aksara), emel (baca sahaja), jabatan, telefon (pilihan), bahasa pilihan (BM/EN), tema (Light/Dark). Peranan dipaparkan (baca sahaja).
+- FR2.1 Profil: nama penuh (min. 2 aksara), emel (baca sahaja), jawatan (wajib, v2.27), jabatan, telefon (wajib sebelum menempah, v2.27), bahasa pilihan (BM/EN), tema (Light/Dark). Peranan dipaparkan (baca sahaja).
 - FR2.2 Bahasa dan tema bertukar serta-merta apabila ditukar dan disimpan dalam profil.
 
 ### FR3 - Manage Reservation (UC03)
@@ -217,9 +219,9 @@ Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenanc
 - FR3.3 Selepas hantar: status pending, nombor rujukan RAC-YYYY-XXXX (contoh RAC-2026-0042). Satu bahagian kelulusan dicipta untuk bilik (jika ada) dan satu untuk equipment (jika ada). Admin dan peminta dapat notifikasi.
 - FR3.4 My Bookings: jadual rujukan, tajuk, tarikh/masa, resource, status. Tab: All, Pending Approval, Approved, Rejected, Cancelled, Completed. Ada carian ikut rujukan, tajuk dan resource, dan tapis ikut tarikh dan jenis resource.
 - FR3.5 Butiran tempahan: peminta, masa, tujuan, status keseluruhan, kad setiap bahagian (keputusan, sebab tolak, siapa dan bila membuat keputusan, status pemulangan setiap equipment).
-- FR3.6 Cancel (BR9): lebih 2 jam sebelum mula, Cancel Reservation terus jadi cancelled. Kurang 2 jam, butang jadi Request Cancellation (< 2 Hours) dengan sebab wajib, dan Admin sahkan. Admin boleh batalkan bila-bila masa. Hanya tempahan aktif (pending, approved) yang belum tamat boleh dibatalkan.
+- FR3.6 Cancel (BR9): lebih 24 jam sebelum mula (v2.27), Cancel Reservation terus jadi cancelled. Kurang 24 jam, butang jadi Request Cancellation (< 24 Hours) dengan sebab wajib, dan Admin sahkan. Admin boleh batalkan bila-bila masa. Hanya tempahan aktif (pending, approved) yang belum tamat boleh dibatalkan.
 - FR3.7 Selepas pembatalan, sistem proses waiting list (UC05).
-- FR3.8 Beberapa tarikh (halaman bilik dan borang peralatan sahaja): Staff boleh pilih sehingga 10 tarikh (jalur tarikh di halaman bilik, kalendar pilih banyak di borang peralatan) dengan slot masa yang sama. Satu Hantar cipta satu tempahan biasa bagi setiap tarikh, dengan nombor rujukan sendiri dan batch_id yang sama. Setiap tempahan ikut BR2 hingga BR10 secara berasingan (kelulusan, pembatalan, waiting list). Jika mana-mana tarikh bertindih atau gagal semakan, tiada tempahan dicipta dan tarikh bermasalah ditunjukkan (semua atau tiada).
+- FR3.8 Beberapa tarikh (halaman bilik dan borang peralatan sahaja): Staff boleh pilih sehingga 10 tarikh (jalur tarikh di halaman bilik, kalendar pilih banyak di borang peralatan) dengan slot masa yang sama. Satu Hantar cipta satu tempahan biasa bagi setiap tarikh, dengan nombor rujukan sendiri dan batch_id yang sama. Setiap tempahan ikut BR2 hingga BR10 secara berasingan (kelulusan, pembatalan, waiting list). Jika tarikh gagal semakan masa (BR2), tiada tempahan dicipta. Tarikh yang bertindih (BR4, BR5) dilangkau dan ditunjukkan selepas hantar, tarikh lain tetap ditempah; jika semua tarikh bertindih, tiada tempahan dicipta (v2.27).
 - FR3.10 (v2.24) Ubah tempahan: Staff pemilik boleh ubah tempahan di /bookings/[id]/edit selagi status Pending, semua bahagian kelulusan Pending, belum bermula dan tiada permohonan batal. Semua medan tempahan boleh diubah (satu tarikh). Tempahan bilik boleh tukar bilik. Server (update_reservation) semak semula semua syarat dan pertindihan kecuali tempahan itu sendiri, cipta semula bahagian kelulusan ikut sumber baharu, rekod log aktiviti booking_updated (dengan nilai lama) dan maklumkan Admin. Admin tidak boleh ubah tempahan Staff.
 - FR3.9 Makan/Minum (tempahan bilik sahaja, pilihan): Makan/Minum disediakan oleh salah satu: PO Unit Pentadbiran, PO Unit Kewangan, PO Unit Hartanah, PO Unit Pembangunan, Urus Setia Mesyuarat. Default Tiada. Dipapar dalam ringkasan, butiran tempahan dan kad kelulusan Admin. Server tolak nilai ini jika tempahan tiada bilik. Maklumat sahaja: tiada notifikasi kepada unit berkenaan (FR7.1).
 
@@ -272,8 +274,8 @@ Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kel
 
 ### FR10 - Generate Usage Report (UC10)
 - FR10.1 Halaman /reports (Admin sahaja). Tapis tempoh dan resource. Tempoh: satu bulan (12 bulan terkini), 6 bulan berakhir pada bulan dipilih, atau satu tahun (tahun semasa dan 2 tahun sebelumnya). Semua penunjuk, carta, jadual dan CSV ikut tempoh dipilih. Carta trend untuk satu bulan tunjuk 6 bulan hingga bulan itu.
-- FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend.
-- FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Halaman Dashboard tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV dan PDF.
+- FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend. Jadual (v2.27): Penggunaan Sumber (semua bilik dan peralatan, termasuk yang tidak digunakan), Rekod Pinjaman & Pemulangan, Kekerapan Penyelenggaraan.
+- FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Halaman Dashboard tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV dan PDF. Setiap jadual v2.27 ada butang CSV sendiri (penggunaan sumber, pinjaman dan pemulangan, penyelenggaraan); Rekod Pinjaman di skrin tunjuk 10 terbaru.
 - FR10.4 getReport dan exportReportCSV mesti semak peranan Admin di server.
 - FR10.5 (v2.21) Export Report (PDF): butang di sebelah CSV buka dialog cetak pelayar (Simpan sebagai PDF), A4. PDF ialah dokumen laporan rasmi, bukan salinan skrin Dashboard: kepala (RAC, sistem, "LAPORAN PENGGUNAAN"), blok maklumat (tempoh, sumber, no. laporan RPT-<tempoh>, tarikh jana, nama Admin), jadual bergaris senarai penuh tempahan dalam tempoh, ringkasan penunjuk dengan JUMLAH TEMPAHAN, jadual ikut status, sumber paling kerap digunakan dan trend bulanan (jadual, tiada carta), ruang tandatangan Disediakan / Disahkan oleh, dan nota cara kiraan. Hitam dan kelabu sahaja; cetakan sentiasa tema cerah. Halaman /reports kekal Admin sahaja, jadi PDF juga Admin sahaja.
 
@@ -305,7 +307,7 @@ Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kel
 | BR6 | Resource berstatus maintenance, damaged atau inactive tidak boleh ditempah. |
 | BR7 | Status keseluruhan dikira daripada bahagian (lihat FR9.6). Penolakan satu bahagian tidak menolak bahagian lain. |
 | BR8 | Penolakan wajib ada sebab. |
-| BR9 | Batal terus jika lebih 2 jam sebelum mula. Dalam 2 jam, Staff hantar permohonan dengan sebab dan Admin sahkan. Admin boleh batal bila-bila masa. |
+| BR9 | Batal terus jika lebih 24 jam sebelum mula (v2.27). Dalam 24 jam, Staff hantar permohonan dengan sebab dan Admin sahkan. Admin boleh batal bila-bila masa. |
 | BR10 | Waiting list FIFO. Bila slot kosong, orang pertama dimaklumkan dan ada 2 jam untuk claim, selepas itu entri tamat dan orang seterusnya dimaklumkan. |
 
 ## 9. Kitar Status
@@ -346,7 +348,8 @@ Tiada kitar status akaun pengguna.
 - Staff hanya nampak Reserved untuk tempahan orang lain.
 - Rejection tanpa sebab ditolak oleh sistem.
 - Waiting list: orang pertama dapat notifikasi, ada 2 jam untuk claim, kemudian orang seterusnya.
-- Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
+- Cancel lebih 24 jam terus, kurang 24 jam perlu mohon + sebab, Admin sahkan (v2.27).
+- Telefon wajib sebelum menempah; tempahan beberapa tarikh melangkau tarikh bertindih sahaja; laporan penggunaan sumber, pinjaman dan pemulangan serta penyelenggaraan boleh dieksport ke CSV (v2.27).
 - Hanya Admin boleh Confirm Return.
 - Resource bukan active tidak boleh ditempah (termasuk semakan di server).
 - 7 jenis notifikasi dalam sistem berfungsi, dan salinan emel diterima (atau di peti EMAIL_TEST_INBOX) (v2.23, v2.24).

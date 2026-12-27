@@ -73,8 +73,15 @@ export default async function BookingDetailPage({ params }: PageProps<"/bookings
                 </Detail>
                 <Detail label={t("bookingDetail.requester")}>
                   {booking.requesterName}
-                  {booking.requesterDepartment && (
-                    <span className="block text-xs text-muted-foreground">{booking.requesterDepartment}</span>
+                  {(booking.requesterPosition || booking.requesterDepartment) && (
+                    <span className="block text-xs text-muted-foreground">
+                      {[booking.requesterPosition, booking.requesterDepartment].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
+                  {booking.requesterPhone && (
+                    <a href={`tel:${booking.requesterPhone.replace(/\s/g, "")}`} className="block text-xs tabular-nums hover:underline">
+                      {booking.requesterPhone}
+                    </a>
                   )}
                 </Detail>
                 <Detail label={t("bookingDetail.time")}>
@@ -129,7 +136,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/bookings
   );
 }
 
-// BR9 / FR3.6: hanya tempahan aktif yang belum tamat. Staff: lebih 2 jam batal terus, kurang 2 jam mohon.
+// BR9 / FR3.6: hanya tempahan aktif yang belum tamat. Staff: lebih 24 jam batal terus, kurang 24 jam mohon.
 // Admin boleh batal bila-bila masa. Staff yang sudah mohon tidak boleh mohon lagi.
 function resolveCancelMode(booking: BookingDetail, user: Profile, now: Date): CancelMode | null {
   if (!isActiveBooking(booking.status) || new Date(booking.endAt) <= now) return null;
