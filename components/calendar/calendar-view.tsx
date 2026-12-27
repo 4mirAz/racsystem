@@ -93,6 +93,10 @@ export function CalendarView({
         {ACTIVE_BOOKING_STATUSES.map((status) => (
           <StatusBadge key={status} status={status} />
         ))}
+        {/* FR8.6 (PRD v2.26): warna blok tempoh penyelenggaraan */}
+        <span className="inline-flex h-5 items-center rounded-4xl border border-status-expired/40 bg-status-expired/15 px-2 text-xs font-medium text-status-expired">
+          {t("calendar.maintenance")}
+        </span>
         {viewerRole === "staff" && (
           <span className="inline-flex h-5 items-center rounded-4xl px-2 text-xs font-medium ring-2 ring-primary">
             {t("calendar.myBooking")}

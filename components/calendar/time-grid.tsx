@@ -301,7 +301,7 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
               )}
               <span className="truncate text-[13px] leading-tight font-semibold">{label}</span>
               <span className="truncate text-xs text-muted-foreground">{timeText}</span>
-              {heightPx >= 80 && (
+              {heightPx >= 80 && !event.isMaintenance && (
                 <span className="truncate text-xs">
                   {statusText}
                   {event.quantity !== null && ` · ${t("calendar.units", { count: event.quantity })}`}

@@ -771,7 +771,7 @@
     "endNow": "Tamatkan",
     "endNowTitle": "Tamatkan penyelenggaraan {name}?",
     "endNowBody": "Status sumber kembali Aktif dan ia boleh ditempah semula. Tempahan yang telah dibatalkan tidak dipulihkan.",
-    "cancelSchedule": "Batal",
+    "cancelSchedule": "Batal Jadual",
     "cancelScheduleTitle": "Batal jadual penyelenggaraan {name}?",
     "cancelScheduleBody": "Jadual ini dibuang dan slot boleh ditempah semula. Tempahan yang telah dibatalkan tidak dipulihkan.",
     "errors": {

@@ -771,7 +771,7 @@
     "endNow": "End now",
     "endNowTitle": "End maintenance for {name}?",
     "endNowBody": "The resource returns to Active and can be booked again. Bookings already cancelled are not restored.",
-    "cancelSchedule": "Cancel",
+    "cancelSchedule": "Cancel Schedule",
     "cancelScheduleTitle": "Cancel maintenance schedule for {name}?",
     "cancelScheduleBody": "This schedule is removed and the slot can be booked again. Bookings already cancelled are not restored.",
     "errors": {
