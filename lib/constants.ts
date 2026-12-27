@@ -33,6 +33,11 @@ export const DEFAULT_THEME: Theme = "light";
 export const RESOURCE_STATUSES = ["active", "maintenance", "damaged", "inactive"] as const; // BR6
 export type ResourceStatus = (typeof RESOURCE_STATUSES)[number];
 
+// FR8.6 (PRD v2.26): status jadual penyelenggaraan
+export const MAINTENANCE_STATUSES = ["scheduled", "in_progress", "completed", "cancelled"] as const;
+export type MaintenanceStatus = (typeof MAINTENANCE_STATUSES)[number];
+export const MAINTENANCE_REASON_MAX = 500; // sama dengan semakan di database
+
 export const BOOKING_STATUSES = [
   "pending",
   "approved",

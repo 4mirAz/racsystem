@@ -18,7 +18,8 @@
     "dashboard": "Dashboard",
     "collapse": "Collapse menu",
     "expand": "Expand menu",
-    "manageUsers": "Manage Users"
+    "manageUsers": "Manage Users",
+    "maintenance": "Maintenance"
   },
   "header": {
     "home": "Go to home page",
@@ -200,7 +201,9 @@
     "noFreeRooms": "No rooms are free at this time. Pick another time, or click a booking block to join the waiting list.",
     "busyRooms": "{count} more booked or inactive",
     "bookRoom": "Book {name}",
-    "roomColumn": "Open calendar for {name}"
+    "roomColumn": "Open calendar for {name}",
+    "maintenance": "Maintenance",
+    "maintenanceHint": "This resource is under maintenance and cannot be booked."
   },
   "resourceStatus": {
     "active": "Active",
@@ -568,6 +571,9 @@
       "booking_conflict": "Booking blocked (conflict)",
       "user_deactivated": "Account deactivated",
       "user_reactivated": "Account reactivated",
+      "booking_updated": "Booking updated",
+      "maintenance_scheduled": "Maintenance scheduled",
+      "maintenance_ended": "Maintenance ended / cancelled",
       "other": "Other activity"
     },
     "errors": {
@@ -724,6 +730,58 @@
     "editableHint": "You can edit this booking until an Admin decides on it.",
     "errors": {
       "notEditable": "Only pending bookings that have not started and have no Admin decision or cancellation request can be edited. Cancel it and make a new booking if needed."
+    }
+  },
+  "maintenance": {
+    "descriptionRooms": "Schedule meeting room maintenance. Room status changes automatically with the period.",
+    "descriptionEquipment": "Schedule IT equipment maintenance. Equipment status changes automatically with the period.",
+    "add": "Schedule Maintenance",
+    "formHelpRoom": "The room cannot be booked during this period.",
+    "formHelpEquipment": "All units of this equipment cannot be booked during this period.",
+    "room": "Room",
+    "equipment": "Equipment",
+    "choose": "Choose",
+    "startDate": "Start date",
+    "startTime": "Start time",
+    "endDate": "End date",
+    "endTime": "End time",
+    "reason": "Reason / notes",
+    "reasonPlaceholder": "Example: Air conditioning service",
+    "cancelWarning": "Active bookings that overlap this period will be cancelled automatically and the staff concerned will be notified.",
+    "save": "Save Schedule",
+    "saving": "Saving…",
+    "saved": "Maintenance schedule saved.",
+    "savedWithCancelled": "Schedule saved. {count, plural, one {# booking was} other {# bookings were}} cancelled and staff notified.",
+    "tabActive": "Upcoming & in progress",
+    "tabHistory": "History",
+    "emptyActive": "No maintenance scheduled",
+    "emptyActiveHelp": "Click Schedule Maintenance to add a new period.",
+    "emptyHistory": "No maintenance history",
+    "period": "Period",
+    "status": "Status",
+    "cancelledBookings": "Bookings cancelled",
+    "createdBy": "Scheduled by",
+    "actions": "Actions",
+    "statuses": {
+      "scheduled": "Scheduled",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "endNow": "End now",
+    "endNowTitle": "End maintenance for {name}?",
+    "endNowBody": "The resource returns to Active and can be booked again. Bookings already cancelled are not restored.",
+    "cancelSchedule": "Cancel",
+    "cancelScheduleTitle": "Cancel maintenance schedule for {name}?",
+    "cancelScheduleBody": "This schedule is removed and the slot can be booked again. Bookings already cancelled are not restored.",
+    "errors": {
+      "resourceRequired": "Choose a resource.",
+      "dateRequired": "Choose a date.",
+      "timeRequired": "Choose a time.",
+      "endBeforeStart": "End time must be after start time.",
+      "endPast": "End time has already passed.",
+      "reasonRequired": "A reason is required.",
+      "overlap": "A maintenance schedule already overlaps this period for this resource."
     }
   }
 }

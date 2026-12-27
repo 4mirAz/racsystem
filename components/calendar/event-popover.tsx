@@ -46,7 +46,8 @@ export function EventPopoverBody({
     endMinutes: toLocalMinutes(end),
   };
   const isOthersForStaff = viewerRole === "staff" && !event.isMine;
-  const canActOnSlot = isOthersForStaff && resourceBookable && !isPast;
+  // Tempoh penyelenggaraan bukan tempahan: tiada waiting list (FR8.6, PRD v2.26)
+  const canActOnSlot = isOthersForStaff && resourceBookable && !isPast && !event.isMaintenance;
 
   function handleJoinWaitingList() {
     startTransition(async () => {
@@ -64,8 +65,14 @@ export function EventPopoverBody({
             {t("calendar.myBooking")}
           </span>
         )}
-        <p className="font-semibold">{event.details?.title ?? t("calendar.reserved")}</p>
-        <StatusBadge status={event.status} className="w-fit" />
+        <p className="font-semibold">
+          {event.isMaintenance ? t("calendar.maintenance") : (event.details?.title ?? t("calendar.reserved"))}
+        </p>
+        {event.isMaintenance ? (
+          <p className="text-sm text-muted-foreground">{t("calendar.maintenanceHint")}</p>
+        ) : (
+          <StatusBadge status={event.status} className="w-fit" />
+        )}
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">

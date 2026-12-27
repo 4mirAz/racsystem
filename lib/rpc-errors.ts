@@ -19,6 +19,7 @@ const RPC_ERROR_KEYS: Record<string, MessageKey> = {
   RAC_SELF: "users.errors.self",
   RAC_NOT_EDITABLE: "bookingEdit.errors.notEditable",
   RAC_NOT_FOUND: "errors.noAccess",
+  RAC_MAINTENANCE_OVERLAP: "maintenance.errors.overlap",
 };
 
 export function rpcErrorKey(message: string, reasonRequiredKey: MessageKey = "errors.invalidInput"): MessageKey {

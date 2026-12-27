@@ -106,6 +106,7 @@ Jangan cipta folder pages/. Guna App Router sahaja.
 | /profile | Staff, Admin | Edit profil sendiri |
 | /admin/approvals | Admin Bilik, Admin IT | Satu senarai Perlu Tindakan (?type=approval / cancellation / return). Ditapis ikut bahagian; pemulangan untuk Admin IT sahaja (v2.25) |
 | /admin/resources | Admin Bilik, Admin IT | Admin Bilik urus bilik, Admin IT urus equipment (v2.25), dengan status semasa (kosong / digunakan, baki unit) |
+| /admin/maintenance | Admin Bilik, Admin IT | PRD v2.26 (FR8.6): jadual penyelenggaraan ikut jenis resource Admin, tab Akan datang / Sejarah |
 | /admin/users | Admin IT sahaja (v2.25) | PRD v2.20: senarai pengguna, nyahaktif / aktif semula |
 | /admin/users/[id] | Admin IT sahaja (v2.25) | Maklumat akaun, sejarah tempahan dan log aktiviti pengguna |
 | /reports | Admin sahaja | Halaman utama Admin: ringkasan hari ini, laporan bulanan + export CSV |

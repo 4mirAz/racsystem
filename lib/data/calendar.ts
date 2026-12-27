@@ -29,6 +29,7 @@ export async function getCalendarEvents(
         endAt: holding.endAt,
         status: holding.status, // status bahagian bagi resource ini, bukan status keseluruhan
         isMine: holding.isMine,
+        isMaintenance: holding.isMaintenance,
         quantity: holding.resourceType === "equipment" ? holding.quantity : null,
         details: holding.details
           ? {

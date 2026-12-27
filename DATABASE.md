@@ -17,6 +17,7 @@ Database: Supabase Postgres. Semua masa simpan sebagai timestamptz UTC.
 | waiting_list | Senarai menunggu FIFO |
 | notifications | Notifikasi dalam sistem, salinan ke emel (PRD v2.23) |
 | activity_logs | Log aktiviti ringkas |
+| maintenance_schedules | Jadual penyelenggaraan bilik dan peralatan (PRD v2.26) |
 
 Tiada table users tambahan. Tiada table untuk kelulusan akaun. Peranan (PRD v2.25) disimpan dalam profiles.role: staff, room_admin, it_admin.
 
@@ -250,7 +251,27 @@ Fungsi claim_email_outbox(p_limit) (security definer, service_role sahaja): ambi
 | target_user_id | uuid nullable FK profiles.id | PRD v2.20. Pengguna sasaran untuk user_deactivated / user_reactivated |
 | created_at | timestamptz default now() | |
 
-Admin boleh lihat senarai ringkas. Staff tidak nampak log orang lain.
+Admin boleh lihat senarai ringkas. Staff tidak nampak log orang lain. PRD v2.26 menambah aksi maintenance_scheduled dan maintenance_ended (butiran dalam details).
+
+## 10a. maintenance_schedules (PRD v2.26, FR8.6)
+
+| Lajur | Jenis | Peraturan |
+| --- | --- | --- |
+| id | uuid PK default gen_random_uuid() | |
+| resource_type | text not null, check in ('room','equipment') | |
+| room_id | uuid nullable FK rooms.id | Wajib jika resource_type = room |
+| equipment_id | uuid nullable FK equipments.id | Wajib jika resource_type = equipment (seluruh jenis, semua unit) |
+| start_at | timestamptz not null | |
+| end_at | timestamptz not null | end_at > start_at |
+| reason | text not null | 1 hingga 500 aksara |
+| status | text not null default scheduled | scheduled, in_progress, completed, cancelled |
+| cancelled_bookings | int not null default 0 | Bilangan tempahan dibatalkan automatik |
+| created_by | uuid not null FK profiles.id | Admin yang menjadualkan |
+| ended_by | uuid nullable FK profiles.id | Admin yang batal / tamatkan awal |
+| ended_at | timestamptz nullable | |
+| created_at, updated_at | timestamptz default now() | |
+
+RLS: Admin (is_admin) baca sahaja. Tulis hanya melalui fungsi schedule_maintenance dan end_maintenance (semakan rac_can_manage_resource_type: bilik room_admin, peralatan it_admin). Tempoh scheduled / in_progress dikira oleh check_room_conflict dan check_equipment_available (peralatan = 0 unit) dan dipapar oleh list_holdings (lajur is_maintenance). rac_apply_maintenance_schedules (dipanggil run_maintenance dan schedule_maintenance) tukar status: scheduled -> in_progress (sumber active / damaged -> maintenance), in_progress -> completed (sumber maintenance -> active jika tiada tempoh lain berjalan).
 
 ## 11. Fungsi dan Trigger Penting
 

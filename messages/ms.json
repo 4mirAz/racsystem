@@ -18,7 +18,8 @@
     "dashboard": "Dashboard",
     "collapse": "Kecilkan menu",
     "expand": "Besarkan menu",
-    "manageUsers": "Urus Pengguna"
+    "manageUsers": "Urus Pengguna",
+    "maintenance": "Penyelenggaraan"
   },
   "header": {
     "home": "Ke halaman utama",
@@ -200,7 +201,9 @@
     "noFreeRooms": "Tiada bilik kosong pada masa ini. Pilih masa lain, atau klik blok tempahan untuk sertai senarai menunggu.",
     "busyRooms": "{count} lagi penuh atau tidak aktif",
     "bookRoom": "Tempah {name}",
-    "roomColumn": "Buka kalendar {name}"
+    "roomColumn": "Buka kalendar {name}",
+    "maintenance": "Penyelenggaraan",
+    "maintenanceHint": "Sumber ini dalam tempoh penyelenggaraan dan tidak boleh ditempah."
   },
   "resourceStatus": {
     "active": "Aktif",
@@ -568,6 +571,9 @@
       "booking_conflict": "Tempahan disekat (bertindih)",
       "user_deactivated": "Akaun dinyahaktif",
       "user_reactivated": "Akaun diaktifkan semula",
+      "booking_updated": "Tempahan diubah",
+      "maintenance_scheduled": "Penyelenggaraan dijadualkan",
+      "maintenance_ended": "Penyelenggaraan ditamatkan / dibatalkan",
       "other": "Aktiviti lain"
     },
     "errors": {
@@ -724,6 +730,58 @@
     "editableHint": "Anda boleh ubah tempahan ini sehingga Admin membuat keputusan.",
     "errors": {
       "notEditable": "Hanya tempahan pending yang belum bermula, belum diputuskan Admin dan tiada permohonan batal boleh diubah. Batalkan dan buat tempahan baharu jika perlu."
+    }
+  },
+  "maintenance": {
+    "descriptionRooms": "Jadualkan penyelenggaraan bilik mesyuarat. Status bilik bertukar automatik ikut tempoh.",
+    "descriptionEquipment": "Jadualkan penyelenggaraan peralatan IT. Status peralatan bertukar automatik ikut tempoh.",
+    "add": "Jadualkan Penyelenggaraan",
+    "formHelpRoom": "Bilik tidak boleh ditempah sepanjang tempoh ini.",
+    "formHelpEquipment": "Semua unit peralatan ini tidak boleh ditempah sepanjang tempoh ini.",
+    "room": "Bilik",
+    "equipment": "Peralatan",
+    "choose": "Pilih",
+    "startDate": "Tarikh mula",
+    "startTime": "Masa mula",
+    "endDate": "Tarikh tamat",
+    "endTime": "Masa tamat",
+    "reason": "Sebab / catatan",
+    "reasonPlaceholder": "Contoh: Servis penghawa dingin",
+    "cancelWarning": "Tempahan aktif yang bertindih dengan tempoh ini akan dibatalkan secara automatik dan Staff berkenaan dimaklumkan.",
+    "save": "Simpan Jadual",
+    "saving": "Menyimpan…",
+    "saved": "Jadual penyelenggaraan disimpan.",
+    "savedWithCancelled": "Jadual disimpan. {count, plural, other {# tempahan}} dibatalkan dan Staff dimaklumkan.",
+    "tabActive": "Akan datang & berjalan",
+    "tabHistory": "Sejarah",
+    "emptyActive": "Tiada jadual penyelenggaraan",
+    "emptyActiveHelp": "Klik Jadualkan Penyelenggaraan untuk menambah tempoh baharu.",
+    "emptyHistory": "Tiada sejarah penyelenggaraan",
+    "period": "Tempoh",
+    "status": "Status",
+    "cancelledBookings": "Tempahan dibatalkan",
+    "createdBy": "Dijadualkan oleh",
+    "actions": "Tindakan",
+    "statuses": {
+      "scheduled": "Dijadualkan",
+      "in_progress": "Sedang berjalan",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
+    },
+    "endNow": "Tamatkan",
+    "endNowTitle": "Tamatkan penyelenggaraan {name}?",
+    "endNowBody": "Status sumber kembali Aktif dan ia boleh ditempah semula. Tempahan yang telah dibatalkan tidak dipulihkan.",
+    "cancelSchedule": "Batal",
+    "cancelScheduleTitle": "Batal jadual penyelenggaraan {name}?",
+    "cancelScheduleBody": "Jadual ini dibuang dan slot boleh ditempah semula. Tempahan yang telah dibatalkan tidak dipulihkan.",
+    "errors": {
+      "resourceRequired": "Pilih sumber.",
+      "dateRequired": "Pilih tarikh.",
+      "timeRequired": "Pilih masa.",
+      "endBeforeStart": "Masa tamat mesti selepas masa mula.",
+      "endPast": "Masa tamat sudah lepas.",
+      "reasonRequired": "Sebab wajib diisi.",
+      "overlap": "Sudah ada jadual penyelenggaraan yang bertindih untuk sumber ini."
     }
   }
 }

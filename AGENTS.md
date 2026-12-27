@@ -54,6 +54,7 @@ Jika kau terjumpa kod lama yang buat perkara di atas, buang. Jangan komen sahaja
 - Cancel lebih 2 jam terus. Kurang 2 jam mohon + sebab, Admin sahkan.
 - Hanya Admin IT boleh Confirm Return (PRD v2.25).
 - Resource bukan active tidak boleh ditempah, termasuk semakan di server.
+- Jadual penyelenggaraan (PRD v2.26): tempoh menyekat tempahan di server, tempahan bertindih dibatalkan dengan notifikasi, status resource maintenance lalu active secara automatik.
 - 7 jenis notifikasi dalam sistem (booking_updated ditambah PRD v2.24), dengan salinan ke emel penerima (PRD v2.23). SMTP App Password hanya dalam pemboleh ubah persekitaran.
 - Kalendar Week default, boleh tukar Day dan Month.
 - Toggle BM/EN dan Dark Mode berfungsi di semua halaman utama.
@@ -124,6 +125,7 @@ Semak semua ini ikut PRD Section 12:
 - [ ] Cancel lebih 2 jam terus, kurang 2 jam perlu mohon + sebab, Admin sahkan.
 - [ ] Hanya Admin IT boleh Confirm Return. Admin Bilik dan Admin IT hanya nampak dan putuskan bahagian sendiri (PRD v2.25).
 - [ ] Resource bukan active tidak boleh ditempah termasuk semakan di server.
+- [ ] Jadual penyelenggaraan sekat tempahan dalam tempohnya, batal tempahan bertindih dan tukar status resource secara automatik (PRD v2.26).
 - [ ] 7 jenis notifikasi dalam sistem berfungsi, salinan emel diterima (PRD v2.23, v2.24).
 - [ ] Staff boleh ubah tempahan pending sebelum keputusan Admin, semakan pertindihan di server (PRD v2.24).
 - [ ] Lupa kata laluan: emel reset diterima dan pautan sekali guna berfungsi (PRD v2.23).

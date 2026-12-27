@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { type CalendarScope, calendarHref } from "@/lib/calendar-view";
 import { addDays, type LocalDate, localDateToDisplayDate, localToInstant } from "@/lib/datetime";
-import { STATUS_DOT_CLASSES } from "@/lib/status-styles";
+import { MAINTENANCE_DOT_CLASS, STATUS_DOT_CLASSES } from "@/lib/status-styles";
 import type { CalendarEvent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ export function MonthGrid({ days, monthKey, today, events, scope, rooms }: Month
                 </span>
                 {dayEvents.slice(0, MAX_EVENTS_PER_DAY).map((event) => (
                   <span key={event.key} className="flex min-w-0 items-center gap-1 text-xs">
-                    <span className={cn("size-2 shrink-0 rounded-full", STATUS_DOT_CLASSES[event.status])} aria-hidden />
+                    <span className={cn("size-2 shrink-0 rounded-full", event.isMaintenance ? MAINTENANCE_DOT_CLASS : STATUS_DOT_CLASSES[event.status])} aria-hidden />
                     <span className="hidden shrink-0 tabular-nums md:inline">
                       {formatTime(format, new Date(event.startAt))}
                     </span>
@@ -76,7 +76,7 @@ export function MonthGrid({ days, monthKey, today, events, scope, rooms }: Month
                       <span className="shrink-0 font-semibold tabular-nums">{roomCodes.get(event.resourceId)}</span>
                     )}
                     <span className={cn("truncate", event.isMine && "font-semibold")}>
-                      {event.details?.title ?? t("reserved")}
+                      {event.isMaintenance ? t("maintenance") : (event.details?.title ?? t("reserved"))}
                     </span>
                   </span>
                 ))}

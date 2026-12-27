@@ -31,6 +31,9 @@ const KNOWN_ACTIONS = [
   "booking_conflict",
   "user_deactivated",
   "user_reactivated",
+  "booking_updated",
+  "maintenance_scheduled",
+  "maintenance_ended",
 ] as const;
 type KnownAction = (typeof KNOWN_ACTIONS)[number] | "other";
 

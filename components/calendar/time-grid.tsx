@@ -22,7 +22,7 @@ import {
   minutesToTimeLabel,
   toLocalMinutes,
 } from "@/lib/datetime";
-import { STATUS_BLOCK_CLASSES } from "@/lib/status-styles";
+import { MAINTENANCE_BLOCK_CLASS, STATUS_BLOCK_CLASSES } from "@/lib/status-styles";
 import type { CalendarEvent, ResourceRef } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -266,8 +266,8 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
         const isPast = end <= now;
         const heightPx = (endMinutes - startMinutes) * MINUTE_PX;
         const timeText = formatTimeRange(format, start, end);
-        const label = event.details?.title ?? t("calendar.reserved");
-        const statusText = t(`status.${event.status}`);
+        const label = event.isMaintenance ? t("calendar.maintenance") : (event.details?.title ?? t("calendar.reserved"));
+        const statusText = event.isMaintenance ? t("calendar.maintenance") : t(`status.${event.status}`);
         const target = targetOf(event);
         const ariaLabel = t("calendar.eventLabel", { label, time: timeText, status: statusText });
 
@@ -280,7 +280,7 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
                   aria-label={target.popoverLabel ? `${target.popoverLabel}, ${ariaLabel}` : ariaLabel}
                   className={cn(
                     "absolute z-10 flex flex-col overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                    STATUS_BLOCK_CLASSES[event.status],
+                    event.isMaintenance ? MAINTENANCE_BLOCK_CLASS : STATUS_BLOCK_CLASSES[event.status],
                     event.isMine && "ring-2 ring-primary",
                     isPast && "opacity-60",
                   )}

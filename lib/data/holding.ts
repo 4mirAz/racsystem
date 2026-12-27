@@ -20,6 +20,8 @@ export type Holding = {
   // Status bahagian kelulusan item ini (pending / approved), untuk warna blok kalendar
   status: ActiveBookingStatus;
   isMine: boolean;
+  // FR8.6 (PRD v2.26): blok tempoh penyelenggaraan, bukan tempahan
+  isMaintenance: boolean;
   details: {
     reservationId: string;
     reference: string;
@@ -55,6 +57,7 @@ export async function listHoldings(from: Date, to: Date): Promise<Holding[]> {
       endAt: new Date(row.end_at).toISOString(),
       status: row.section_status,
       isMine: row.is_mine,
+      isMaintenance: row.is_maintenance,
       details:
         row.reservation_id && row.reference_number && row.title !== null
           ? {
@@ -98,4 +101,5 @@ const holdingRowSchema = z.object({
   title: z.string().nullable(),
   requester_name: z.string().nullable(),
   requester_department: z.string().nullable(),
+  is_maintenance: z.boolean(),
 });

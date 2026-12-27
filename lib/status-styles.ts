@@ -27,3 +27,7 @@ export const STATUS_DOT_CLASSES: Record<ActiveBookingStatus, string> = {
   pending: "bg-status-pending",
   approved: "bg-status-approved",
 };
+
+// FR8.6 (PRD v2.26): blok tempoh penyelenggaraan guna token neutral sedia ada (status-expired)
+export const MAINTENANCE_BLOCK_CLASS = "border-l-status-expired bg-status-expired/15";
+export const MAINTENANCE_DOT_CLASS = "bg-status-expired";

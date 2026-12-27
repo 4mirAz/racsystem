@@ -149,6 +149,7 @@ export type CalendarEvent = {
   endAt: string;
   status: ActiveBookingStatus;
   isMine: boolean;
+  isMaintenance: boolean; // FR8.6 (PRD v2.26)
   quantity: number | null;
   details: {
     reference: string;

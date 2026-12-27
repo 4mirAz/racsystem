@@ -7,6 +7,7 @@ import {
   CALENDAR_END_HOUR,
   CALENDAR_START_HOUR,
   LOCALES,
+  MAINTENANCE_REASON_MAX,
   MAX_BOOKING_DATES,
   REFRESHMENT_PROVIDERS,
   RESOURCE_STATUSES,
@@ -250,3 +251,17 @@ export const setUserActiveSchema = z.discriminatedUnion("active", [
   z.object({ userId: z.uuid(), active: z.literal(true) }),
   z.object({ userId: z.uuid(), active: z.literal(false), reason: z.string().trim().min(1).max(USER_REASON_MAX) }),
 ]);
+
+// FR8.6 (PRD v2.26): jadual penyelenggaraan. Masa tempatan Malaysia, ditukar ke instant di server.
+export const maintenanceFormSchema = z.object({
+  resourceType: z.enum(["room", "equipment"]),
+  resourceId: z.uuid(),
+  startDate: z.string().refine(isLocalDate),
+  startMinutes: z.number().int().min(0).max(24 * 60 - 1),
+  endDate: z.string().refine(isLocalDate),
+  endMinutes: z.number().int().min(0).max(24 * 60 - 1),
+  reason: z.string().trim().min(1).max(MAINTENANCE_REASON_MAX),
+});
+export type MaintenanceFormInput = z.infer<typeof maintenanceFormSchema>;
+
+export const endMaintenanceSchema = z.object({ maintenanceId: z.uuid() });

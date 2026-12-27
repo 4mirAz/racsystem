@@ -10,6 +10,7 @@ import {
   Settings2,
   UserRound,
   Users,
+  Wrench,
 } from "lucide-react";
 
 import { ADMIN_ROLES, isAdminRole, type Role, ROLES } from "@/lib/constants";
@@ -61,6 +62,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ADMIN_ROLES,
     section: "main",
     mobilePrimaryFor: ADMIN_ROLES,
+  },
+  {
+    // FR8.6 (PRD v2.26): jadual penyelenggaraan, ikut jenis resource Admin
+    href: "/admin/maintenance",
+    labelKey: "maintenance",
+    icon: Wrench,
+    roles: ADMIN_ROLES,
+    section: "main",
+    mobilePrimaryFor: [],
   },
   {
     // FR13 (PRD v2.20): nyahaktif pengguna yang berhenti dan lihat sejarah
