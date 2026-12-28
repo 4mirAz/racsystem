@@ -82,8 +82,10 @@ function startReveal(): () => void {
   let frame = 0;
   const run = () => {
     frame = 0;
-    revealSplitHeadings();
-    revealItems();
+    const headingsWaiting = revealSplitHeadings();
+    const itemsWaiting = revealItems();
+    // Kandungan stream yang belum di-hydrate: cuba lagi pada bingkai seterusnya
+    if (headingsWaiting || itemsWaiting) schedule();
   };
   const schedule = () => {
     if (frame === 0) frame = requestAnimationFrame(run);
@@ -100,14 +102,32 @@ function startReveal(): () => void {
   };
 }
 
-function armAll(selector: string): HTMLElement[] {
-  const elements = gsap.utils.toArray<HTMLElement>(selector);
-  elements.forEach((element) => element.setAttribute("data-reveal-armed", ""));
-  return elements;
+// HTML yang di-stream masuk ke DOM sebelum React hydrate. Mengubahnya lebih awal (atribut, style, SplitText)
+// menyebabkan hydration mismatch. React melekatkan kunci __reactFiber$ pada nod selepas hydrate; tiada API awam
+// untuk semakan ini, jadi kita semak kunci itu sahaja dan tidak membaca isinya.
+const HYDRATION_WAIT_MS = 2000;
+const firstSeen = new WeakMap<Element, number>();
+
+function isHydrated(element: Element): boolean {
+  if (Object.keys(element).some((key) => key.startsWith("__reactFiber$"))) return true;
+  // Jaring keselamatan: elemen yang tidak pernah di-hydrate tidak kekal tersembunyi
+  const now = performance.now();
+  const seen = firstSeen.get(element);
+  if (seen === undefined) firstSeen.set(element, now);
+  return seen !== undefined && now - seen > HYDRATION_WAIT_MS;
 }
 
-function revealSplitHeadings() {
-  for (const heading of armAll(SPLIT_SELECTOR)) {
+// Pulangkan elemen yang sudah di-hydrate dan tandakan; waiting = masih ada elemen menunggu hydrate
+function armAll(selector: string): { elements: HTMLElement[]; isWaiting: boolean } {
+  const pending = gsap.utils.toArray<HTMLElement>(selector);
+  const elements = pending.filter(isHydrated);
+  elements.forEach((element) => element.setAttribute("data-reveal-armed", ""));
+  return { elements, isWaiting: elements.length < pending.length };
+}
+
+function revealSplitHeadings(): boolean {
+  const { elements: headings, isWaiting } = armAll(SPLIT_SELECTOR);
+  for (const heading of headings) {
     // aria "auto": pembaca skrin baca tajuk penuh, bukan perkataan terpisah
     const split = SplitText.create(heading, { type: "words", aria: "auto" });
     gsap.from(split.words, {
@@ -119,11 +139,12 @@ function revealSplitHeadings() {
       onComplete: () => split.revert(),
     });
   }
+  return isWaiting;
 }
 
-function revealItems() {
-  const items = armAll(REVEAL_SELECTOR);
-  if (items.length === 0) return;
+function revealItems(): boolean {
+  const { elements: items, isWaiting } = armAll(REVEAL_SELECTOR);
+  if (items.length === 0) return isWaiting;
 
   const bars = items.filter((element) => element.dataset.reveal === "bar");
   const blocks = items.filter((element) => element.dataset.reveal !== "bar");
@@ -141,6 +162,7 @@ function revealItems() {
     onLeave: (batch) => playReveal(batch as HTMLElement[]),
     onEnterBack: (batch) => playReveal(batch as HTMLElement[]),
   });
+  return isWaiting;
 }
 
 function playReveal(entered: HTMLElement[]) {
