@@ -54,7 +54,7 @@ Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI un
 | name | text not null | Contoh: Bilik Mesyuarat 1 |
 | capacity | int not null | Lebih 0 |
 | floor | int not null | 1 hingga 4 |
-| location | text | Contoh: Aras 2, Blok A |
+| location | text | Contoh: Level 2, Blok A |
 | facilities | text[] default {} | Contoh: whiteboard, TV |
 | image_url | text nullable | Pilihan, kurang 1MB selepas mampat |
 | status | text not null default active | active, maintenance, damaged, inactive |
