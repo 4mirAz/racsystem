@@ -1,15 +1,10 @@
-import {
-  CalendarClock,
-  ClipboardCheck,
-  Hourglass,
-  type LucideIcon,
-  Wrench,
-} from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/bookings/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
+import { DashboardTodaySection } from "@/components/reports/dashboard-today";
 import { ExportCsvButton } from "@/components/reports/export-csv-button";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 import { ReportDetailCards } from "@/components/reports/report-detail-cards";
@@ -32,7 +27,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatResourceParam, parseResourceParam } from "@/lib/calendar-view";
-import { getAdminDashboard } from "@/lib/data/dashboard";
+import { getDashboardToday } from "@/lib/data/dashboard";
 import { getUsageReport } from "@/lib/data/reports";
 import { listAllResources } from "@/lib/data/resources";
 import { toLocalDate } from "@/lib/datetime";
@@ -51,7 +46,6 @@ import { isAdminRole, managedResourceType } from "@/lib/constants";
 const MONTH_OPTIONS = 12;
 const YEAR_OPTIONS = 3; // tahun semasa dan 2 tahun sebelumnya
 const RECENT_ROWS = 5; // senarai penuh melalui Export CSV (FR10.3)
-const MAINTENANCE_NAMES_SHOWN = 2;
 
 // UC10 + FR11.2 (PRD v2.6): halaman utama Admin (menu "Dashboard", PRD v2.21). Ringkasan hari ini di atas,
 // laporan ikut tempoh di bawah. FR10.5: cetakan / PDF guna ReportDocument (dokumen rasmi), bukan paparan skrin.
@@ -106,7 +100,7 @@ export default async function ReportsPage({
 
   const [report, today] = await Promise.all([
     getUsageReport({ period, resource }),
-    getAdminDashboard(now, managedResourceType(user.role)),
+    getDashboardToday(now, managedResourceType(user.role)),
   ]);
 
   const monthLabel = (value: string) => {
@@ -166,12 +160,6 @@ export default async function ReportsPage({
   const periodCode =
     period.range === "6m" ? `${period.anchor}-6M` : period.anchor;
 
-  const maintenanceNames = today.maintenanceResources
-    .slice(0, MAINTENANCE_NAMES_SHOWN)
-    .map((item) => item.label);
-  const maintenanceMore =
-    today.maintenanceResources.length - maintenanceNames.length;
-
   return (
     <div>
       <div className="hidden print:block">
@@ -188,70 +176,14 @@ export default async function ReportsPage({
           generatedBy={user.full_name}
         />
       </div>
-      <div className="print:hidden">
+      {/* DESIGN_SYSTEM Seksyen 19: latar ambient dan kad kaca untuk halaman ini sahaja */}
+      <div className="dash-glass print:hidden">
         <PageHeader
           title={t("nav.dashboard")}
           description={t("reports.description")}
         />
         <div className="flex flex-col gap-8">
-          <section
-            aria-labelledby="today-heading"
-            className="flex flex-col gap-3"
-          >
-            <SectionHeading
-              id="today-heading"
-              title={t("reports.todaySection")}
-              meta={format.dateTime(now, {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}
-            />
-            <StatStrip>
-              <Stat
-                icon={ClipboardCheck}
-                label={t("dashboard.approvalQueue")}
-                value={format.number(today.pendingApprovals)}
-                count={today.pendingApprovals}
-                href="/admin/approvals"
-                isAlert={today.pendingApprovals > 0}
-              />
-              <Stat
-                icon={CalendarClock}
-                label={t("dashboard.todayBookings")}
-                value={format.number(today.todayBookings)}
-                count={today.todayBookings}
-                href="/calendar?view=day"
-              />
-              <Stat
-                icon={Wrench}
-                label={t("dashboard.maintenance")}
-                value={format.number(today.maintenanceResources.length)}
-                count={today.maintenanceResources.length}
-                help={
-                  maintenanceNames.length === 0
-                    ? t("dashboard.noMaintenance")
-                    : [
-                        maintenanceNames.join(", "),
-                        maintenanceMore > 0
-                          ? t("dashboard.moreResources", {
-                              count: maintenanceMore,
-                            })
-                          : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")
-                }
-                href="/admin/resources"
-              />
-              <Stat
-                icon={Hourglass}
-                label={t("dashboard.activeWaiting")}
-                value={format.number(today.activeWaitingList)}
-                count={today.activeWaitingList}
-              />
-            </StatStrip>
-          </section>
+          <DashboardTodaySection data={today} user={user} now={now} />
 
           <section
             aria-labelledby="monthly-heading"
@@ -470,7 +402,7 @@ function SectionHeading({
   meta: string;
 }) {
   return (
-    <div className="flex items-baseline gap-2">
+    <div className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
       <h2 id={id} className="text-base font-semibold">
         {title}
       </h2>
@@ -479,13 +411,9 @@ function SectionHeading({
   );
 }
 
-// Satu jalur angka dengan garis pemisah 1px (bukan 4 kotak berasingan)
+// Penunjuk tempoh: jubin kaca sama dengan penunjuk Hari Ini (DESIGN_SYSTEM Seksyen 19)
 function StatStrip({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
-      {children}
-    </div>
-  );
+  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>;
 }
 
 function Stat({
@@ -517,7 +445,7 @@ function Stat({
         )}
         {label}
       </span>
-      <span className="text-2xl font-semibold tabular-nums" data-count={count}>
+      <span className="text-2xl font-semibold tracking-tight tabular-nums" data-count={count}>
         {value}
       </span>
       {help && (
@@ -525,14 +453,14 @@ function Stat({
       )}
     </>
   );
-  const className = "flex min-w-0 flex-col gap-1 bg-surface p-4";
+  const className = "glass flex min-w-0 flex-col gap-1 p-4";
   return href ? (
     <Link
       href={href}
       data-reveal
       className={cn(
         className,
-        "outline-none transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+        "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
       )}
     >
       {body}

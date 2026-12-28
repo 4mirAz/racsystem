@@ -228,8 +228,11 @@ Equipment Returns:
 
 ### Admin
 
-- Kad: Baris Gilir Kelulusan, Tempahan Hari Ini, Resource Dalam Penyelenggaraan, Waiting List Aktif
-- Setiap kad tunjuk nombor dan pautan ke halaman berkaitan
+- Salam ringkas (nama, tarikh, peranan) dengan butang Kelulusan dan Kalendar
+- Empat penunjuk: Menunggu Kelulusan, Tempahan Hari Ini, Bilik Kosong Sekarang (Admin Bilik) atau Peralatan Sedang Dipinjam (Admin IT), Waiting List Aktif. Setiap satu pautan ke halaman berkaitan
+- Kiri (2/3): senarai tempahan hari ini. Kanan (1/3): lima kelulusan menunggu paling lama
+- Bawah: status bilik atau peralatan semasa, dengan bilangan resource dalam penyelenggaraan
+- Gaya kaca ikut Seksyen 19
 
 ## 12. Reports
 
@@ -324,3 +327,14 @@ Diluluskan pemilik projek pada 28 Disember 2026. Gaya glass, gradient navy dan r
 - Tiada carian, rail sisi atau latar berbintang. Oren tidak digunakan untuk status.
 - Bawah 1024px: tiada pill. Topbar ada butang menu dan bottom nav kekal 4 menu; butang menu dan butang Lagi membuka drawer dari kiri (panel navy sama, lebar maksimum 320px, margin 12px). Drawer ditutup dengan X, klik overlay, Escape atau bila menu diklik; fokus kembali ke butang yang membukanya.
 - Sasaran sentuh 44px dalam drawer dan pada skrin sentuh. Dark Mode halaman: garis tepi sidebar lebih terang (putih 18%).
+
+## 19. Dashboard Glass
+
+Diluluskan pemilik projek pada 28 Disember 2026. Halaman Dashboard (/reports) sahaja. Halaman lain kekal ikut Seksyen 4.
+
+- Latar ambient: dua cahaya radial sangat lembut, biru primary dan oren RAC (--rac-accent), di belakang kandungan. Tiada ungu, tiada neon, tiada latar berbintang.
+- Kad penunjuk dan salam: kaca separa lutsinar (surface 78%, teks sekunder kekal sekurang-kurangnya 4.5:1), blur 14px, garis putih separa lutsinar, highlight nipis di atas, bayang lembut berlapis. Radius 16px.
+- Kad yang ada jadual atau senarai panjang: hampir pejal (surface 94%) supaya teks senang dibaca.
+- Dark Mode: garis putih 10%, latar kad surface gelap separa lutsinar. Teks utama dan sekunder kekal token Seksyen 2.
+- Hover kad pautan: naik 2px dan bayang sedikit lebih jelas. Status kekal guna warna dan label Seksyen 6. Oren hanya untuk aksen kecil, tidak untuk status.
+- Cetakan PDF tidak berubah (ReportDocument).
