@@ -2,7 +2,8 @@
   "app": {
     "name": "Shared Resource Reservation",
     "shortName": "Resource Booking",
-    "organization": "Railway Assets Corporation"
+    "organization": "Railway Assets Corporation",
+    "mark": "RAC"
   },
   "nav": {
     "label": "Main navigation",
@@ -860,5 +861,23 @@
       "reasonRequired": "A reason is required.",
       "overlap": "A maintenance schedule already overlaps this period for this resource."
     }
+  },
+  "sidebar": {
+    "statusTitle": "Today",
+    "statusLabel": "Today status",
+    "pendingApprovals": "Awaiting approval",
+    "roomsFree": "Rooms free now",
+    "todayBookings": "Bookings today",
+    "myTodayBookings": "My bookings today",
+    "waitingOffers": "Offers to claim",
+    "statusItem": "{label}: {count}",
+    "badge": "{count, plural, other {# awaiting action}}",
+    "ctaStaffTitle": "Need a meeting room?",
+    "ctaStaffText": "Check which rooms and equipment are available.",
+    "ctaStaffButton": "New Booking",
+    "ctaAdminTitle": "Rooms in use",
+    "ctaAdminText": "{inUse} of {total} rooms right now",
+    "ctaAdminButton": "View Calendar",
+    "profileMenu": "User menu: {name}"
   }
 }

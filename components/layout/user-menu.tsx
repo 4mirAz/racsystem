@@ -17,32 +17,80 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useInstantMenu } from "@/components/layout/use-instant-menu";
 import type { Role } from "@/lib/constants";
 
 type UserMenuProps = {
   fullName: string;
   role: Role;
-};
+} & (
+  | { variant?: "icon" }
+  // Sidebar desktop (DESIGN_SYSTEM Seksyen 18): avatar, nama dan emel; tooltip nama bila collapsed
+  | { variant: "sidebar"; email: string; isCollapsed: boolean }
+);
 
-export function UserMenu({ fullName, role }: UserMenuProps) {
+export function UserMenu(props: UserMenuProps) {
+  const { fullName, role } = props;
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const menu = useInstantMenu();
+  const initials = initialsOf(fullName);
 
-  return (
-    <DropdownMenu {...menu.rootProps}>
+  const trigger =
+    props.variant === "sidebar" ? (
+      <Tooltip disabled={!props.isCollapsed}>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              {...menu.triggerProps}
+              aria-label={t("sidebar.profileMenu", { name: fullName })}
+              className="sb-focus flex h-14 w-full items-center rounded-full text-left outline-none transition-colors hover:bg-white/10"
+            />
+          }
+        >
+          <span className="grid size-11 shrink-0 place-items-center">
+            <Avatar size="lg" className="after:border-white/20">
+              <AvatarFallback className="bg-white/15 text-xs font-semibold text-sidebar-text">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+          </span>
+          <span className="sb-reveal flex min-w-0 flex-1 flex-col pr-3 pl-2">
+            <span className="truncate text-sm font-semibold text-sidebar-text">{fullName}</span>
+            <span className="truncate text-xs text-sidebar-muted">{props.email}</span>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="right" sideOffset={16}>
+          {fullName}
+        </TooltipContent>
+      </Tooltip>
+    ) : (
       <DropdownMenuTrigger
         {...menu.triggerProps}
         render={<Button variant="ghost" size="icon" aria-label={t("header.userMenu")} />}
       >
         <Avatar>
           <AvatarFallback className="bg-primary-soft text-xs font-semibold text-primary dark:text-foreground">
-            {initialsOf(fullName)}
+            {initials}
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+    );
+
+  return (
+    <DropdownMenu {...menu.rootProps}>
+      {trigger}
+      <DropdownMenuContent
+        align="end"
+        side={props.variant === "sidebar" ? "right" : "bottom"}
+        sideOffset={props.variant === "sidebar" ? 16 : 4}
+        className="w-64"
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
             <span className="truncate text-sm font-semibold text-foreground">{fullName}</span>

@@ -163,7 +163,7 @@ Peraturan guna skill ini:
 
 - Guna skill ini HANYA untuk kerja UI: Calendar, Borang Tempahan, My Bookings, Resources, Approvals, Dashboard, Reports, Notifications, Profile, Login.
 - JANGAN guna skill ini untuk ubah logik: Auth, RLS, conflict check, approval workflow, waiting list, laporan kiraan, database. Logik ikut PRD, DATABASE dan API_CONTRACT sahaja.
-- Skill ini tidak boleh lawan PRD dan DESIGN_SYSTEM. Jika skill cadang warna baru, animasi berat, gradient, glassmorphism atau layout lain, tolak dan ikut DESIGN_SYSTEM.md.
+- Skill ini tidak boleh lawan PRD dan DESIGN_SYSTEM. Jika skill cadang warna baru, animasi berat, gradient, glassmorphism atau layout lain, tolak dan ikut DESIGN_SYSTEM.md. Pengecualian: sidebar desktop ikut DESIGN_SYSTEM.md Seksyen 18 (Sidebar Glass V10, diluluskan pemilik 28 Dis 2026).
 - Warna status mesti ikut DESIGN_SYSTEM.md Section 6. Jangan tukar warna pending, approved atau rejected ikut citarasa skill.
 - Kekal simple dan laju. Kalendar Week mesti load kurang 2 saat. Jangan tambah 3D, jangan tambah ilustrasi stok. Animasi hanya ikut DESIGN_SYSTEM.md Seksyen 17 (GSAP, Motion dan Lenis, diluluskan pemilik 16 Dis 2026). Jangan tambah pustaka animasi lain.
 - Semua string UI tetap dari ms.json dan en.json. Skill tidak boleh hardcode string English dalam komponen.
@@ -228,7 +228,7 @@ Tolak terus jika Claude hasilkan:
 - Gradient ungu ke biru untuk semua butang dan latar
 - 3 kad feature dengan ikon emoji dan ayat yang sama bunyi
 - Ayat seperti Delve, In todays fast-paced world, Unlock, Supercharge
-- Terlalu banyak shadow, border radius besar merata, animasi melompat
+- Terlalu banyak shadow, border radius besar merata, animasi melompat (sidebar Seksyen 18 DESIGN_SYSTEM dikecualikan)
 - Teks placeholder Lorem ipsum
 - Warna status yang tidak ikut DESIGN_SYSTEM.md
 

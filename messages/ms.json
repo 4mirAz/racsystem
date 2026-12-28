@@ -2,7 +2,8 @@
   "app": {
     "name": "Shared Resource Reservation",
     "shortName": "Tempahan Sumber",
-    "organization": "Railway Assets Corporation"
+    "organization": "Railway Assets Corporation",
+    "mark": "RAC"
   },
   "nav": {
     "label": "Navigasi utama",
@@ -860,5 +861,23 @@
       "reasonRequired": "Sebab wajib diisi.",
       "overlap": "Sudah ada jadual penyelenggaraan yang bertindih untuk sumber ini."
     }
+  },
+  "sidebar": {
+    "statusTitle": "Status hari ini",
+    "statusLabel": "Status hari ini",
+    "pendingApprovals": "Menunggu kelulusan",
+    "roomsFree": "Bilik kosong sekarang",
+    "todayBookings": "Tempahan hari ini",
+    "myTodayBookings": "Tempahan saya hari ini",
+    "waitingOffers": "Tawaran untuk dituntut",
+    "statusItem": "{label}: {count}",
+    "badge": "{count, plural, other {# menunggu tindakan}}",
+    "ctaStaffTitle": "Perlu bilik mesyuarat?",
+    "ctaStaffText": "Semak bilik dan peralatan yang tersedia.",
+    "ctaStaffButton": "Buat Tempahan",
+    "ctaAdminTitle": "Bilik sedang digunakan",
+    "ctaAdminText": "{inUse} daripada {total} bilik sekarang",
+    "ctaAdminButton": "Lihat Kalendar",
+    "profileMenu": "Menu pengguna: {name}"
   }
 }

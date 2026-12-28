@@ -60,7 +60,7 @@ Guna CSS variables supaya Dark Mode hanya tukar nilai, bukan komponen.
 | --brand-to | #0B3FA0 | Hujung gradient panel kiri /login dan /register |
 
 - Gradient biru ke biru sahaja, sama dalam Light dan Dark Mode. Bukan untuk butang, latar halaman lain atau warna status.
-- Tiada warna aksen kuning. Kuning ambar kekal untuk status pending dan notified (Seksyen 6).
+- Tiada warna aksen kuning di luar sidebar. Kuning ambar kekal untuk status pending dan notified (Seksyen 6). Aksen oren RAC (--rac-accent) hanya dalam sidebar, lihat Seksyen 18.
 - Borang Log Masuk: input tinggi 48px, radius 10px; butang Log masuk tinggi 48px, radius 10px; butang Tunjuk / Sembunyi kata laluan dalam input (UI sahaja).
 
 Kontras ikut WCAG. Teks utama atas latar mesti cukup jelas. Jangan guna teks kelabu cair atas latar putih.
@@ -300,3 +300,25 @@ Diluluskan pemilik projek pada 16 Disember 2026. Pustaka: GSAP (ScrollTrigger, S
 | Hover kad resource | Naik 2px + bayang sederhana | Kad yang boleh diklik sahaja |
 
 Warna, radius dan bayang tetap ikut seksyen lain. Animasi tidak menukar warna status.
+
+## 18. Sidebar Glass V10
+
+Diluluskan pemilik projek pada 28 Disember 2026. Gaya glass, gradient navy dan radius besar dibenarkan untuk sidebar desktop sahaja. Kandungan halaman, kad, borang dan warna status kekal ikut Seksyen 2 hingga 6.
+
+| Token | Nilai | Guna untuk |
+| --- | --- | --- |
+| --sidebar-from | #1E2A78 | Gradient sidebar, atas |
+| --sidebar-to | #0B1437 | Gradient sidebar, bawah |
+| --sidebar-text | #F8FAFC | Teks utama dalam sidebar |
+| --sidebar-muted | #B8C4E6 | Teks sekunder dan ikon tidak aktif (kontras sekurang-kurangnya 7:1 atas navy) |
+| --rac-accent | #F7941D | Oren logo RAC: butang tindakan, badge kiraan dan cincin fokus dalam sidebar sahaja |
+| --rac-accent-foreground | #0B1437 | Teks atas oren (navy, bukan putih) |
+
+- Sidebar sama dalam Light dan Dark Mode. Ia guna token Dark Mode untuk titik status supaya jelas atas navy.
+- Collapsed: pill menegak 76px, radius penuh, ikon sahaja dengan tooltip di kanan. Expanded: panel 288px, radius 28px. Margin 16px dari tepi skrin.
+- Hover dan aktif: pill putih, teks dan ikon navy. Pill meluncur antara menu (Motion layoutId, 0.25 saat).
+- Expand / collapse: lebar sahaja dianimasi, 0.4 saat, cubic-bezier(0.32, 0.72, 0, 1). Ikon kekal di kolum 44px yang sama. Label pudar masuk 0.12 saat selepas panel mula terbuka.
+- Pilihan disimpan dalam cookie. Tiada pilihan: collapsed bawah 1280px, expanded dari 1280px.
+- Badge hanya untuk tindakan yang menunggu pengguna itu (kelulusan menunggu, tawaran waiting list) dan disembunyikan bila 0.
+- Seksyen Status Hari Ini: titik warna sentiasa bersama label teks dan kiraan sebenar.
+- Tiada carian, rail sisi atau latar berbintang. Oren tidak digunakan untuk status.

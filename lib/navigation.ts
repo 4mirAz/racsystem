@@ -26,7 +26,11 @@ export type NavItem = {
   section: "main" | "account";
   // Dipaparkan terus dalam bottom nav mobile (maksimum 4 + butang Lagi)
   mobilePrimaryFor: readonly Role[];
+  // Badge kiraan dalam sidebar (DESIGN_SYSTEM Seksyen 18): tindakan yang menunggu pengguna itu
+  badge?: NavBadgeKey;
 };
+
+export type NavBadgeKey = "pendingApprovals" | "waitingOffers";
 
 // Laluan dan akses ikut ARCHITECTURE.md Section 5. Susunan ikut kekerapan guna;
 // "account" (Notifikasi, Profil) diletak di bawah sidebar.
@@ -46,6 +50,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ADMIN_ROLES,
     section: "main",
     mobilePrimaryFor: ADMIN_ROLES,
+    badge: "pendingApprovals",
   },
   {
     href: "/calendar",
@@ -105,6 +110,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ["staff"],
     section: "main",
     mobilePrimaryFor: ["staff"],
+    badge: "waitingOffers",
   },
   {
     href: "/notifications",
