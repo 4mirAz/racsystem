@@ -279,7 +279,9 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
                   type="button"
                   aria-label={target.popoverLabel ? `${target.popoverLabel}, ${ariaLabel}` : ariaLabel}
                   className={cn(
-                    "absolute z-10 flex flex-col overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    "absolute z-10 flex flex-col overflow-hidden rounded-lg border-l-4 py-1 text-left text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    // Lajur sempit (beberapa tempahan serentak): padding kecil supaya kod bilik tidak terpotong
+                    laneCount > 1 ? "px-1" : "px-2",
                     event.isMaintenance ? MAINTENANCE_BLOCK_CLASS : STATUS_BLOCK_CLASSES[event.status],
                     event.isMine && "ring-2 ring-primary",
                     isPast && "opacity-60",
@@ -293,22 +295,24 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
                 />
               }
             >
-              {target.blockLabel && <span className="truncate text-[11px] font-semibold tabular-nums">{target.blockLabel}</span>}
-              {event.isMine && (
-                <span className="truncate text-[11px] font-medium text-primary dark:text-foreground">
+              {/* shrink-0: baris tidak dimampatkan dalam blok rendah; lebihan dipotong oleh overflow-hidden */}
+              {target.blockLabel && <span className="shrink-0 truncate text-[11px] font-semibold tabular-nums">{target.blockLabel}</span>}
+              {/* Blok rendah: cincin primary sudah menandakan tempahan sendiri, jadi ruang diberi kepada tajuk */}
+              {event.isMine && heightPx >= 80 && (
+                <span className="shrink-0 truncate text-[11px] font-medium text-primary dark:text-foreground">
                   {t("calendar.myBooking")}
                 </span>
               )}
-              <span className="truncate text-[13px] leading-tight font-semibold">{label}</span>
-              <span className="truncate text-xs text-muted-foreground">{timeText}</span>
+              <span className="shrink-0 truncate text-[13px] leading-tight font-semibold">{label}</span>
+              <span className="shrink-0 truncate text-xs text-muted-foreground">{timeText}</span>
               {heightPx >= 80 && !event.isMaintenance && (
-                <span className="truncate text-xs">
+                <span className="shrink-0 truncate text-xs">
                   {statusText}
                   {event.quantity !== null && ` · ${t("calendar.units", { count: event.quantity })}`}
                 </span>
               )}
               {isAdminRole(viewerRole) && event.details && heightPx >= 100 && (
-                <span className="truncate text-xs text-muted-foreground">{event.details.requesterName}</span>
+                <span className="shrink-0 truncate text-xs text-muted-foreground">{event.details.requesterName}</span>
               )}
             </PopoverTrigger>
             <PopoverContent className="w-72">

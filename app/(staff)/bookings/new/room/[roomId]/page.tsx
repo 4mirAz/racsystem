@@ -52,14 +52,16 @@ export default async function RoomBookingPage({ params, searchParams }: PageProp
             <Users className="size-4" aria-hidden />
             {t("calendar.capacity", { count: room.capacity })}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Layers className="size-4" aria-hidden />
-            {t("booking.floor", { floor: room.floor })}
-          </span>
-          {room.location && (
+          {/* Lokasi sudah menyebut aras (contoh "Level 4"); aras hanya dipapar jika tiada lokasi */}
+          {room.location ? (
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden />
               {room.location}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              <Layers className="size-4" aria-hidden />
+              {t("booking.floor", { floor: room.floor })}
             </span>
           )}
           {room.facilities.length > 0 && <span>{room.facilities.join(", ")}</span>}
