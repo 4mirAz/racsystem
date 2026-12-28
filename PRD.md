@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.30 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.29)
+Versi PRD: 2.31 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.30)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -73,6 +73,8 @@ Perubahan v2.28 (28 Disember 2026, disahkan pemilik projek): susun atur baharu b
 Perubahan v2.29 (28 Disember 2026, disahkan pemilik projek): Dashboard Admin diringkaskan (FR11.2). Kad salam dan butang pendua dibuang; salam dengan nama dipapar di bawah tajuk. Papan jubin setiap bilik atau peralatan diganti dengan graf donut status semasa: bilik Kosong, Sedang digunakan dan Penyelenggaraan (Admin Bilik), atau unit peralatan Tersedia, Dipinjam, Lewat dipulangkan dan Penyelenggaraan (Admin IT), dengan legenda bertulis. Penunjuk, senarai tempahan hari ini, lima kelulusan menunggu dan semua laporan FR10 kekal.
 
 Perubahan v2.30 (28 Disember 2026, disahkan pemilik projek): nama kemudahan bilik dan nama serta spesifikasi peralatan dalam data dipapar dalam English supaya tidak bercampur bahasa: Kamera jadi Camera, Lampu / Lighting Kit jadi Lighting Kit; kemudahan Sidang video, Sistem PA, Pentas dan Projektor siling jadi Video conferencing, PA system, Stage dan Ceiling projector; lokasi bilik Aras 1 hingga 4 jadi Level 1 hingga 4. Katalog Resources memaparkan tiga kad sebaris pada skrin lebar. Tiada perubahan skema, aliran atau peranan.
+
+Perubahan v2.31 (29 Disember 2026, disahkan pemilik projek): nama bilik dalam data dipapar dalam English: Bilik Mesyuarat 1 hingga 10 jadi Meeting Room 1 hingga 10, dan Dewan jadi Hall. Kod bilik BM-01 hingga BM-10 kekal. Tiada perubahan skema, aliran atau peranan.
 
 Perubahan v2.26 (26 Disember 2026, disahkan pemilik projek): modul Penyelenggaraan untuk Admin (FR8.6). Admin Bilik jadualkan penyelenggaraan bilik, Admin IT jadualkan penyelenggaraan peralatan (seluruh jenis, semua unit) di /admin/maintenance dengan medan sumber, tarikh dan masa mula, tarikh dan masa tamat serta sebab. Tempoh penyelenggaraan menyekat tempahan baharu di server dan dipapar sebagai blok Penyelenggaraan dalam kalendar. Tempahan aktif yang bertindih dibatalkan automatik bila jadual disimpan, dan Staff berkenaan menerima notifikasi booking_cancelled (dalam sistem dan emel). Status sumber bertukar kepada maintenance bila tempoh bermula dan kembali active bila tempoh tamat (disemak oleh run_maintenance). Admin boleh batal jadual yang belum bermula atau tamatkan awal tempoh yang sedang berjalan; tempahan yang telah dibatalkan tidak dipulihkan. Sejarah jadual disimpan dan setiap tindakan direkod dalam log aktiviti. Tiada jenis notifikasi baharu; tiada kos atau vendor (bayaran kekal luar skop).
 
@@ -150,16 +152,16 @@ Peraturan penting:
 
 | ID | Nama | Kapasiti | Nota |
 | --- | --- | --- | --- |
-| BM-01 | Bilik Mesyuarat 1 | 6 | Kecil |
-| BM-02 | Bilik Mesyuarat 2 | 8 | Kecil |
-| BM-03 | Bilik Mesyuarat 3 | 8 | Kecil |
-| BM-04 | Bilik Mesyuarat 4 | 10 | Sederhana |
-| BM-05 | Bilik Mesyuarat 5 | 10 | Sederhana |
-| BM-06 | Bilik Mesyuarat 6 | 12 | Sederhana |
-| BM-07 | Bilik Mesyuarat 7 | 12 | Sederhana |
-| BM-08 | Bilik Mesyuarat 8 | 20 | Besar |
-| BM-09 | Bilik Mesyuarat 9 | 30 | Besar |
-| BM-10 | Bilik Mesyuarat 10 / Dewan | 50 | Dewan |
+| BM-01 | Meeting Room 1 | 6 | Kecil |
+| BM-02 | Meeting Room 2 | 8 | Kecil |
+| BM-03 | Meeting Room 3 | 8 | Kecil |
+| BM-04 | Meeting Room 4 | 10 | Sederhana |
+| BM-05 | Meeting Room 5 | 10 | Sederhana |
+| BM-06 | Meeting Room 6 | 12 | Sederhana |
+| BM-07 | Meeting Room 7 | 12 | Sederhana |
+| BM-08 | Meeting Room 8 | 20 | Besar |
+| BM-09 | Meeting Room 9 | 30 | Besar |
+| BM-10 | Meeting Room 10 / Hall | 50 | Dewan |
 
 Setiap bilik ada: nama, kapasiti, lokasi / aras (Aras 1 hingga 4), kemudahan (contoh: whiteboard, TV), gambar (pilihan), status active / maintenance / damaged / inactive.
 

@@ -4,16 +4,16 @@
 
 insert into public.rooms (code, name, capacity, floor, location, facilities)
 values
-  ('BM-01', 'Bilik Mesyuarat 1', 6, 1, 'Level 1', array['Whiteboard', 'TV']),
-  ('BM-02', 'Bilik Mesyuarat 2', 8, 1, 'Level 1', array['Whiteboard']),
-  ('BM-03', 'Bilik Mesyuarat 3', 8, 2, 'Level 2', array['Whiteboard', 'TV']),
-  ('BM-04', 'Bilik Mesyuarat 4', 10, 2, 'Level 2', array['Whiteboard', 'TV']),
-  ('BM-05', 'Bilik Mesyuarat 5', 10, 2, 'Level 2', array['TV']),
-  ('BM-06', 'Bilik Mesyuarat 6', 12, 3, 'Level 3', array['Whiteboard', 'TV', 'Video conferencing']),
-  ('BM-07', 'Bilik Mesyuarat 7', 12, 3, 'Level 3', array['Whiteboard']),
-  ('BM-08', 'Bilik Mesyuarat 8', 20, 3, 'Level 3', array['Whiteboard', 'TV', 'PA system']),
-  ('BM-09', 'Bilik Mesyuarat 9', 30, 4, 'Level 4', array['TV', 'PA system', 'Video conferencing']),
-  ('BM-10', 'Bilik Mesyuarat 10 / Dewan', 50, 4, 'Level 4', array['Stage', 'PA system', 'Ceiling projector'])
+  ('BM-01', 'Meeting Room 1', 6, 1, 'Level 1', array['Whiteboard', 'TV']),
+  ('BM-02', 'Meeting Room 2', 8, 1, 'Level 1', array['Whiteboard']),
+  ('BM-03', 'Meeting Room 3', 8, 2, 'Level 2', array['Whiteboard', 'TV']),
+  ('BM-04', 'Meeting Room 4', 10, 2, 'Level 2', array['Whiteboard', 'TV']),
+  ('BM-05', 'Meeting Room 5', 10, 2, 'Level 2', array['TV']),
+  ('BM-06', 'Meeting Room 6', 12, 3, 'Level 3', array['Whiteboard', 'TV', 'Video conferencing']),
+  ('BM-07', 'Meeting Room 7', 12, 3, 'Level 3', array['Whiteboard']),
+  ('BM-08', 'Meeting Room 8', 20, 3, 'Level 3', array['Whiteboard', 'TV', 'PA system']),
+  ('BM-09', 'Meeting Room 9', 30, 4, 'Level 4', array['TV', 'PA system', 'Video conferencing']),
+  ('BM-10', 'Meeting Room 10 / Hall', 50, 4, 'Level 4', array['Stage', 'PA system', 'Ceiling projector'])
 on conflict (code) do nothing;
 
 insert into public.equipments (name, total_units, specs)

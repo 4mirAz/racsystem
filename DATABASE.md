@@ -51,7 +51,7 @@ Peranan admin ditetapkan terus dalam database oleh pentadbir sistem. Tiada UI un
 | --- | --- | --- |
 | id | uuid PK default gen_random_uuid() | |
 | code | text unique not null | BM-01 hingga BM-10 |
-| name | text not null | Contoh: Bilik Mesyuarat 1 |
+| name | text not null | Contoh: Meeting Room 1 |
 | capacity | int not null | Lebih 0 |
 | floor | int not null | 1 hingga 4 |
 | location | text | Contoh: Level 2, Blok A |
@@ -65,16 +65,16 @@ Seed awal:
 
 | Code | Nama | Kapasiti | Nota |
 | --- | --- | --- | --- |
-| BM-01 | Bilik Mesyuarat 1 | 6 | Kecil |
-| BM-02 | Bilik Mesyuarat 2 | 8 | Kecil |
-| BM-03 | Bilik Mesyuarat 3 | 8 | Kecil |
-| BM-04 | Bilik Mesyuarat 4 | 10 | Sederhana |
-| BM-05 | Bilik Mesyuarat 5 | 10 | Sederhana |
-| BM-06 | Bilik Mesyuarat 6 | 12 | Sederhana |
-| BM-07 | Bilik Mesyuarat 7 | 12 | Sederhana |
-| BM-08 | Bilik Mesyuarat 8 | 20 | Besar |
-| BM-09 | Bilik Mesyuarat 9 | 30 | Besar |
-| BM-10 | Bilik Mesyuarat 10 / Dewan | 50 | Dewan |
+| BM-01 | Meeting Room 1 | 6 | Kecil |
+| BM-02 | Meeting Room 2 | 8 | Kecil |
+| BM-03 | Meeting Room 3 | 8 | Kecil |
+| BM-04 | Meeting Room 4 | 10 | Sederhana |
+| BM-05 | Meeting Room 5 | 10 | Sederhana |
+| BM-06 | Meeting Room 6 | 12 | Sederhana |
+| BM-07 | Meeting Room 7 | 12 | Sederhana |
+| BM-08 | Meeting Room 8 | 20 | Besar |
+| BM-09 | Meeting Room 9 | 30 | Besar |
+| BM-10 | Meeting Room 10 / Hall | 50 | Dewan |
 
 Padam = soft delete. Status jadi inactive supaya sejarah kekal.
 
