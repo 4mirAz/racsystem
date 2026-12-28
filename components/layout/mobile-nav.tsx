@@ -5,13 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useInstantMenu } from "@/components/layout/use-instant-menu";
+import { useMobileDrawer } from "@/components/layout/mobile-drawer";
 import type { Role } from "@/lib/constants";
 import { isActivePath, navItemsFor } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -19,7 +13,7 @@ import { cn } from "@/lib/utils";
 const itemClass =
   "flex h-full flex-col items-center justify-center gap-1 px-1 text-xs font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
 
-// Bottom nav mobile (bawah lg): 4 pautan utama + Lagi.
+// Bottom nav mobile (bawah lg): 4 pautan utama + Lagi. Lagi buka drawer (DESIGN_SYSTEM Seksyen 18) dengan semua menu.
 export function MobileNav({ role }: { role: Role }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -27,7 +21,7 @@ export function MobileNav({ role }: { role: Role }) {
   const primaryItems = items.filter((item) => item.mobilePrimaryFor.includes(role));
   const moreItems = items.filter((item) => !item.mobilePrimaryFor.includes(role));
   const isMoreActive = moreItems.some((item) => isActivePath(pathname, item.href));
-  const moreMenu = useInstantMenu();
+  const drawer = useMobileDrawer();
 
   return (
     <nav
@@ -55,35 +49,20 @@ export function MobileNav({ role }: { role: Role }) {
           );
         })}
         <li>
-          <DropdownMenu {...moreMenu.rootProps}>
-            <DropdownMenuTrigger
-              {...moreMenu.triggerProps}
-              className={cn(
-                itemClass,
-                "w-full",
-                isMoreActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Ellipsis className="size-5" aria-hidden />
-              <span>{t("more")}</span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end" className="w-56">
-              {moreItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = isActivePath(pathname, item.href);
-                return (
-                  <DropdownMenuItem
-                    key={item.href}
-                    render={<Link href={item.href} aria-current={isActive ? "page" : undefined} />}
-                    className={cn("h-10", isActive && "font-semibold text-primary")}
-                  >
-                    <Icon aria-hidden />
-                    {t(item.labelKey)}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <button
+            type="button"
+            onClick={drawer.open}
+            aria-haspopup="dialog"
+            aria-expanded={drawer.isOpen}
+            className={cn(
+              itemClass,
+              "w-full",
+              isMoreActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Ellipsis className="size-5" aria-hidden />
+            <span>{t("more")}</span>
+          </button>
         </li>
       </ul>
     </nav>

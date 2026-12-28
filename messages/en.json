@@ -878,6 +878,8 @@
     "ctaAdminTitle": "Rooms in use",
     "ctaAdminText": "{inUse} of {total} rooms right now",
     "ctaAdminButton": "View Calendar",
-    "profileMenu": "User menu: {name}"
+    "profileMenu": "User menu: {name}",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   }
 }

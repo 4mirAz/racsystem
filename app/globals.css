@@ -172,12 +172,21 @@
 /*
  * Sidebar Glass V10 (DESIGN_SYSTEM Seksyen 18). Satu pemboleh ubah --sb-open (0 atau 1) memacu lebar,
  * radius dan pudar label, jadi render server sudah betul sebelum JS sedia (tiada kelip).
- * data-state: collapsed | expanded | auto (tiada pilihan: collapsed bawah 1280px, expanded dari 1280px).
+ * .sb-root: skop isi sidebar (desktop dan drawer mobile). data-state: collapsed | expanded | auto
+ * (tiada pilihan: collapsed bawah 1280px, expanded dari 1280px). .sb-glass: rupa kaca navy.
  */
-.rac-sidebar {
+.sb-root {
   --sb-open: 0;
-  width: calc(76px + 212px * var(--sb-open));
-  border-radius: calc(38px - 10px * var(--sb-open));
+}
+.sb-root[data-state="expanded"] {
+  --sb-open: 1;
+}
+@media (min-width: 80rem) {
+  .sb-root[data-state="auto"] {
+    --sb-open: 1;
+  }
+}
+.sb-glass {
   background:
     radial-gradient(120% 45% at 0% 0%, rgb(96 165 250 / 0.16), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--sidebar-from) 94%, transparent), color-mix(in srgb, var(--sidebar-to) 97%, transparent));
@@ -189,21 +198,22 @@
     0 8px 20px -10px rgb(11 20 55 / 0.35),
     inset 0 1px 0 rgb(255 255 255 / 0.14),
     inset 1px 0 0 rgb(255 255 255 / 0.05);
+}
+/* Dark Mode halaman: garis tepi lebih terang supaya panel navy terpisah dari latar gelap */
+html.dark .sb-glass {
+  border-color: rgb(255 255 255 / 0.18);
+}
+/* Desktop: pill 76px ke panel 288px */
+.rac-sidebar {
+  width: calc(76px + 212px * var(--sb-open));
+  border-radius: calc(38px - 10px * var(--sb-open));
   transition:
     width 400ms var(--sidebar-ease),
     border-radius 400ms var(--sidebar-ease);
 }
-.rac-sidebar[data-state="expanded"] {
-  --sb-open: 1;
-}
-@media (min-width: 80rem) {
-  .rac-sidebar[data-state="auto"] {
-    --sb-open: 1;
-  }
-}
 
 /* Label, kiraan dan teks kad: pudar dan masuk 8px dari kiri selepas panel mula terbuka; keluar serta-merta */
-.rac-sidebar .sb-reveal {
+.sb-root .sb-reveal {
   opacity: var(--sb-open);
   transform: translateX(calc((1 - var(--sb-open)) * -8px));
   transition:
@@ -212,38 +222,41 @@
   transition-delay: calc(var(--sb-open) * 120ms);
 }
 /* Elemen keadaan collapsed sahaja (huruf RAC, titik badge) */
-.rac-sidebar .sb-hide {
+.sb-root .sb-hide {
   opacity: calc(1 - var(--sb-open));
   transition: opacity 200ms ease-out;
 }
 /* Teks kad bawah: tinggi 0 bila collapsed supaya butang kekal di tempat yang sama */
-.rac-sidebar .sb-collapse {
+.sb-root .sb-collapse {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 400ms var(--sidebar-ease);
 }
-.rac-sidebar[data-state="expanded"] .sb-collapse {
+.sb-root[data-state="expanded"] .sb-collapse {
   grid-template-rows: 1fr;
 }
-.rac-sidebar:not([data-state="expanded"]) .sb-reveal {
+.sb-root:not([data-state="expanded"]) .sb-reveal {
   pointer-events: none;
 }
 @media (min-width: 80rem) {
-  .rac-sidebar[data-state="auto"] .sb-collapse {
+  .sb-root[data-state="auto"] .sb-collapse {
     grid-template-rows: 1fr;
   }
-  .rac-sidebar[data-state="auto"] .sb-reveal {
+  .sb-root[data-state="auto"] .sb-reveal {
     pointer-events: auto;
   }
 }
 /* Fokus papan kekunci: cincin oren RAC atas navy */
-.rac-sidebar .sb-focus:focus-visible {
+.sb-root .sb-focus:focus-visible {
   outline: 2px solid var(--rac-accent);
   outline-offset: 2px;
 }
-.rac-sidebar .sb-scroll {
+.sb-root .sb-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  /* Hujung bawah pudar: petunjuk menu boleh ditatal bila skrin rendah, bukan potongan tajam */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 
 /* Hormati tetapan sistem: matikan animasi dan peralihan bila pengguna minta kurang gerakan */

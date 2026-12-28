@@ -31,7 +31,7 @@ type UserMenuProps = {
 } & (
   | { variant?: "icon" }
   // Sidebar desktop (DESIGN_SYSTEM Seksyen 18): avatar, nama dan emel; tooltip nama bila collapsed
-  | { variant: "sidebar"; email: string; isCollapsed: boolean }
+  | { variant: "sidebar"; email: string; isCollapsed: boolean; menuSide?: "right" | "top" }
 );
 
 export function UserMenu(props: UserMenuProps) {
@@ -87,7 +87,7 @@ export function UserMenu(props: UserMenuProps) {
       {trigger}
       <DropdownMenuContent
         align="end"
-        side={props.variant === "sidebar" ? "right" : "bottom"}
+        side={props.variant === "sidebar" ? (props.menuSide ?? "right") : "bottom"}
         sideOffset={props.variant === "sidebar" ? 16 : 4}
         className="w-64"
       >

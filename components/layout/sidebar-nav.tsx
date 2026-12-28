@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactElement, type ReactNode, Suspense, use, useState, useSyncExternalStore } from "react";
+import { type ReactElement, type ReactNode, Suspense, use, useId, useState, useSyncExternalStore } from "react";
 
 import { BrandLogo } from "@/components/layout/brand";
 import { UserMenu } from "@/components/layout/user-menu";
@@ -14,7 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { isAdminRole, SIDEBAR_COOKIE } from "@/lib/constants";
+import { isAdminRole, type Role, SIDEBAR_COOKIE } from "@/lib/constants";
 import type { SidebarStatus } from "@/lib/data/sidebar-status";
 import {
   homePathFor,
@@ -43,21 +43,9 @@ type SidebarNavProps = {
 // jadi render server sudah betul. JS hanya perlu tahu keadaan untuk tooltip dan aria-expanded.
 export function SidebarNav({ user, preference: initialPreference, statusPromise }: SidebarNavProps) {
   const t = useTranslations();
-  const pathname = usePathname();
   const [preference, setPreference] = useState(initialPreference);
   const isWide = useIsWide();
   const isCollapsed = preference === "collapsed" || (preference === "auto" && !isWide);
-  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
-
-  const items = navItemsFor(user.role);
-  const mainItems = items.filter((item) => item.section === "main");
-  const accountItems = items.filter((item) => item.section === "account");
-  // Laluan paling panjang yang sepadan, supaya hanya satu menu aktif
-  const activeHref =
-    items
-      .filter((item) => isActivePath(pathname, item.href))
-      .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
-  const pillHref = hoveredHref ?? activeHref;
 
   function toggle() {
     const next = isCollapsed ? "expanded" : "collapsed";
@@ -66,7 +54,6 @@ export function SidebarNav({ user, preference: initialPreference, statusPromise 
   }
 
   const toggleLabel = isCollapsed ? t("nav.expand") : t("nav.collapse");
-  const listProps = { pathname, pillHref, isCollapsed, statusPromise, onHover: setHoveredHref };
 
   return (
     <div className="sticky top-0 z-50 hidden h-dvh shrink-0 self-start py-4 pl-4 lg:block">
@@ -74,68 +61,13 @@ export function SidebarNav({ user, preference: initialPreference, statusPromise 
         {/* "dark": titik status dan tooltip dalam sidebar guna token Dark Mode supaya jelas atas navy */}
         <aside
           data-state={preference}
-          className="rac-sidebar dark relative flex h-full flex-col overflow-hidden text-sidebar-text"
+          className="sb-root sb-glass rac-sidebar dark relative flex h-full flex-col overflow-hidden text-sidebar-text"
         >
           <div className="flex h-[76px] shrink-0 items-center px-4">
-            <Link
-              href={homePathFor(user.role)}
-              aria-label={t("header.home")}
-              className="sb-focus relative flex h-11 min-w-0 flex-1 items-center rounded-full outline-none"
-            >
-              {/* Collapsed: huruf RAC dalam bulatan. Expanded: logo penuh atas plat putih (logo tidak diubah). */}
-              <span
-                aria-hidden
-                className="sb-hide absolute left-0 grid size-11 place-items-center rounded-full bg-white text-[13px] font-extrabold tracking-tight text-sidebar-from shadow-sm"
-              >
-                {t("app.mark")}
-              </span>
-              <span
-                aria-hidden
-                className="sb-reveal absolute left-0 flex h-11 items-center rounded-full bg-white px-3.5 shadow-sm"
-              >
-                <BrandLogo height={22} />
-              </span>
-              <span className="sb-reveal ml-[122px] line-clamp-2 text-[13px] leading-tight font-semibold text-sidebar-text">
-                {t("app.name")}
-              </span>
-            </Link>
+            <SidebarBrand role={user.role} />
           </div>
 
-          <nav
-            aria-label={t("nav.label")}
-            onMouseLeave={() => setHoveredHref(null)}
-            className="sb-scroll flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-1 pb-3"
-          >
-            <NavList items={mainItems} {...listProps} />
-            <div className="mx-3 my-3 h-px shrink-0 bg-white/10" aria-hidden />
-            <NavList items={accountItems} {...listProps} />
-            <Suspense fallback={null}>
-              <StatusSection
-                statusPromise={statusPromise}
-                isAdmin={isAdminRole(user.role)}
-                isCollapsed={isCollapsed}
-              />
-            </Suspense>
-          </nav>
-
-          <div className="shrink-0 px-4 pt-2 pb-4">
-            {isAdminRole(user.role) ? (
-              <Suspense fallback={<AdminCard status={null} isCollapsed={isCollapsed} />}>
-                <AdminCardLoader statusPromise={statusPromise} isCollapsed={isCollapsed} />
-              </Suspense>
-            ) : (
-              <StaffCard isCollapsed={isCollapsed} />
-            )}
-            <div className="mt-3">
-              <UserMenu
-                variant="sidebar"
-                fullName={user.full_name}
-                email={user.email}
-                role={user.role}
-                isCollapsed={isCollapsed}
-              />
-            </div>
-          </div>
+          <SidebarBody user={user} statusPromise={statusPromise} isCollapsed={isCollapsed} pillId="sidebar-pill" />
         </aside>
 
         {/* Di luar aside (overflow-hidden) supaya bulatan boleh duduk di tepi panel */}
@@ -168,6 +100,105 @@ export function SidebarNav({ user, preference: initialPreference, statusPromise 
   );
 }
 
+// Logo dan nama sistem. Collapsed: huruf RAC dalam bulatan. Expanded: logo penuh atas plat putih (logo tidak diubah).
+export function SidebarBrand({ role }: { role: Role }) {
+  const t = useTranslations();
+  return (
+    <Link
+      href={homePathFor(role)}
+      aria-label={t("header.home")}
+      className="sb-focus relative flex h-11 min-w-0 flex-1 items-center rounded-full outline-none"
+    >
+      <span
+        aria-hidden
+        className="sb-hide absolute left-0 grid size-11 place-items-center rounded-full bg-white text-[13px] font-extrabold tracking-tight text-sidebar-from shadow-sm"
+      >
+        {t("app.mark")}
+      </span>
+      <span
+        aria-hidden
+        className="sb-reveal absolute left-0 flex h-11 items-center rounded-full bg-white px-3.5 shadow-sm"
+      >
+        <BrandLogo height={22} />
+      </span>
+      <span className="sb-reveal ml-[122px] line-clamp-2 text-[13px] leading-tight font-semibold text-sidebar-text">
+        {t("app.name")}
+      </span>
+    </Link>
+  );
+}
+
+type SidebarBodyProps = {
+  user: Profile;
+  statusPromise: Promise<SidebarStatus | null>;
+  isCollapsed: boolean;
+  // layoutId pill unik bagi setiap tempat (sidebar desktop, drawer mobile)
+  pillId: string;
+  menuSide?: "right" | "top";
+};
+
+// Isi sidebar yang dikongsi oleh sidebar desktop dan drawer mobile: menu, Status Hari Ini, kad dan profil
+export function SidebarBody({ user, statusPromise, isCollapsed, pillId, menuSide = "right" }: SidebarBodyProps) {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const items = navItemsFor(user.role);
+  // Laluan paling panjang yang sepadan, supaya hanya satu menu aktif
+  const activeHref =
+    items
+      .filter((item) => isActivePath(pathname, item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
+  const listProps = {
+    pathname,
+    pillHref: hoveredHref ?? activeHref,
+    pillId,
+    isCollapsed,
+    statusPromise,
+    onHover: setHoveredHref,
+  };
+
+  return (
+    <>
+      <nav
+        aria-label={t("nav.label")}
+        onMouseLeave={() => setHoveredHref(null)}
+        className="sb-scroll flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-1 pb-7"
+      >
+        <NavList items={items.filter((item) => item.section === "main")} {...listProps} />
+        <div className="mx-3 my-3 h-px shrink-0 bg-white/10" aria-hidden />
+        <NavList items={items.filter((item) => item.section === "account")} {...listProps} />
+        <Suspense fallback={null}>
+          <StatusSection
+            statusPromise={statusPromise}
+            isAdmin={isAdminRole(user.role)}
+            isCollapsed={isCollapsed}
+          />
+        </Suspense>
+      </nav>
+
+      <div className="shrink-0 px-4 pt-2 pb-4">
+        {isAdminRole(user.role) ? (
+          <Suspense fallback={<AdminCard status={null} isCollapsed={isCollapsed} />}>
+            <AdminCardLoader statusPromise={statusPromise} isCollapsed={isCollapsed} />
+          </Suspense>
+        ) : (
+          <StaffCard isCollapsed={isCollapsed} />
+        )}
+        <div className="mt-3">
+          <UserMenu
+            variant="sidebar"
+            fullName={user.full_name}
+            email={user.email}
+            role={user.role}
+            isCollapsed={isCollapsed}
+            menuSide={menuSide}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
 function useIsWide(): boolean {
   return useSyncExternalStore(
     (onChange) => {
@@ -184,12 +215,13 @@ type NavListProps = {
   items: NavItem[];
   pathname: string;
   pillHref: string | null;
+  pillId: string;
   isCollapsed: boolean;
   statusPromise: Promise<SidebarStatus | null>;
   onHover: (href: string | null) => void;
 };
 
-function NavList({ items, pathname, pillHref, isCollapsed, statusPromise, onHover }: NavListProps) {
+function NavList({ items, pathname, pillHref, pillId, isCollapsed, statusPromise, onHover }: NavListProps) {
   const t = useTranslations("nav");
 
   return (
@@ -216,7 +248,7 @@ function NavList({ items, pathname, pillHref, isCollapsed, statusPromise, onHove
               >
                 {hasPill && (
                   <motion.span
-                    layoutId="sidebar-pill"
+                    layoutId={pillId}
                     transition={PILL_TRANSITION}
                     aria-hidden
                     className="absolute inset-0 rounded-full bg-white shadow-[0_6px_16px_-6px_rgb(0_0_0/0.4)]"
@@ -309,6 +341,7 @@ function StatusSection({
   isCollapsed: boolean;
 }) {
   const t = useTranslations("sidebar");
+  const titleId = useId();
   const status = use(statusPromise);
   if (!status) return null;
 
@@ -357,9 +390,10 @@ function StatusSection({
       ];
 
   return (
-    <section aria-labelledby="sidebar-status-title" className="mt-5">
+    <section aria-labelledby={titleId} className="mt-5">
       <h2
-        id="sidebar-status-title"
+        id={titleId}
+        data-sidebar-status
         className="sb-reveal px-3 pb-1.5 text-xs font-semibold tracking-[0.12em] whitespace-nowrap text-sidebar-muted uppercase"
       >
         {t("statusTitle")}
@@ -372,7 +406,7 @@ function StatusSection({
               <WithTooltip label={text} isEnabled={isCollapsed}>
                 <Link
                   href={item.href}
-                  className="sb-focus flex h-9 items-center rounded-full text-[13px] whitespace-nowrap text-sidebar-text outline-none transition-colors hover:bg-white/10"
+                  className="sb-focus flex h-11 items-center rounded-full text-[13px] lg:h-9 lg:pointer-coarse:h-11 whitespace-nowrap text-sidebar-text outline-none transition-colors hover:bg-white/10"
                 >
                   <span className="grid w-11 shrink-0 place-items-center" aria-hidden>
                     <span className={cn("size-2 rounded-full", item.dotClass)} />

@@ -86,7 +86,7 @@ Kontras ikut WCAG. Teks utama atas latar mesti cukup jelas. Jangan guna teks kel
 ### Navigasi
 
 - Desktop: sidebar kiri atau top nav ikut kesesuaian. Pautan: Dashboard, Calendar, My Bookings, Resources, Waiting List, Notifications, Profile. Admin tambah: Approvals, Manage Resources, Reports.
-- Mobile: bottom nav atau hamburger. Kalendar auto Day view.
+- Mobile: bottom nav 4 menu, dan butang menu atau Lagi membuka drawer (Seksyen 18). Kalendar auto Day view.
 - Pautan aktif guna primary-soft + teks primary + penunjuk kiri atau bawah.
 
 ### Kandungan
@@ -322,3 +322,5 @@ Diluluskan pemilik projek pada 28 Disember 2026. Gaya glass, gradient navy dan r
 - Badge hanya untuk tindakan yang menunggu pengguna itu (kelulusan menunggu, tawaran waiting list) dan disembunyikan bila 0.
 - Seksyen Status Hari Ini: titik warna sentiasa bersama label teks dan kiraan sebenar.
 - Tiada carian, rail sisi atau latar berbintang. Oren tidak digunakan untuk status.
+- Bawah 1024px: tiada pill. Topbar ada butang menu dan bottom nav kekal 4 menu; butang menu dan butang Lagi membuka drawer dari kiri (panel navy sama, lebar maksimum 320px, margin 12px). Drawer ditutup dengan X, klik overlay, Escape atau bila menu diklik; fokus kembali ke butang yang membukanya.
+- Sasaran sentuh 44px dalam drawer dan pada skrin sentuh. Dark Mode halaman: garis tepi sidebar lebih terang (putih 18%).

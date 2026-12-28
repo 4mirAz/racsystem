@@ -878,6 +878,8 @@
     "ctaAdminTitle": "Bilik sedang digunakan",
     "ctaAdminText": "{inUse} daripada {total} bilik sekarang",
     "ctaAdminButton": "Lihat Kalendar",
-    "profileMenu": "Menu pengguna: {name}"
+    "profileMenu": "Menu pengguna: {name}",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu"
   }
 }
