@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.29 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.28)
+Versi PRD: 2.30 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.29)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -72,6 +72,8 @@ Perubahan v2.28 (28 Disember 2026, disahkan pemilik projek): susun atur baharu b
 
 Perubahan v2.29 (28 Disember 2026, disahkan pemilik projek): Dashboard Admin diringkaskan (FR11.2). Kad salam dan butang pendua dibuang; salam dengan nama dipapar di bawah tajuk. Papan jubin setiap bilik atau peralatan diganti dengan graf donut status semasa: bilik Kosong, Sedang digunakan dan Penyelenggaraan (Admin Bilik), atau unit peralatan Tersedia, Dipinjam, Lewat dipulangkan dan Penyelenggaraan (Admin IT), dengan legenda bertulis. Penunjuk, senarai tempahan hari ini, lima kelulusan menunggu dan semua laporan FR10 kekal.
 
+Perubahan v2.30 (28 Disember 2026, disahkan pemilik projek): nama kemudahan bilik dan nama serta spesifikasi peralatan dalam data dipapar dalam English supaya tidak bercampur bahasa: Kamera jadi Camera, Lampu / Lighting Kit jadi Lighting Kit; kemudahan Sidang video, Sistem PA, Pentas dan Projektor siling jadi Video conferencing, PA system, Stage dan Ceiling projector. Katalog Resources memaparkan tiga kad sebaris pada skrin lebar. Tiada perubahan skema, aliran atau peranan.
+
 Perubahan v2.26 (26 Disember 2026, disahkan pemilik projek): modul Penyelenggaraan untuk Admin (FR8.6). Admin Bilik jadualkan penyelenggaraan bilik, Admin IT jadualkan penyelenggaraan peralatan (seluruh jenis, semua unit) di /admin/maintenance dengan medan sumber, tarikh dan masa mula, tarikh dan masa tamat serta sebab. Tempoh penyelenggaraan menyekat tempahan baharu di server dan dipapar sebagai blok Penyelenggaraan dalam kalendar. Tempahan aktif yang bertindih dibatalkan automatik bila jadual disimpan, dan Staff berkenaan menerima notifikasi booking_cancelled (dalam sistem dan emel). Status sumber bertukar kepada maintenance bila tempoh bermula dan kembali active bila tempoh tamat (disemak oleh run_maintenance). Admin boleh batal jadual yang belum bermula atau tamatkan awal tempoh yang sedang berjalan; tempahan yang telah dibatalkan tidak dipulihkan. Sejarah jadual disimpan dan setiap tindakan direkod dalam log aktiviti. Tiada jenis notifikasi baharu; tiada kos atau vendor (bayaran kekal luar skop).
 
 Perubahan v2.23 (23 Disember 2026, disahkan pemilik projek berdasarkan maklum balas F2 dan F3 iterasi pertama Chapter 4): (1) Reset kata laluan sendiri melalui emel (FR1.9). /forgot-password ada borang emel @rac.gov.my. Server hantar emel berisi pautan reset sekali guna yang luput dalam 1 jam; pautan buka /reset-password untuk tetapkan kata laluan baharu (8 hingga 72 aksara). Mesej sama dipapar sama ada akaun wujud atau tidak, akaun tidak aktif tidak dihantar emel, dan permintaan dihadkan sekali seminit bagi setiap akaun. Tiada tukar kata laluan dari halaman Profil. (2) Notifikasi emel (FR7.1): setiap satu daripada 6 jenis notifikasi dalam sistem juga dihantar ke emel penerima dalam bahasa pilihannya, dengan pautan ke halaman berkaitan. Notifikasi dalam sistem kekal sumber utama; emel hanya salinan. Emel dihantar oleh server melalui Gmail SMTP (App Password dalam .env.local dan Vercel, bukan dalam kod). Untuk ujian dan demo, pemboleh ubah EMAIL_TEST_INBOX hala semua emel ke satu peti ujian kerana akaun demo bukan peti emel sebenar. WhatsApp dan SMS kekal di luar skop. Menggantikan "tiada emel reset dan tiada reset sendiri" (v2.17, FR1.1) dan "Notifikasi dalam sistem sahaja, tiada emel" (FR7.1).
@@ -99,7 +101,7 @@ Temubual dengan Wan Norfaktiah Binti Abdullah, IT Executive RAC, sahkan masalah 
 
 ### Dalam Skop (MVP)
 - Log masuk dengan emel RAC (@rac.gov.my) dan kata laluan. Staff daftar akaun sendiri di /register dengan emel @rac.gov.my (v2.19).
-- Tempah 10 Bilik Mesyuarat + Peralatan IT (Projector, Laptop, Kamera, Green Screen, Lampu)
+- Tempah 10 Bilik Mesyuarat + Peralatan IT (Projector, Laptop, Camera, Green Screen, Lighting Kit)
 - Satu tempahan boleh campur 1 bilik + banyak equipment dalam satu borang
 - Kalendar Week (default) / Day / Month. Staff nampak slot orang lain sebagai Reserved sahaja.
 - Admin lulus / tolak bahagian bilik dan bahagian equipment secara berasingan
@@ -167,9 +169,9 @@ Setiap bilik ada: nama, kapasiti, lokasi / aras (Aras 1 hingga 4), kemudahan (co
 | --- | --- | --- |
 | Projector | 5 | unit |
 | Laptop | 8 | unit |
-| Kamera | 3 | unit |
+| Camera | 3 | unit |
 | Green Screen | 2 | unit |
-| Lampu / Lighting Kit | 4 | set |
+| Lighting Kit | 4 | set |
 
 Setiap equipment ada: nama, jumlah unit, spesifikasi, status active / maintenance / damaged / inactive, gambar (pilihan). Kuantiti tersedia dikira daripada jumlah unit tolak unit dalam tempahan aktif yang bertindih dan belum dipulangkan. Satu tempahan boleh minta 1 hingga baki unit tersedia bagi setiap equipment.
 

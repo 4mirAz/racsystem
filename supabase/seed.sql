@@ -9,20 +9,20 @@ values
   ('BM-03', 'Bilik Mesyuarat 3', 8, 2, 'Aras 2', array['Whiteboard', 'TV']),
   ('BM-04', 'Bilik Mesyuarat 4', 10, 2, 'Aras 2', array['Whiteboard', 'TV']),
   ('BM-05', 'Bilik Mesyuarat 5', 10, 2, 'Aras 2', array['TV']),
-  ('BM-06', 'Bilik Mesyuarat 6', 12, 3, 'Aras 3', array['Whiteboard', 'TV', 'Sidang video']),
+  ('BM-06', 'Bilik Mesyuarat 6', 12, 3, 'Aras 3', array['Whiteboard', 'TV', 'Video conferencing']),
   ('BM-07', 'Bilik Mesyuarat 7', 12, 3, 'Aras 3', array['Whiteboard']),
-  ('BM-08', 'Bilik Mesyuarat 8', 20, 3, 'Aras 3', array['Whiteboard', 'TV', 'Sistem PA']),
-  ('BM-09', 'Bilik Mesyuarat 9', 30, 4, 'Aras 4', array['TV', 'Sistem PA', 'Sidang video']),
-  ('BM-10', 'Bilik Mesyuarat 10 / Dewan', 50, 4, 'Aras 4', array['Pentas', 'Sistem PA', 'Projektor siling'])
+  ('BM-08', 'Bilik Mesyuarat 8', 20, 3, 'Aras 3', array['Whiteboard', 'TV', 'PA system']),
+  ('BM-09', 'Bilik Mesyuarat 9', 30, 4, 'Aras 4', array['TV', 'PA system', 'Video conferencing']),
+  ('BM-10', 'Bilik Mesyuarat 10 / Dewan', 50, 4, 'Aras 4', array['Stage', 'PA system', 'Ceiling projector'])
 on conflict (code) do nothing;
 
 insert into public.equipments (name, total_units, specs)
 values
   ('Projector', 5, 'HDMI, 3500 lumen'),
   ('Laptop', 8, 'Windows 11, Microsoft Office'),
-  ('Kamera', 3, 'DSLR dengan tripod'),
-  ('Green Screen', 2, '2m x 2.5m, dengan rangka'),
-  ('Lampu / Lighting Kit', 4, 'Set 3 lampu LED')
+  ('Camera', 3, 'DSLR with tripod'),
+  ('Green Screen', 2, '2m x 2.5m, with frame'),
+  ('Lighting Kit', 4, 'Set of 3 LED lights')
 on conflict (name) do nothing;
 
 -- Gambar contoh (public/resources, lesen CC0 / domain awam, sumber dalam public/resources/SUMBER.md).
@@ -36,8 +36,8 @@ set image_url = v.url
 from (values
   ('Projector', '/resources/equipment/projector.jpg'),
   ('Laptop', '/resources/equipment/laptop.jpg'),
-  ('Kamera', '/resources/equipment/kamera.jpg'),
+  ('Camera', '/resources/equipment/kamera.jpg'),
   ('Green Screen', '/resources/equipment/green-screen.jpg'),
-  ('Lampu / Lighting Kit', '/resources/equipment/lampu.jpg')
+  ('Lighting Kit', '/resources/equipment/lampu.jpg')
 ) as v(name, url)
 where e.name = v.name and e.image_url is null;

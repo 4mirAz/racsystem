@@ -83,7 +83,7 @@ Padam = soft delete. Status jadi inactive supaya sejarah kekal.
 | Lajur | Jenis | Peraturan |
 | --- | --- | --- |
 | id | uuid PK default gen_random_uuid() | |
-| name | text unique not null | Projector, Laptop, Kamera, Green Screen, Lampu |
+| name | text unique not null | Projector, Laptop, Camera, Green Screen, Lighting Kit |
 | total_units | int not null | Lebih 0 |
 | specs | text | Spesifikasi ringkas |
 | image_url | text nullable | Pilihan, kurang 1MB |
@@ -97,9 +97,9 @@ Seed awal:
 | --- | --- | --- |
 | Projector | 5 | unit |
 | Laptop | 8 | unit |
-| Kamera | 3 | unit |
+| Camera | 3 | unit |
 | Green Screen | 2 | unit |
-| Lampu / Lighting Kit | 4 | set |
+| Lighting Kit | 4 | set |
 
 Kuantiti tersedia dikira: total_units tolak jumlah unit dalam tempahan aktif yang bertindih dan belum dipulangkan. Jangan simpan baki sebagai lajur tetap.
 
