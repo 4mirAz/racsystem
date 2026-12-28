@@ -2,7 +2,7 @@
 ## Railway Assets Corporation (RAC)
 
 Nama Projek: Shared Resource Reservation System for RAC
-Versi PRD: 2.31 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.30)
+Versi PRD: 2.32 - Untuk Antigravity / Claude (menggantikan versi 1.0 hingga 2.31)
 Bahasa PRD: Bahasa Melayu (UI dwibahasa BM / EN)
 Tech Stack Tetap: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase + Vercel (Free Tier)
 Kaedah: RAD - Prototype, Uji, Baiki, Ulang
@@ -75,6 +75,8 @@ Perubahan v2.29 (28 Disember 2026, disahkan pemilik projek): Dashboard Admin dir
 Perubahan v2.30 (28 Disember 2026, disahkan pemilik projek): nama kemudahan bilik dan nama serta spesifikasi peralatan dalam data dipapar dalam English supaya tidak bercampur bahasa: Kamera jadi Camera, Lampu / Lighting Kit jadi Lighting Kit; kemudahan Sidang video, Sistem PA, Pentas dan Projektor siling jadi Video conferencing, PA system, Stage dan Ceiling projector; lokasi bilik Aras 1 hingga 4 jadi Level 1 hingga 4. Katalog Resources memaparkan tiga kad sebaris pada skrin lebar. Tiada perubahan skema, aliran atau peranan.
 
 Perubahan v2.31 (29 Disember 2026, disahkan pemilik projek): nama bilik dalam data dipapar dalam English: Bilik Mesyuarat 1 hingga 10 jadi Meeting Room 1 hingga 10, dan Dewan jadi Hall. Kod bilik BM-01 hingga BM-10 kekal. Tiada perubahan skema, aliran atau peranan.
+
+Perubahan v2.32 (29 Disember 2026, disahkan pemilik projek): tiga carta ditambah di Dashboard Admin (FR10.2), dikira dari data sedia ada tanpa perubahan skema: (1) Monthly Reservation Trend dipecah ikut status tempahan (bar bertindan); (2) Waktu Sibuk: heatmap Isnin hingga Jumaat × 08:00 hingga 17:00, bilangan tempahan aktif (bukan dibatalkan atau ditolak) yang meliputi setiap jam dalam tempoh dipilih; (3) Trend Kelulusan dan Konflik: purata masa kelulusan dan Booking Conflict Rate setiap bulan, cara kiraan sama dengan penunjuk. Semua carta ikut tapisan tempoh dan sumber; kadar konflik kekal semua sumber. Carta hanya di skrin; PDF kekal jadual (FR10.5).
 
 Perubahan v2.26 (26 Disember 2026, disahkan pemilik projek): modul Penyelenggaraan untuk Admin (FR8.6). Admin Bilik jadualkan penyelenggaraan bilik, Admin IT jadualkan penyelenggaraan peralatan (seluruh jenis, semua unit) di /admin/maintenance dengan medan sumber, tarikh dan masa mula, tarikh dan masa tamat serta sebab. Tempoh penyelenggaraan menyekat tempahan baharu di server dan dipapar sebagai blok Penyelenggaraan dalam kalendar. Tempahan aktif yang bertindih dibatalkan automatik bila jadual disimpan, dan Staff berkenaan menerima notifikasi booking_cancelled (dalam sistem dan emel). Status sumber bertukar kepada maintenance bila tempoh bermula dan kembali active bila tempoh tamat (disemak oleh run_maintenance). Admin boleh batal jadual yang belum bermula atau tamatkan awal tempoh yang sedang berjalan; tempahan yang telah dibatalkan tidak dipulihkan. Sejarah jadual disimpan dan setiap tindakan direkod dalam log aktiviti. Tiada jenis notifikasi baharu; tiada kos atau vendor (bayaran kekal luar skop).
 
@@ -282,7 +284,7 @@ Halaman /admin/approvals: satu senarai Perlu Tindakan dengan penapis Semua / Kel
 
 ### FR10 - Generate Usage Report (UC10)
 - FR10.1 Halaman /reports (Admin sahaja). Tapis tempoh dan resource. Tempoh: satu bulan (12 bulan terkini), 6 bulan berakhir pada bulan dipilih, atau satu tahun (tahun semasa dan 2 tahun sebelumnya). Semua penunjuk, carta, jadual dan CSV ikut tempoh dipilih. Carta trend untuk satu bulan tunjuk 6 bulan hingga bulan itu.
-- FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend. Jadual (v2.27): Penggunaan Sumber (semua bilik dan peralatan, termasuk yang tidak digunakan), Rekod Pinjaman & Pemulangan, Kekerapan Penyelenggaraan.
+- FR10.2 Penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend. Carta (v2.32): trend bulanan dipecah ikut status, heatmap Waktu Sibuk (hari × jam), Trend Kelulusan dan Konflik setiap bulan. Jadual (v2.27): Penggunaan Sumber (semua bilik dan peralatan, termasuk yang tidak digunakan), Rekod Pinjaman & Pemulangan, Kekerapan Penyelenggaraan.
 - FR10.3 Export Report (CSV): rujukan, tajuk, peminta, jabatan, mula, tamat, status, resource, tarikh cipta. Halaman Dashboard tunjuk 5 tempahan terbaru sahaja; senarai penuh dalam CSV dan PDF. Setiap jadual v2.27 ada butang CSV sendiri (penggunaan sumber, pinjaman dan pemulangan, penyelenggaraan); Rekod Pinjaman di skrin tunjuk 10 terbaru.
 - FR10.4 getReport dan exportReportCSV mesti semak peranan Admin di server.
 - FR10.5 (v2.21) Export Report (PDF): butang di sebelah CSV buka dialog cetak pelayar (Simpan sebagai PDF), A4. PDF ialah dokumen laporan rasmi, bukan salinan skrin Dashboard: kepala (RAC, sistem, "LAPORAN PENGGUNAAN"), blok maklumat (tempoh, sumber, no. laporan RPT-<tempoh>, tarikh jana, nama Admin), jadual bergaris senarai penuh tempahan dalam tempoh, ringkasan penunjuk dengan JUMLAH TEMPAHAN, jadual ikut status, sumber paling kerap digunakan dan trend bulanan (jadual, tiada carta), ruang tandatangan Disediakan / Disahkan oleh, dan nota cara kiraan. Hitam dan kelabu sahaja; cetakan sentiasa tema cerah. Halaman /reports kekal Admin sahaja, jadi PDF juga Admin sahaja.

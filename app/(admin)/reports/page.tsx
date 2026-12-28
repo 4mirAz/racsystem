@@ -10,7 +10,11 @@ import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 import { ReportDetailCards } from "@/components/reports/report-detail-cards";
 import { ReportDocument } from "@/components/reports/report-document";
 import { ReportFilters } from "@/components/reports/report-filters";
-import { TrendChart } from "@/components/reports/trend-chart";
+import {
+  ApprovalTrendChart,
+  BusyHeatmapChart,
+  StatusTrendChart,
+} from "@/components/reports/report-charts";
 import {
   Card,
   CardContent,
@@ -272,7 +276,7 @@ export default async function ReportsPage({
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <TrendChart data={report.trend} />
+                  <StatusTrendChart data={report.trend} />
                 </CardContent>
               </Card>
               <Card data-reveal>
@@ -312,6 +316,35 @@ export default async function ReportsPage({
                       ))}
                     </ol>
                   )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* PRD v2.32: waktu sibuk dan trend kelulusan */}
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Card data-reveal>
+                <CardHeader>
+                  <CardTitle>{t("reports.heatmapTitle")}</CardTitle>
+                  <CardDescription>
+                    {t("reports.heatmapHelp")} · {periodLabel(period)}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BusyHeatmapChart data={report.heatmap} />
+                </CardContent>
+              </Card>
+              <Card data-reveal>
+                <CardHeader>
+                  <CardTitle>{t("reports.approvalTrendTitle")}</CardTitle>
+                  <CardDescription>
+                    {t("reports.approvalTrendHelp")} ·{" "}
+                    {period.range === "month"
+                      ? t("reports.trendHelpMonth")
+                      : t("reports.trendHelpPeriod")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ApprovalTrendChart data={report.approvalTrend} />
                 </CardContent>
               </Card>
             </div>

@@ -2,8 +2,13 @@ import "server-only";
 
 import { z } from "zod";
 
-import { type BookingStatus, MAINTENANCE_STATUSES, type MaintenanceStatus, type ResourceStatus } from "@/lib/constants";
-import { toLocalDate } from "@/lib/datetime";
+import {
+  BOOKING_STATUSES,
+  type BookingStatus,
+  CALENDAR_END_HOUR,
+  CALENDAR_START_HOUR,
+  MAINTENANCE_STATUSES, type MaintenanceStatus, type ResourceStatus } from "@/lib/constants";
+import { toLocalDate, toLocalMinutes } from "@/lib/datetime";
 import {
   periodMonths,
   type ReportPeriod,
@@ -76,6 +81,26 @@ export type MaintenanceRow = {
   createdBy: string;
 };
 
+// PRD v2.32 (FR10.2): carta trend dipecah ikut status tempahan
+export type TrendPoint = {
+  month: string;
+  count: number;
+  byStatus: Record<BookingStatus, number>;
+};
+
+// PRD v2.32: purata masa kelulusan dan kadar konflik setiap bulan (cara kiraan sama dengan penunjuk)
+export type ApprovalTrendPoint = {
+  month: string;
+  averageHours: number | null;
+  conflictRate: number | null;
+};
+
+// PRD v2.32: waktu sibuk. cells[hari 0 = Isnin .. 4 = Jumaat][jam dari CALENDAR_START_HOUR]
+export type BusyHeatmap = {
+  startHour: number;
+  cells: number[][];
+};
+
 export type UsageReport = {
   totalBookings: number;
   conflictRate: number | null; // 0 hingga 1, null jika tiada percubaan
@@ -83,7 +108,9 @@ export type UsageReport = {
   averageApprovalHours: number | null;
   cancellationRate: number | null;
   topResources: { label: string; count: number }[];
-  trend: { month: string; count: number }[];
+  trend: TrendPoint[];
+  approvalTrend: ApprovalTrendPoint[];
+  heatmap: BusyHeatmap;
   rows: ReportRow[];
   resourceUsage: ResourceUsageRow[];
   loans: LoanRow[];
@@ -127,26 +154,28 @@ export async function getUsageReport(
     (log) => log.action === "booking_conflict" && inPeriod(log.created_at),
   ).length;
 
-  const decided = sections.filter(
-    (section) =>
-      periodIds.has(section.reservation_id) && section.decided_at !== null,
-  );
-  // Purata (decided_at - created_at) bahagian yang sudah diputuskan
-  const averageApprovalHours =
-    decided.length === 0
-      ? null
-      : decided.reduce(
-          (sum, section) =>
-            sum +
-            // Data seed boleh ada decided_at sebelum created_at; tempoh negatif dikira 0
-            Math.max(
-              0,
-              new Date(section.decided_at ?? 0).getTime() - new Date(section.created_at).getTime(),
-            ),
+  const decidedSections = (reservationIds: Set<string>) =>
+    sections.filter(
+      (section) =>
+        reservationIds.has(section.reservation_id) && section.decided_at !== null,
+    );
+  // Purata (decided_at - created_at) bahagian yang sudah diputuskan, dalam jam
+  const averageHours = (reservationIds: Set<string>) => {
+    const decided = decidedSections(reservationIds);
+    if (decided.length === 0) return null;
+    const totalMs = decided.reduce(
+      (sum, section) =>
+        sum +
+        // Data seed boleh ada decided_at sebelum created_at; tempoh negatif dikira 0
+        Math.max(
           0,
-        ) /
-        decided.length /
-        3_600_000;
+          new Date(section.decided_at ?? 0).getTime() - new Date(section.created_at).getTime(),
+        ),
+      0,
+    );
+    return totalMs / decided.length / 3_600_000;
+  };
+  const averageApprovalHours = averageHours(periodIds);
 
   const usage = new Map<string, number>();
   items
@@ -302,14 +331,44 @@ export async function getUsageReport(
       .map(([label, count]) => ({ label, count }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
       .slice(0, TOP_RESOURCES),
-    trend: trendMonths(filters.period).map((month) => ({
-      month,
-      count: reservations.filter(
+    trend: trendMonths(filters.period).map((month) => {
+      const monthBookings = reservations.filter(
         (reservation) =>
-          monthOf(reservation.start_at) === month &&
-          matchesResource(reservation),
-      ).length,
-    })),
+          monthOf(reservation.start_at) === month && matchesResource(reservation),
+      );
+      const byStatus = Object.fromEntries(
+        BOOKING_STATUSES.map((status) => [
+          status,
+          monthBookings.filter((reservation) => reservation.status === status).length,
+        ]),
+      ) as Record<BookingStatus, number>;
+      return { month, count: monthBookings.length, byStatus };
+    }),
+    approvalTrend: trendMonths(filters.period).map((month) => {
+      const monthIds = new Set(
+        reservations
+          .filter(
+            (reservation) =>
+              monthOf(reservation.start_at) === month && matchesResource(reservation),
+          )
+          .map((reservation) => reservation.id),
+      );
+      const monthCreated = activityLogs.filter(
+        (log) => log.action === "booking_created" && monthOf(log.created_at) === month,
+      ).length;
+      const monthConflicts = activityLogs.filter(
+        (log) => log.action === "booking_conflict" && monthOf(log.created_at) === month,
+      ).length;
+      return {
+        month,
+        averageHours: averageHours(monthIds),
+        conflictRate:
+          monthCreated + monthConflicts === 0
+            ? null
+            : monthConflicts / (monthCreated + monthConflicts),
+      };
+    }),
+    heatmap: busyHeatmap([...activeBookings.values()]),
     rows: periodBookings
       .sort((a, b) => a.start_at.localeCompare(b.start_at))
       .map((reservation) => {
@@ -337,6 +396,28 @@ export async function getUsageReport(
     loans,
     maintenance,
   };
+}
+
+// Bilangan tempahan aktif yang meliputi setiap slot sejam (Isnin hingga Jumaat, waktu kalendar FR6.1)
+function busyHeatmap(bookings: Reservation[]): BusyHeatmap {
+  const hours = CALENDAR_END_HOUR - CALENDAR_START_HOUR;
+  const cells = Array.from({ length: 5 }, () => Array<number>(hours).fill(0));
+  for (const booking of bookings) {
+    const start = new Date(booking.start_at);
+    // getUTCDay pada tarikh tempatan: 0 Ahad .. 6 Sabtu
+    const weekday = new Date(`${toLocalDate(start)}T00:00:00Z`).getUTCDay();
+    if (weekday === 0 || weekday === 6) continue;
+    const startMinutes = toLocalMinutes(start);
+    const endMinutes =
+      startMinutes + (new Date(booking.end_at).getTime() - start.getTime()) / 60_000;
+    for (let hour = 0; hour < hours; hour += 1) {
+      const slotStart = (CALENDAR_START_HOUR + hour) * 60;
+      if (startMinutes < slotStart + 60 && endMinutes > slotStart) {
+        cells[weekday - 1][hour] += 1;
+      }
+    }
+  }
+  return { startHour: CALENDAR_START_HOUR, cells };
 }
 
 // FR8.6: jadual penyelenggaraan. RLS: Admin sahaja boleh baca (maintenance_schedules_select_admin).

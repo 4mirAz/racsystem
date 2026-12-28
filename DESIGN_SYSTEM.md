@@ -238,7 +238,10 @@ Equipment Returns:
 
 - Tapis bulan dan resource di atas
 - 6 kad penunjuk: Total Bookings, Booking Conflict Rate, Average Approval Time, Cancellation Rate, Most Frequently Used Resources, Monthly Reservation Trend
-- Graf bar ringkas untuk trend 6 bulan
+- Graf bar bertindan untuk trend bulanan, dipecah ikut status (Selesai, Diluluskan, Menunggu, Ditolak, Dibatalkan) dengan warna Seksyen 6, legenda bertulis dan jumlah di atas setiap bar (PRD v2.32)
+- Heatmap Waktu Sibuk: grid Isnin hingga Jumaat × 08:00 hingga 17:00, satu hue (primary) lima tahap cerah ke gelap, nombor ditulis dalam setiap petak, legenda Kurang / Lebih (PRD v2.32)
+- Trend Kelulusan dan Konflik: dua graf garisan kecil berasingan (purata masa kelulusan, kadar konflik), satu siri setiap graf, tiada dua paksi, nilai terkini dan nilai tertinggi ditulis (PRD v2.32)
+- Semua graf SVG atau div sendiri tanpa pustaka carta, dengan jadual sr-only untuk pembaca skrin. Cetakan PDF kekal jadual sahaja (FR10.5)
 - Butang Export Report (CSV) di kanan atas
 - Jadual ringkas dengan lajur: Rujukan, Tajuk, Peminta, Jabatan, Mula, Tamat, Status, Resource, Tarikh Cipta
 
