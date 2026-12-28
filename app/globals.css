@@ -342,6 +342,15 @@ html.dark .dash-glass {
 /* FR10.5 (PRD v2.21): Export Report (PDF) melalui dialog cetak pelayar.
    Cetakan sentiasa tema cerah supaya teks boleh dibaca walaupun Dark Mode aktif. */
 /*
+ * Lenis dihentikan hanya semasa kunci tatal base-ui (Select, Dialog, Menu). overflow: clip daripada
+ * lenis.css pada <html> menghalang overflow body dipindah ke viewport, lalu body jadi bekas tatal sendiri
+ * dan sidebar serta header sticky melompat ke atas. Kunci tatal base-ui sudah cukup.
+ */
+html.lenis.lenis-stopped:not(.lenis-autoToggle) {
+  overflow: visible;
+}
+
+/*
  * Animasi masuk (DESIGN_SYSTEM Seksyen 17). Sembunyi sehingga MotionRoot mengambil alih elemen.
  * Failsafe: jika JS tidak sempat (ralat, rangkaian), elemen muncul sendiri selepas 2 saat.
  */
