@@ -1,7 +1,7 @@
 import "server-only";
 
 import { addDays, localToInstant, toLocalDate } from "@/lib/datetime";
-import type { BookingStatus, ResourceStatus } from "@/lib/constants";
+import type { BookingStatus } from "@/lib/constants";
 import type { ResourceType } from "@/lib/types";
 
 import { isActiveBooking } from "./bookings";
@@ -72,31 +72,17 @@ export type DashboardBookingRow = {
   resources: string;
 };
 
-export type RoomBoardRow = {
-  id: string;
-  code: string;
-  name: string;
-  capacity: number;
-  facilities: string[];
-  state: "free" | "in_use" | "maintenance";
-  until: string | null; // tamat penggunaan semasa
-  nextStart: string | null; // tempahan seterusnya hari ini
-};
+// Graf donut Dashboard (PRD v2.29): bilangan bilik ikut keadaan sekarang
+export type RoomStateCounts = { free: number; inUse: number; maintenance: number };
 
-export type EquipmentBoardRow = {
-  id: string;
-  name: string;
-  total: number;
-  available: number;
-  overdue: number;
-  status: ResourceStatus;
-};
+// Unit peralatan sekarang: tersedia, dipinjam dalam tempoh, lewat dipulangkan, dalam penyelenggaraan
+export type UnitStateCounts = { available: number; onLoan: number; overdue: number; maintenance: number };
 
 export type DashboardToday = Awaited<ReturnType<typeof getAdminDashboard>> & {
   todayList: DashboardBookingRow[];
   pendingList: DashboardBookingRow[];
-  rooms: RoomBoardRow[] | null; // Admin Bilik
-  equipments: EquipmentBoardRow[] | null; // Admin IT
+  roomStates: RoomStateCounts | null; // Admin Bilik
+  unitStates: UnitStateCounts | null; // Admin IT
 };
 
 export async function getDashboardToday(now: Date, managedType: ResourceType | null): Promise<DashboardToday> {
@@ -130,53 +116,39 @@ export async function getDashboardToday(now: Date, managedType: ResourceType | n
     .slice(0, PENDING_PREVIEW)
     .map((reservation) => toRow(reservation, snapshot));
 
-  const rooms =
-    managedType === "room"
-      ? snapshot.rooms
-          .filter((room) => room.status !== "inactive")
-          .map((room): RoomBoardRow => {
-            const own = holdings.filter((holding) => holding.roomId === room.id);
-            const current = own.find(coversNow);
-            const next = own
-              .filter((holding) => !holding.isMaintenance && new Date(holding.startAt).getTime() > nowMs)
-              .sort((a, b) => a.startAt.localeCompare(b.startAt))[0];
-            const isMaintenance = room.status !== "active" || current?.isMaintenance === true;
-            return {
-              id: room.id,
-              code: room.code,
-              name: room.name,
-              capacity: room.capacity,
-              facilities: room.facilities,
-              state: isMaintenance ? "maintenance" : current ? "in_use" : "free",
-              until: !isMaintenance && current ? current.endAt : null,
-              nextStart: next?.startAt ?? null,
-            };
-          })
-      : null;
+  let roomStates: RoomStateCounts | null = null;
+  if (managedType === "room") {
+    roomStates = { free: 0, inUse: 0, maintenance: 0 };
+    for (const room of snapshot.rooms) {
+      if (room.status === "inactive") continue;
+      const current = holdings.find((holding) => holding.roomId === room.id && coversNow(holding));
+      if (room.status !== "active" || current?.isMaintenance) roomStates.maintenance += 1;
+      else if (current) roomStates.inUse += 1;
+      else roomStates.free += 1;
+    }
+  }
 
-  const equipments =
-    managedType === "equipment"
-      ? snapshot.equipments
-          .filter((item) => item.status !== "inactive")
-          .map((item): EquipmentBoardRow => {
-            const held = holdings.filter(
-              (holding) => holding.equipmentId === item.id && holding.returnStatus !== "returned" && coversNow(holding),
-            );
-            const heldUnits = held.reduce((sum, holding) => sum + holding.quantity, 0);
-            return {
-              id: item.id,
-              name: item.name,
-              total: item.total_units,
-              available: Math.max(0, item.total_units - heldUnits),
-              overdue: held
-                .filter((holding) => isOverdueLoan(holding, now))
-                .reduce((sum, holding) => sum + holding.quantity, 0),
-              status: item.status,
-            };
-          })
-      : null;
+  let unitStates: UnitStateCounts | null = null;
+  if (managedType === "equipment") {
+    unitStates = { available: 0, onLoan: 0, overdue: 0, maintenance: 0 };
+    for (const item of snapshot.equipments) {
+      if (item.status === "inactive") continue;
+      if (item.status !== "active") {
+        unitStates.maintenance += item.total_units;
+        continue;
+      }
+      const held = holdings.filter(
+        (holding) => holding.equipmentId === item.id && holding.returnStatus !== "returned" && coversNow(holding),
+      );
+      const overdue = held.filter((holding) => isOverdueLoan(holding, now)).reduce((sum, h) => sum + h.quantity, 0);
+      const heldUnits = Math.min(item.total_units, held.reduce((sum, h) => sum + h.quantity, 0));
+      unitStates.overdue += Math.min(overdue, heldUnits);
+      unitStates.onLoan += heldUnits - Math.min(overdue, heldUnits);
+      unitStates.available += item.total_units - heldUnits;
+    }
+  }
 
-  return { ...summary, todayList, pendingList, rooms, equipments };
+  return { ...summary, todayList, pendingList, roomStates, unitStates };
 }
 
 function toRow(reservation: Snapshot["reservations"][number], snapshot: Snapshot): DashboardBookingRow {

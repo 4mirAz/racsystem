@@ -4,7 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/bookings/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
-import { DashboardTodaySection } from "@/components/reports/dashboard-today";
+import { DashboardTodaySection, greetingKey } from "@/components/reports/dashboard-today";
 import { ExportCsvButton } from "@/components/reports/export-csv-button";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 import { ReportDetailCards } from "@/components/reports/report-detail-cards";
@@ -180,10 +180,10 @@ export default async function ReportsPage({
       <div className="dash-glass print:hidden">
         <PageHeader
           title={t("nav.dashboard")}
-          description={t("reports.description")}
+          description={t(greetingKey(now), { name: user.full_name })}
         />
         <div className="flex flex-col gap-8">
-          <DashboardTodaySection data={today} user={user} now={now} />
+          <DashboardTodaySection data={today} />
 
           <section
             aria-labelledby="monthly-heading"

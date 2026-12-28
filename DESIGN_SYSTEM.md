@@ -228,10 +228,10 @@ Equipment Returns:
 
 ### Admin
 
-- Salam ringkas (nama, tarikh, peranan) dengan butang Kelulusan dan Kalendar
-- Empat penunjuk: Menunggu Kelulusan, Tempahan Hari Ini, Bilik Kosong Sekarang (Admin Bilik) atau Peralatan Sedang Dipinjam (Admin IT), Waiting List Aktif. Setiap satu pautan ke halaman berkaitan
-- Kiri (2/3): senarai tempahan hari ini. Kanan (1/3): lima kelulusan menunggu paling lama
-- Bawah: status bilik atau peralatan semasa, dengan bilangan resource dalam penyelenggaraan
+- Salam ringkas dengan nama di bawah tajuk Dashboard. Tiada kad salam, tiada butang pendua (sidebar dan penunjuk sudah memaut ke Kelulusan dan Kalendar)
+- Empat penunjuk dengan ikon dalam bulatan lembut: Menunggu Kelulusan, Tempahan Hari Ini, Bilik Kosong Sekarang (Admin Bilik) atau Peralatan Sedang Dipinjam (Admin IT), Waiting List Aktif. Setiap satu pautan ke halaman berkaitan
+- Satu baris tiga kad: graf donut status bilik (Kosong, Sedang digunakan, Penyelenggaraan) atau unit peralatan (Tersedia, Dipinjam, Lewat dipulangkan, Penyelenggaraan) dengan legenda bertulis dan bilangan, senarai tempahan hari ini, dan lima kelulusan menunggu paling lama
+- Warna segmen donut ikut token status Seksyen 2 dan 6 (success, info, warning, kelabu). Label dan bilangan sentiasa ditulis, warna bukan satu-satunya petunjuk
 - Gaya kaca ikut Seksyen 19
 
 ## 12. Reports

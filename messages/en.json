@@ -600,7 +600,6 @@
     "fieldPosition": "Position"
   },
   "reports": {
-    "description": "Today’s operations, resource usage and approval performance.",
     "allResources": "All resources",
     "export": "Export Report (CSV)",
     "exportDone": "CSV file downloaded.",
@@ -754,9 +753,6 @@
     "greetingAfternoon": "Good afternoon, {name}",
     "greetingEvening": "Good afternoon, {name}",
     "greetingNight": "Good evening, {name}",
-    "summary": "{pending, plural, =0 {No bookings are waiting for your section.} one {# booking is waiting for your section.} other {# bookings are waiting for your section.}} {today, plural, =0 {No bookings today.} one {# active booking today.} other {# active bookings today.}}",
-    "openApprovals": "Open Approvals",
-    "openCalendar": "Today's Calendar",
     "kpiPending": "Awaiting Approval",
     "kpiPendingHelp": "Your section only",
     "kpiRoomsFree": "Rooms Free Now",
@@ -780,12 +776,15 @@
     "roomFree": "Free",
     "roomInUse": "In use",
     "roomMaintenance": "Maintenance",
-    "until": "until {time}",
-    "nextAt": "Next {time}",
-    "noNext": "No more bookings today",
-    "capacity": "{count} people",
-    "unitsAvailable": "{available}/{total} units available",
-    "boardEmpty": "No active resources."
+    "boardEmpty": "No active resources.",
+    "todayHeading": "Today",
+    "unitsFree": "Available",
+    "unitsOnLoan": "On loan",
+    "unitsOverdue": "Overdue",
+    "unitsMaintenance": "Maintenance",
+    "donutRoomsCenter": "rooms free",
+    "donutUnitsCenter": "units available",
+    "donutSummary": "{label}: {count}"
   },
   "refreshmentProviders": {
     "admin_unit": "Administration Unit PO",

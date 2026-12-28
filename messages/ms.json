@@ -600,7 +600,6 @@
     "fieldPosition": "Jawatan"
   },
   "reports": {
-    "description": "Ringkasan operasi hari ini, penggunaan sumber dan prestasi kelulusan.",
     "allResources": "Semua sumber",
     "export": "Export Report (CSV)",
     "exportDone": "Fail CSV dimuat turun.",
@@ -754,9 +753,6 @@
     "greetingAfternoon": "Selamat tengah hari, {name}",
     "greetingEvening": "Selamat petang, {name}",
     "greetingNight": "Selamat malam, {name}",
-    "summary": "{pending, plural, =0 {Tiada tempahan menunggu keputusan bahagian anda.} other {# tempahan menunggu keputusan bahagian anda.}} {today, plural, =0 {Tiada tempahan hari ini.} other {# tempahan aktif hari ini.}}",
-    "openApprovals": "Buka Kelulusan",
-    "openCalendar": "Kalendar Hari Ini",
     "kpiPending": "Menunggu Kelulusan",
     "kpiPendingHelp": "Bahagian anda sahaja",
     "kpiRoomsFree": "Bilik Kosong Sekarang",
@@ -780,12 +776,15 @@
     "roomFree": "Kosong",
     "roomInUse": "Sedang digunakan",
     "roomMaintenance": "Penyelenggaraan",
-    "until": "hingga {time}",
-    "nextAt": "Seterusnya {time}",
-    "noNext": "Tiada tempahan lagi hari ini",
-    "capacity": "{count} orang",
-    "unitsAvailable": "{available}/{total} unit tersedia",
-    "boardEmpty": "Tiada sumber aktif."
+    "boardEmpty": "Tiada sumber aktif.",
+    "todayHeading": "Hari Ini",
+    "unitsFree": "Tersedia",
+    "unitsOnLoan": "Dipinjam",
+    "unitsOverdue": "Lewat dipulangkan",
+    "unitsMaintenance": "Penyelenggaraan",
+    "donutRoomsCenter": "bilik kosong",
+    "donutUnitsCenter": "unit tersedia",
+    "donutSummary": "{label}: {count}"
   },
   "refreshmentProviders": {
     "admin_unit": "PO Unit Pentadbiran",

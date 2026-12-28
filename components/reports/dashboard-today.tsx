@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   CalendarClock,
   CalendarDays,
   ClipboardCheck,
@@ -7,14 +6,12 @@ import {
   Hourglass,
   type LucideIcon,
   Package,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { StatusBadge } from "@/components/bookings/status-badge";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -24,70 +21,110 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { DashboardBookingRow, DashboardToday, RoomBoardRow } from "@/lib/data/dashboard";
+import type { DashboardBookingRow, DashboardToday } from "@/lib/data/dashboard";
 import { toLocalMinutes } from "@/lib/datetime";
-import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const TODAY_ROWS = 6;
 
-// Warna ikut DESIGN_SYSTEM Seksyen 2 dan 6: hijau kosong (free now), biru info (Reserved), kelabu penyelenggaraan
-const ROOM_STATE_CLASSES: Record<RoomBoardRow["state"], string> = {
-  free: "border-success/40 bg-success/15 text-success",
-  in_use: "border-info/40 bg-info/15 text-info",
-  maintenance: "border-status-cancelled/40 bg-status-cancelled/15 text-status-cancelled",
-};
-const ROOM_STATE_KEYS = { free: "roomFree", in_use: "roomInUse", maintenance: "roomMaintenance" } as const;
+type DashboardTodayProps = { data: DashboardToday };
 
-type DashboardTodayProps = { data: DashboardToday; user: Profile; now: Date };
+// Salam di kepala halaman Dashboard ikut waktu tempatan
+export function greetingKey(now: Date) {
+  const hour = Math.floor(toLocalMinutes(now) / 60);
+  if (hour < 12) return "dashboard.greetingMorning";
+  if (hour < 14) return "dashboard.greetingAfternoon";
+  if (hour < 19) return "dashboard.greetingEvening";
+  return "dashboard.greetingNight";
+}
 
-// FR11.2 (PRD v2.28): bahagian Hari Ini di Dashboard Admin, gaya kaca DESIGN_SYSTEM Seksyen 19
-export async function DashboardTodaySection({ data, user, now }: DashboardTodayProps) {
+// FR11.2 (PRD v2.29): bahagian Hari Ini di Dashboard Admin, gaya kaca DESIGN_SYSTEM Seksyen 19
+export async function DashboardTodaySection({ data }: DashboardTodayProps) {
   const t = await getTranslations();
   const format = await getFormatter();
   const time = (iso: string) =>
-    format.dateTime(new Date(iso), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    format.dateTime(new Date(iso), {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
   const dateTime = (iso: string) =>
-    format.dateTime(new Date(iso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    format.dateTime(new Date(iso), {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
 
-  const hour = Math.floor(toLocalMinutes(now) / 60);
-  const greetingKey =
-    hour < 12 ? "greetingMorning" : hour < 14 ? "greetingAfternoon" : hour < 19 ? "greetingEvening" : "greetingNight";
+  const rooms = data.roomStates;
+  const units = data.unitStates;
+  const roomsTotal = rooms ? rooms.free + rooms.inUse + rooms.maintenance : 0;
+  const unitsOnLoan = units ? units.onLoan + units.overdue : 0;
 
-  const roomsFree = data.rooms?.filter((room) => room.state === "free").length ?? 0;
-  const unitsOnLoan = data.equipments?.reduce((sum, item) => sum + (item.total - item.available), 0) ?? 0;
-  const unitsOverdue = data.equipments?.reduce((sum, item) => sum + item.overdue, 0) ?? 0;
+  // Warna keadaan ikut DESIGN_SYSTEM Seksyen 2 dan 6; label dan bilangan sentiasa bertulis di legenda
+  const segments: DonutSegment[] = rooms
+    ? [
+        {
+          key: "free",
+          label: t("dashboard.roomFree"),
+          value: rooms.free,
+          className: "stroke-success",
+          dotClass: "bg-success",
+        },
+        {
+          key: "inUse",
+          label: t("dashboard.roomInUse"),
+          value: rooms.inUse,
+          className: "stroke-info",
+          dotClass: "bg-info",
+        },
+        {
+          key: "maint",
+          label: t("dashboard.roomMaintenance"),
+          value: rooms.maintenance,
+          className: "stroke-status-cancelled",
+          dotClass: "bg-status-cancelled",
+        },
+      ]
+    : units
+      ? [
+          {
+            key: "free",
+            label: t("dashboard.unitsFree"),
+            value: units.available,
+            className: "stroke-success",
+            dotClass: "bg-success",
+          },
+          {
+            key: "loan",
+            label: t("dashboard.unitsOnLoan"),
+            value: units.onLoan,
+            className: "stroke-info",
+            dotClass: "bg-info",
+          },
+          {
+            key: "late",
+            label: t("dashboard.unitsOverdue"),
+            value: units.overdue,
+            className: "stroke-warning",
+            dotClass: "bg-warning",
+          },
+          {
+            key: "maint",
+            label: t("dashboard.unitsMaintenance"),
+            value: units.maintenance,
+            className: "stroke-status-cancelled",
+            dotClass: "bg-status-cancelled",
+          },
+        ]
+      : [];
 
   return (
     <section aria-labelledby="today-heading" className="flex flex-col gap-4">
-      <div className="glass flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between" data-reveal>
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">
-            {format.dateTime(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-          </p>
-          <h2 id="today-heading" className="mt-1 text-xl font-semibold tracking-tight">
-            {t(`dashboard.${greetingKey}`, { name: user.full_name })}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("dashboard.summary", { pending: data.pendingApprovals, today: data.todayBookings })}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="h-7 gap-1.5 rounded-full px-3">
-            <span className="size-1.5 rounded-full bg-rac-accent" aria-hidden />
-            {t(`roles.${user.role}`)}
-          </Badge>
-          <Link href="/admin/approvals" className={buttonVariants()}>
-            <ClipboardCheck aria-hidden />
-            {t("dashboard.openApprovals")}
-          </Link>
-          <Link href="/calendar?view=day" className={buttonVariants({ variant: "outline" })}>
-            <CalendarDays aria-hidden />
-            {t("dashboard.openCalendar")}
-          </Link>
-        </div>
-      </div>
-
+      <h2 id="today-heading" className="sr-only">
+        {t("dashboard.todayHeading")}
+      </h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
           icon={ClipboardCheck}
@@ -106,13 +143,13 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
           help={t("dashboard.todayListHelp", { count: data.todayBookings })}
           href="/calendar?view=day"
         />
-        {data.rooms ? (
+        {rooms ? (
           <Kpi
             icon={DoorOpen}
             label={t("dashboard.kpiRoomsFree")}
-            value={format.number(roomsFree)}
-            count={roomsFree}
-            help={t("dashboard.kpiRoomsFreeHelp", { total: data.rooms.length })}
+            value={format.number(rooms.free)}
+            count={rooms.free}
+            help={t("dashboard.kpiRoomsFreeHelp", { total: roomsTotal })}
             href="/calendar?view=day"
           />
         ) : (
@@ -120,9 +157,11 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
             icon={Package}
             label={t("dashboard.kpiOnLoan")}
             value={t("dashboard.kpiUnits", { count: unitsOnLoan })}
-            help={t("dashboard.kpiOnLoanHelp", { overdue: unitsOverdue })}
+            help={t("dashboard.kpiOnLoanHelp", {
+              overdue: units?.overdue ?? 0,
+            })}
             href="/admin/approvals?type=return"
-            isAlert={unitsOverdue > 0}
+            isAlert={(units?.overdue ?? 0) > 0}
           />
         )}
         <Kpi
@@ -133,33 +172,85 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2" data-reveal>
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <Card data-reveal>
+          <CardHeader>
+            <CardTitle>
+              {t(
+                rooms
+                  ? "dashboard.roomBoardTitle"
+                  : "dashboard.equipmentBoardTitle",
+              )}
+            </CardTitle>
+            <CardDescription>
+              {t("dashboard.boardHelp", {
+                count: data.maintenanceResources.length,
+              })}
+            </CardDescription>
+            <CardAction>
+              <Link
+                href="/admin/resources"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
+                {t("dashboard.manageResources")}
+              </Link>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <StateDonut
+              segments={segments}
+              centerValue={
+                rooms
+                  ? `${rooms.free}/${roomsTotal}`
+                  : `${units?.available ?? 0}`
+              }
+              centerLabel={t(
+                rooms
+                  ? "dashboard.donutRoomsCenter"
+                  : "dashboard.donutUnitsCenter",
+              )}
+              formatCount={(value) => format.number(value)}
+            />
+          </CardContent>
+        </Card>
+
+        <Card data-reveal>
           <CardHeader>
             <CardTitle>{t("dashboard.todayListTitle")}</CardTitle>
-            <CardDescription>{t("dashboard.todayListHelp", { count: data.todayList.length })}</CardDescription>
+            <CardDescription>
+              {t("dashboard.todayListHelp", { count: data.todayList.length })}
+            </CardDescription>
             <CardAction>
-              <Link href="/calendar?view=day" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              <Link
+                href="/calendar?view=day"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
                 {t("dashboard.viewDay")}
               </Link>
             </CardAction>
           </CardHeader>
           <CardContent>
             {data.todayList.length === 0 ? (
-              <EmptyLine icon={CalendarDays}>{t("dashboard.todayEmpty")}</EmptyLine>
+              <EmptyLine icon={CalendarDays}>
+                {t("dashboard.todayEmpty")}
+              </EmptyLine>
             ) : (
               <>
                 <ul className="divide-y divide-border">
                   {data.todayList.slice(0, TODAY_ROWS).map((row) => (
                     <li key={row.id}>
                       <BookingLink row={row}>
-                        <span className="w-[5.5rem] shrink-0 font-mono text-xs font-semibold tabular-nums sm:w-28 sm:text-[13px]">
+                        <span className="w-[5.5rem] shrink-0 font-mono text-xs font-semibold tabular-nums">
                           {time(row.startAt)}–{time(row.endAt)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{row.title}</span>
+                          <span className="block truncate font-medium">
+                            {row.title}
+                          </span>
                           <span className="block truncate text-xs text-muted-foreground">
-                            {[row.resources, row.requesterName].filter(Boolean).join(" · ")}
+                            {[row.resources, row.requesterName]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </span>
                         </span>
                         <StatusBadge status={row.status} />
@@ -169,7 +260,9 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
                 </ul>
                 {data.todayList.length > TODAY_ROWS && (
                   <p className="pt-3 text-xs text-muted-foreground">
-                    {t("dashboard.moreResources", { count: data.todayList.length - TODAY_ROWS })}
+                    {t("dashboard.moreResources", {
+                      count: data.todayList.length - TODAY_ROWS,
+                    })}
                   </p>
                 )}
               </>
@@ -177,23 +270,31 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
           </CardContent>
         </Card>
 
-        <Card data-reveal>
+        <Card className="lg:col-span-2 xl:col-span-1" data-reveal>
           <CardHeader>
             <CardTitle>{t("dashboard.pendingTitle")}</CardTitle>
             <CardDescription>
               {data.pendingApprovals === 0
                 ? t("dashboard.kpiPendingHelp")
-                : t("dashboard.pendingHelp", { shown: data.pendingList.length, total: data.pendingApprovals })}
+                : t("dashboard.pendingHelp", {
+                    shown: data.pendingList.length,
+                    total: data.pendingApprovals,
+                  })}
             </CardDescription>
             <CardAction>
-              <Link href="/admin/approvals" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              <Link
+                href="/admin/approvals"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
                 {t("dashboard.viewAll")}
               </Link>
             </CardAction>
           </CardHeader>
           <CardContent>
             {data.pendingList.length === 0 ? (
-              <EmptyLine icon={ClipboardCheck}>{t("dashboard.pendingEmpty")}</EmptyLine>
+              <EmptyLine icon={ClipboardCheck}>
+                {t("dashboard.pendingEmpty")}
+              </EmptyLine>
             ) : (
               <ul className="divide-y divide-border">
                 {data.pendingList.map((row) => (
@@ -201,11 +302,17 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
                     <BookingLink row={row}>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-2">
-                          <span className="shrink-0 font-mono text-[13px] font-semibold">{row.reference}</span>
-                          <span className="truncate font-medium">{row.title}</span>
+                          <span className="shrink-0 font-mono text-[13px] font-semibold">
+                            {row.reference}
+                          </span>
+                          <span className="truncate font-medium">
+                            {row.title}
+                          </span>
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {[row.requesterName, row.department].filter(Boolean).join(" · ")}
+                          {[row.requesterName, row.department]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                         <span className="block text-xs text-muted-foreground tabular-nums">
                           {dateTime(row.startAt)}
@@ -219,83 +326,107 @@ export async function DashboardTodaySection({ data, user, now }: DashboardTodayP
           </CardContent>
         </Card>
       </div>
-
-      <Card data-reveal>
-        <CardHeader>
-          <CardTitle>{t(data.rooms ? "dashboard.roomBoardTitle" : "dashboard.equipmentBoardTitle")}</CardTitle>
-          <CardDescription>{t("dashboard.boardHelp", { count: data.maintenanceResources.length })}</CardDescription>
-          <CardAction>
-            <Link href="/admin/resources" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              {t("dashboard.manageResources")}
-            </Link>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          {data.rooms && (
-            <ResourceGrid isEmpty={data.rooms.length === 0} emptyText={t("dashboard.boardEmpty")}>
-              {data.rooms.map((room) => (
-                <li key={room.id} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-muted/40 p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono text-[13px] font-semibold">{room.code}</span>
-                    <Badge variant="outline" className={ROOM_STATE_CLASSES[room.state]}>
-                      {t(`dashboard.${ROOM_STATE_KEYS[room.state]}`)}
-                    </Badge>
-                  </div>
-                  <p className="truncate text-sm font-medium">{room.name}</p>
-                  <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                    <Users aria-hidden className="size-3.5 shrink-0" />
-                    <span className="truncate">
-                      {[t("dashboard.capacity", { count: room.capacity }), room.facilities.slice(0, 2).join(", ")]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </p>
-                  {room.state !== "maintenance" && (
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {room.until
-                        ? t("dashboard.until", { time: time(room.until) })
-                        : room.nextStart
-                          ? t("dashboard.nextAt", { time: time(room.nextStart) })
-                          : t("dashboard.noNext")}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ResourceGrid>
-          )}
-          {data.equipments && (
-            <ResourceGrid isEmpty={data.equipments.length === 0} emptyText={t("dashboard.boardEmpty")}>
-              {data.equipments.map((item) => (
-                <li key={item.id} className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{item.name}</span>
-                    {item.status !== "active" && (
-                      <Badge variant="outline" className={ROOM_STATE_CLASSES.maintenance}>
-                        {t(`resourceStatus.${item.status}`)}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {t("dashboard.unitsAvailable", { available: item.available, total: item.total })}
-                  </p>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${item.total > 0 ? (item.available / item.total) * 100 : 0}%` }}
-                    />
-                  </div>
-                  {item.overdue > 0 && (
-                    <p className="text-xs font-medium text-warning">
-                      {t("resourcesPage.overdueUnits", { count: item.overdue })}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ResourceGrid>
-          )}
-        </CardContent>
-      </Card>
     </section>
+  );
+}
+
+type DonutSegment = {
+  key: string;
+  label: string;
+  value: number;
+  className: string;
+  dotClass: string;
+};
+
+const DONUT_RADIUS = 40;
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+const DONUT_GAP = 1.5; // jurang antara segmen, unit viewBox
+
+// Donut SVG tanpa pustaka carta. Legenda bertulis membawa label dan bilangan, jadi warna bukan satu-satunya petunjuk.
+function StateDonut({
+  segments,
+  centerValue,
+  centerLabel,
+  formatCount,
+}: {
+  segments: DonutSegment[];
+  centerValue: string;
+  centerLabel: string;
+  formatCount: (value: number) => string;
+}) {
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  const visible = segments.filter((segment) => segment.value > 0);
+  const gap = visible.length > 1 ? DONUT_GAP : 0;
+  let offset = 0;
+
+  return (
+    <div className="@container">
+      <div className="flex flex-col items-center gap-4 @[19.5rem]:flex-row">
+        <div className="relative size-32 shrink-0">
+          <svg
+            viewBox="0 0 100 100"
+            className="size-full -rotate-90"
+            aria-hidden
+          >
+            <circle
+              cx="50"
+              cy="50"
+              r={DONUT_RADIUS}
+              fill="none"
+              strokeWidth="12"
+              className="stroke-muted"
+            />
+            {total > 0 &&
+              visible.map((segment) => {
+                const length = (segment.value / total) * DONUT_CIRCUMFERENCE;
+                const dash = Math.max(0, length - gap);
+                const circle = (
+                  <circle
+                    key={segment.key}
+                    cx="50"
+                    cy="50"
+                    r={DONUT_RADIUS}
+                    fill="none"
+                    strokeWidth="12"
+                    className={segment.className}
+                    strokeDasharray={`${dash} ${DONUT_CIRCUMFERENCE - dash}`}
+                    strokeDashoffset={-offset}
+                  >
+                    <title>{`${segment.label}: ${formatCount(segment.value)}`}</title>
+                  </circle>
+                );
+                offset += length;
+                return circle;
+              })}
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="text-2xl font-semibold tracking-tight tabular-nums">
+              {centerValue}
+            </span>
+            <span className="text-xs text-muted-foreground">{centerLabel}</span>
+          </div>
+        </div>
+        <ul className="flex w-full min-w-0 flex-col gap-2.5">
+          {segments.map((segment) => (
+            <li key={segment.key} className="flex items-center gap-2.5 text-sm">
+              <span
+                className={cn(
+                  "size-2.5 shrink-0 rounded-full",
+                  segment.dotClass,
+                )}
+                aria-hidden
+              />
+              <span className="min-w-0 flex-1 leading-snug">
+                {segment.label}
+              </span>
+              <span className="font-medium tabular-nums">
+                {formatCount(segment.value)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -319,30 +450,40 @@ function Kpi({
 }) {
   const body = (
     <>
-      <span className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
-        <span className="flex min-w-0 items-center gap-2">
-          <Icon aria-hidden className={cn("size-4 shrink-0", isAlert && "text-warning")} />
-          <span className="truncate">{label}</span>
+      <span
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center rounded-full",
+          isAlert ? "bg-warning/15 text-warning" : "bg-primary/10 text-primary",
+        )}
+        aria-hidden
+      >
+        <Icon className="size-[18px]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-sm font-medium leading-snug text-muted-foreground">
+          {label}
         </span>
-        {href && (
-          <ArrowUpRight
-            aria-hidden
-            className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-          />
+        <span
+          className="text-3xl font-semibold tracking-tight tabular-nums"
+          data-count={count}
+        >
+          {value}
+        </span>
+        {help && (
+          <span className="truncate text-xs text-muted-foreground">{help}</span>
         )}
       </span>
-      <span className="text-3xl font-semibold tracking-tight tabular-nums" data-count={count}>
-        {value}
-      </span>
-      {help && <span className="truncate text-xs text-muted-foreground">{help}</span>}
     </>
   );
-  const className = "glass group flex min-w-0 flex-col gap-2 p-4";
+  const className = "glass flex min-w-0 items-start gap-3 p-4";
   return href ? (
     <Link
       href={href}
       data-reveal
-      className={cn(className, "outline-none focus-visible:ring-3 focus-visible:ring-ring/50")}
+      className={cn(
+        className,
+        "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+      )}
     >
       {body}
     </Link>
@@ -354,7 +495,13 @@ function Kpi({
 }
 
 // Admin boleh buka butiran tempahan (FR3.5)
-function BookingLink({ row, children }: { row: DashboardBookingRow; children: ReactNode }) {
+function BookingLink({
+  row,
+  children,
+}: {
+  row: DashboardBookingRow;
+  children: ReactNode;
+}) {
   return (
     <Link
       href={`/bookings/${row.id}`}
@@ -365,12 +512,13 @@ function BookingLink({ row, children }: { row: DashboardBookingRow; children: Re
   );
 }
 
-function ResourceGrid({ isEmpty, emptyText, children }: { isEmpty: boolean; emptyText: string; children: ReactNode }) {
-  if (isEmpty) return <p className="text-sm text-muted-foreground">{emptyText}</p>;
-  return <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">{children}</ul>;
-}
-
-function EmptyLine({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+function EmptyLine({
+  icon: Icon,
+  children,
+}: {
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
   return (
     <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
       <Icon aria-hidden className="size-4 shrink-0" />
