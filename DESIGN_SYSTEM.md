@@ -138,7 +138,7 @@ Jangan tukar warna status ikut suka. Warna yang sama mesti muncul di kalendar, M
 - Grid masa 08:00 hingga 17:00 (PRD v2.22). Garis merah untuk masa semasa. Masa lepas dikelabukan 40 peratus.
 - Blok tempahan: radius 8px, padding 8px, tajuk 13px semibold, masa 12px.
 - Staff: blok orang lain tunjuk Reserved sahaja, tiada nama dan tajuk, klik tunjuk pilihan Join Waiting List.
-- Staff: blok sendiri diserlahkan dengan garis tebal dan label My Booking.
+- Staff: blok sendiri berlatar primary pejal dengan teks putih (Dark Mode: primary cerah, teks gelap) dan ikon orang di sebelah kod bilik, supaya jelas berbeza daripada tempahan orang lain yang kekal berlatar status lembut. Status tempahan sendiri kekal pada garis kiri warna Seksyen 6, dipisahkan dari latar biru oleh jalur warna surface. Paparan Month: tempahan sendiri dipapar sebagai pil primary dengan titik status bercincin putih. Legenda "Tempahan Saya" guna gaya yang sama. Diluluskan pemilik projek 2 Januari 2027.
 - Admin: blok tunjuk tajuk + peminta + resource.
 - Slot kosong akan datang: hover tunjuk latar primary-soft + kursor pointer. Klik buka borang dengan tarikh dan masa dah isi.
 - Mobile 360px: Day view sahaja, satu lajur, blok penuh lebar.

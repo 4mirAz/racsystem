@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -22,7 +23,7 @@ import {
   minutesToTimeLabel,
   toLocalMinutes,
 } from "@/lib/datetime";
-import { MAINTENANCE_BLOCK_CLASS, STATUS_BLOCK_CLASSES } from "@/lib/status-styles";
+import { MAINTENANCE_BLOCK_CLASS, OWN_BLOCK_CLASS, STATUS_BLOCK_CLASSES, STATUS_BORDER_CLASSES } from "@/lib/status-styles";
 import type { CalendarEvent, ResourceRef } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -270,6 +271,7 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
         const statusText = event.isMaintenance ? t("calendar.maintenance") : t(`status.${event.status}`);
         const target = targetOf(event);
         const ariaLabel = t("calendar.eventLabel", { label, time: timeText, status: statusText });
+        const isOwn = event.isMine && !event.isMaintenance;
 
         return (
           <Popover key={`${event.key}-${day}`}>
@@ -277,13 +279,16 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
               render={
                 <button
                   type="button"
-                  aria-label={target.popoverLabel ? `${target.popoverLabel}, ${ariaLabel}` : ariaLabel}
+                  aria-label={[target.popoverLabel, isOwn ? t("calendar.myBooking") : null, ariaLabel].filter(Boolean).join(", ")}
                   className={cn(
                     "absolute z-10 flex flex-col overflow-hidden rounded-lg border-l-4 py-1 text-left text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     // Lajur sempit (beberapa tempahan serentak): padding kecil supaya kod bilik tidak terpotong
                     laneCount > 1 ? "px-1" : "px-2",
-                    event.isMaintenance ? MAINTENANCE_BLOCK_CLASS : STATUS_BLOCK_CLASSES[event.status],
-                    event.isMine && "ring-2 ring-primary",
+                    event.isMaintenance
+                      ? MAINTENANCE_BLOCK_CLASS
+                      : isOwn
+                        ? cn(OWN_BLOCK_CLASS, STATUS_BORDER_CLASSES[event.status])
+                        : STATUS_BLOCK_CLASSES[event.status],
                     isPast && "opacity-60",
                   )}
                   style={{
@@ -296,15 +301,14 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
               }
             >
               {/* shrink-0: baris tidak dimampatkan dalam blok rendah; lebihan dipotong oleh overflow-hidden */}
-              {target.blockLabel && <span className="shrink-0 truncate text-[11px] font-semibold tabular-nums">{target.blockLabel}</span>}
-              {/* Blok rendah: cincin primary sudah menandakan tempahan sendiri, jadi ruang diberi kepada tajuk */}
-              {event.isMine && heightPx >= 80 && (
-                <span className="shrink-0 truncate text-[11px] font-medium text-primary dark:text-foreground">
-                  {t("calendar.myBooking")}
+              {(target.blockLabel || isOwn) && (
+                <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold tabular-nums">
+                  {isOwn && <UserRound className="size-3 shrink-0" aria-hidden />}
+                  <span className="truncate">{target.blockLabel ?? t("calendar.myBooking")}</span>
                 </span>
               )}
               <span className="shrink-0 truncate text-[13px] leading-tight font-semibold">{label}</span>
-              <span className="shrink-0 truncate text-xs text-muted-foreground">{timeText}</span>
+              <span className={cn("shrink-0 truncate text-xs", isOwn ? "text-primary-foreground/85" : "text-muted-foreground")}>{timeText}</span>
               {heightPx >= 80 && !event.isMaintenance && (
                 <span className="shrink-0 truncate text-xs">
                   {statusText}

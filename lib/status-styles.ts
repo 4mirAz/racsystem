@@ -22,6 +22,14 @@ export const STATUS_BLOCK_CLASSES: Record<ActiveBookingStatus, string> = {
   approved: "border-l-status-approved bg-status-approved/15",
 };
 
+// Tempahan sendiri Staff (diluluskan pemilik 2 Jan 2027, DESIGN_SYSTEM Seksyen 7): latar primary pejal, teks putih.
+// Status kekal pada garis kiri warna Seksyen 6; jalur warna surface memisahkan garis status daripada latar biru.
+export const OWN_BLOCK_CLASS = "bg-primary text-primary-foreground shadow-[inset_3px_0_0_0_var(--surface)]";
+export const STATUS_BORDER_CLASSES: Record<ActiveBookingStatus, string> = {
+  pending: "border-l-status-pending",
+  approved: "border-l-status-approved",
+};
+
 // Titik kecil untuk paparan Month
 export const STATUS_DOT_CLASSES: Record<ActiveBookingStatus, string> = {
   pending: "bg-status-pending",

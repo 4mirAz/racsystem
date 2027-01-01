@@ -67,8 +67,22 @@ export function MonthGrid({ days, monthKey, today, events, scope, rooms }: Month
                   {format.dateTime(display, { day: "numeric" })}
                 </span>
                 {dayEvents.slice(0, MAX_EVENTS_PER_DAY).map((event) => (
-                  <span key={event.key} className="flex min-w-0 items-center gap-1 text-xs">
-                    <span className={cn("size-2 shrink-0 rounded-full", event.isMaintenance ? MAINTENANCE_DOT_CLASS : STATUS_DOT_CLASSES[event.status])} aria-hidden />
+                  <span
+                    key={event.key}
+                    className={cn(
+                      "flex min-w-0 items-center gap-1 text-xs",
+                      // Tempahan sendiri: pil primary pejal, titik status dengan cincin putih (DESIGN_SYSTEM Seksyen 7)
+                      event.isMine && !event.isMaintenance && "-mx-1 rounded-md bg-primary px-1 py-0.5 text-primary-foreground",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "size-2 shrink-0 rounded-full",
+                        event.isMaintenance ? MAINTENANCE_DOT_CLASS : STATUS_DOT_CLASSES[event.status],
+                        event.isMine && !event.isMaintenance && "ring-1 ring-primary-foreground",
+                      )}
+                      aria-hidden
+                    />
                     <span className="hidden shrink-0 tabular-nums md:inline">
                       {formatTime(format, new Date(event.startAt))}
                     </span>
