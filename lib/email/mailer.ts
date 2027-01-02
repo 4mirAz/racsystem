@@ -54,15 +54,20 @@ function getTransport(config: EmailConfig): Transporter {
   return globalState[TRANSPORT_KEY];
 }
 
-// Pulang false jika SMTP belum disetkan atau penghantaran gagal. Tidak pernah throw,
+// Pulang false jika SMTP belum disetkan atau penghantaran gagal (true juga bila emel demo sengaja dilangkau). Tidak pernah throw,
 // supaya kegagalan emel tidak membatalkan tindakan pengguna.
 export async function sendEmail(message: EmailMessage): Promise<boolean> {
   const config = readConfig();
   if (!config) return false;
 
-  // Mod ujian: akaun demo @rac.gov.my bukan peti emel sebenar, jadi hala ke satu peti ujian.
+  // PRD v2.33: akaun demo *.demo@rac.gov.my bukan peti emel sebenar, jadi emelnya dihala ke
+  // EMAIL_TEST_INBOX. Pengguna lain sentiasa terima emel di alamat sebenar.
   // Penerima asal ditulis dalam badan emel (bukan dalam log).
-  const redirected = config.testInbox !== null;
+  const redirected = isDemoRecipient(message.to);
+  if (redirected && config.testInbox === null) {
+    // Tiada peti ujian: jangan hantar ke alamat demo. Pulang true supaya outbox tidak cuba semula.
+    return true;
+  }
   const to = redirected ? config.testInbox! : message.to;
   const note = redirected ? `[TEST] To: ${message.to}\n\n` : "";
   const htmlNote = redirected
@@ -84,6 +89,12 @@ export async function sendEmail(message: EmailMessage): Promise<boolean> {
     console.error("sendEmail failed", code);
     return false;
   }
+}
+
+const DEMO_EMAIL_SUFFIX = ".demo@rac.gov.my";
+
+export function isDemoRecipient(email: string): boolean {
+  return email.trim().toLowerCase().endsWith(DEMO_EMAIL_SUFFIX);
 }
 
 export function escapeHtml(value: string): string {

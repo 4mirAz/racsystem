@@ -2,7 +2,8 @@
 // Kata laluan tidak ditulis dalam kod: skrip simpan senarai akaun dalam DEMO_ACCOUNTS di .env.local,
 // dan /login papar senarai itu. Perlukan SUPABASE_SERVICE_ROLE_KEY dalam .env.local.
 //
-//   npm run dev:accounts create   cipta atau kemas kini 4 akaun + tempahan dummy, kata laluan baharu setiap kali
+//   npm run dev:accounts create   cipta atau kemas kini 4 akaun + tempahan dummy, kata laluan baharu setiap kali.
+//                                 Tempahan contoh yang sudah ada tidak digandakan atau dipadam.
 //   npm run dev:accounts reset    padam semua akaun dan data demo, kosongkan DEMO_ACCOUNTS
 
 import { randomBytes } from "node:crypto";
@@ -63,16 +64,6 @@ async function create() {
   writeDemoAccounts(JSON.stringify(demoAccounts));
   console.log(`Kata laluan disimpan dalam DEMO_ACCOUNTS di ${ENV_FILE}. Restart Buka-Sistem.bat untuk papar di /login.`);
 
-  const testIds = Object.values(ids);
-  const { count } = await supabase
-    .from("reservations")
-    .select("id", { count: "exact", head: true })
-    .in("requester_id", testIds);
-  if (count) {
-    console.log(`Tempahan dummy sudah ada (${count}). Guna reset untuk mula semula.`);
-    return;
-  }
-
   await seedBookings(ids);
 }
 
@@ -90,10 +81,24 @@ async function seedBookings(ids) {
     ["staf1", "Bengkel Perancangan Strategik", 3, "09:00", "13:00", "BM-08", [], "rejected"],
     ["staf2", "Sesi Temu Duga", 2, "10:00", "12:00", "BM-04", [], "cancelled"],
     ["staf1", "Mesyuarat Jawatankuasa Keselamatan", -2, "14:00", "15:30", "BM-02", [], "completed"],
-    ["staf2", "Rakaman Video Korporat", -1, "09:00", "12:00", null, [["Kamera", 1]], "overdue"],
+    ["staf2", "Rakaman Video Korporat", -1, "09:00", "12:00", null, [["Camera", 1]], "overdue"],
   ];
 
+  // Tempahan contoh yang sudah ada (peminta + tajuk) dilangkau: create kali kedua tidak menggandakan
+  // atau memadam tempahan, dan create yang terhenti separuh jalan boleh disambung semula.
+  const { data: existingRows, error: existingError } = await supabase
+    .from("reservations")
+    .select("requester_id, title")
+    .in("requester_id", Object.values(ids));
+  check(existingError, "baca tempahan sedia ada");
+  const existing = new Set((existingRows ?? []).map((row) => `${row.requester_id}|${row.title}`));
+  let skipped = 0;
+
   for (const [who, title, dayOffset, start, end, roomCode, items, outcome] of plan) {
+    if (existing.has(`${ids[who]}|${title}`)) {
+      skipped += 1;
+      continue;
+    }
     const date = malaysiaDate(dayOffset);
     const { data: reservation, error } = await supabase
       .from("reservations")
@@ -187,7 +192,16 @@ async function seedBookings(ids) {
     console.log(`Tempahan: ${reservation.reference_number} ${title} (${outcome})`);
   }
 
+  if (skipped) console.log(`Tempahan contoh sudah ada: ${skipped} dilangkau.`);
+
   // Waiting list: Staf Demo Dua tunggu slot BM-06 yang sudah diluluskan untuk Staf Demo Satu
+  const { count: waitingCount, error: waitingError } = await supabase
+    .from("waiting_list")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", ids.staf2)
+    .eq("desired_title", "Mesyuarat Penyelarasan");
+  check(waitingError, "baca waiting list");
+  if (waitingCount) return;
   const date = malaysiaDate(2);
   check(
     (

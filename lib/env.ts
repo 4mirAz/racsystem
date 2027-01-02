@@ -21,12 +21,24 @@ function requireValue(name: string, value: string | undefined): string {
   return value;
 }
 
-// Asas URL untuk pautan dalam emel (PRD v2.23). Production Vercel guna domain production sebenar,
+// Asas URL untuk pautan dalam emel (PRD v2.23, v2.33). Diambil dari pemboleh ubah persekitaran sahaja,
 // bukan header Host permintaan, supaya pautan reset tidak boleh dipalsukan.
+// Production Vercel: NEXT_PUBLIC_SITE_URL jika ia alamat sebenar (bukan localhost), jika tidak domain production Vercel.
 export function getSiteUrl(): string {
-  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (process.env.VERCEL_ENV === "production" && productionHost) {
-    return `https://${productionHost}`;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") || null;
+  if (process.env.VERCEL_ENV === "production") {
+    if (configured && !isLocalUrl(configured)) return configured;
+    const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    if (productionHost) return `https://${productionHost}`;
   }
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+  return configured ?? "http://localhost:3000";
+}
+
+function isLocalUrl(url: string): boolean {
+  try {
+    const { hostname } = new URL(url);
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+  } catch {
+    return true;
+  }
 }
