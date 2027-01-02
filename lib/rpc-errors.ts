@@ -6,6 +6,7 @@ const RPC_ERROR_KEYS: Record<string, MessageKey> = {
   RAC_NOT_ACTIVE: "booking.errors.resourceNotActive",
   RAC_PAST: "booking.errors.startPast",
   RAC_DURATION: "booking.errors.durationTooLong",
+  RAC_OUTSIDE_HOURS: "booking.errors.outsideHours",
   RAC_NOT_STAFF: "errors.noAccess",
   RAC_NOT_ADMIN: "errors.noAccess",
   RAC_NO_ACCESS: "errors.noAccess",

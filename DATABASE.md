@@ -339,7 +339,7 @@ Fail `20261209000200_workflow_functions.sql`. Semua security definer, semak pera
 
 Pembantu dalaman, tiada hak laksana untuk client: rac_notify, rac_release_reservation, rac_cancel_reservation.
 
-Ralat tambahan: RAC_NOT_ADMIN, RAC_NO_ACCESS, RAC_REASON_REQUIRED, RAC_ALREADY_DECIDED, RAC_NOT_CANCELLABLE, RAC_MUST_REQUEST, RAC_ALREADY_RETURNED, RAC_NOT_CLAIMABLE, RAC_NOT_IN_QUEUE.
+Ralat tambahan: RAC_NOT_ADMIN, RAC_NO_ACCESS, RAC_REASON_REQUIRED, RAC_ALREADY_DECIDED, RAC_NOT_CANCELLABLE, RAC_MUST_REQUEST, RAC_ALREADY_RETURNED, RAC_NOT_CLAIMABLE, RAC_NOT_IN_QUEUE, RAC_OUTSIDE_HOURS (masa di luar 08:00 hingga 17:00).
 
 ### Fungsi bantuan (Fasa 1)
 
@@ -353,7 +353,8 @@ Nota pelaksanaan:
 
 - generate_reference_number guna pg_advisory_xact_lock ikut tahun (waktu Asia/Kuala_Lumpur). Ia security definer supaya kiraan nampak semua tempahan.
 - check_room_conflict, check_equipment_available dan process_waiting_list ialah security definer supaya Staff boleh semak slot tanpa baca butiran tempahan orang lain. Fungsi ini pulangkan boolean, nombor atau id sahaja.
-- recalculate_reservation_status ialah security invoker. Hanya Admin lulus RLS update. Ia juga tukar return_status item equipment ke pending bila bahagian equipment diluluskan.
+- recalculate_reservation_status ialah security invoker dan hanya dipanggil oleh decide_section (security definer). Ia juga tukar return_status item equipment ke pending bila bahagian equipment diluluskan. Sejak `20270102000100_lock_direct_writes.sql`, client tiada hak laksana fungsi ini, process_waiting_list dan generate_reference_number.
+- rac_within_office_hours(p_start, p_end) (`20270102000100_lock_direct_writes.sql`): benar jika mula >= 08:00 dan tamat <= 17:00 pada hari yang sama, waktu Asia/Kuala_Lumpur. create_reservations dan update_reservation tolak dengan RAC_OUTSIDE_HOURS (FR6.1, v2.22).
 - process_waiting_list semak semula slot sebelum memaklumkan, dan tunggu jika masih ada entri notified yang belum tamat untuk slot bertindih.
 - Pegangan waiting list (BR10, fail `20261214000300_waitlist_hold.sql`): entri notified atau claimed yang belum tamat (expires_at > now()) memegang slotnya. check_room_conflict dan check_equipment_available kira pegangan orang lain sebagai sibuk (pemanggil sendiri dikecualikan), jadi create_reservations tolak tempahan orang lain dengan RAC_CONFLICT. list_holdings papar pegangan sebagai Reserved tanpa butiran.
 - set_user_active(p_user_id, p_active, p_reason) (PRD v2.20, fail `20261214000100_user_status.sql`): Admin sahaja, bukan akaun sendiri. Nyahaktif wajib sebab, batal tempahan pending / approved yang belum bermula melalui rac_cancel_reservation, tamatkan entri waiting list (left) dan serahkan giliran yang notified, tulis activity_logs user_deactivated. Aktif semula tulis user_reactivated.
@@ -378,19 +379,21 @@ RLS ON untuk semua table. Pola asas:
 
 - profiles: pengguna boleh baca profil sendiri. Admin boleh baca semua profil untuk papar nama peminta dan jabatan. Pengguna boleh kemas kini profil sendiri sahaja, kecuali role dan email yang tidak boleh diubah dari client.
 - rooms, equipments: semua pengguna login boleh baca yang status bukan inactive untuk katalog. Insert dan update (termasuk soft delete): rooms oleh room_admin, equipments oleh it_admin (v2.25).
-- reservations: peminta boleh baca tempahan sendiri. Admin boleh baca semua. Staff tidak boleh baca tempahan orang lain. Insert hanya pemilik. Update hanya melalui Server Action yang semak peranan.
-- approval_sections, reservation_items: ikut akses reservation induk. Staff hanya nampak item tempahan sendiri. Admin nampak semua.
-- waiting_list: pengguna boleh baca dan urus entri sendiri sahaja. Admin boleh baca untuk kiraan dashboard.
+- reservations: peminta boleh baca tempahan sendiri. Admin boleh baca semua. Staff tidak boleh baca tempahan orang lain. Tiada insert, update atau delete dari client: semua tulisan melalui fungsi database (create_reservations, update_reservation, cancel_booking, request_cancellation, admin_cancel, decide_section).
+- approval_sections, reservation_items: baca ikut akses reservation induk. Staff hanya nampak item tempahan sendiri. Admin nampak semua. Tiada tulisan dari client: keputusan melalui decide_section (ikut bahagian, v2.25), Confirm Return melalui confirm_return (it_admin sahaja).
+- waiting_list: pengguna boleh baca entri sendiri sahaja, Admin baca untuk kiraan dashboard. Tulisan melalui join_waiting_list dan waiting_list_action sahaja.
+- maintenance_schedules: tulisan melalui schedule_maintenance dan end_maintenance sahaja.
 - notifications: recipient sahaja boleh baca dan tandakan baca. Tiada orang lain boleh baca.
-- activity_logs: admin boleh baca semua. Staff boleh baca log tempahan sendiri sahaja jika perlu, jika tidak, admin sahaja.
+- activity_logs: Admin sahaja baca. Client hanya boleh insert log booking_conflict miliknya sendiri tanpa rujukan tempahan (actions/bookings.ts, untuk Booking Conflict Rate). Log lain ditulis oleh fungsi database.
 
 Semua polisi mesti guna auth.uid() dan semakan role dari profiles, bukan dari JWT sahaja.
 
 Tambahan pelaksanaan (Fasa 1):
 
 - anon tiada hak pada mana-mana table.
-- Hak lajur: profiles hanya full_name, department, position, phone, language, theme boleh dikemas kini oleh pengguna. notifications hanya is_read. waiting_list hanya status (left atau claimed) dan claimed_at.
-- Tiada delete dari client pada mana-mana table.
+- Hak lajur: profiles hanya full_name, department, position, phone, language, theme boleh dikemas kini oleh pengguna. notifications hanya is_read.
+- Tiada delete atau truncate dari client pada mana-mana table (`20270102000100_lock_direct_writes.sql`).
+- Hanya rooms dan equipments (Admin ikut bahagian), profiles dan notifications (lajur di atas) dan activity_logs (booking_conflict) boleh ditulis terus oleh client. service_role kekal hak penuh untuk skrip dev:accounts.
 - Kekangan database: BR2 (tempoh), BR3 (unique index satu bilik), BR8 (sebab tolak), refreshment_provider, satu entri aktif waiting list bagi setiap pengguna dan slot.
 - Fail SQL: supabase/migrations/ (skema, fungsi, RLS) dan supabase/seed.sql. Langkah pasang dalam supabase/SETUP.md.
 
