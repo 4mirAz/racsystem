@@ -16,6 +16,12 @@ const NO_ACCESS: ActionResult = { ok: false, errorKey: "errors.noAccess" };
 const INVALID: ActionResult = { ok: false, errorKey: "manageResources.errors.invalid" };
 const SAVED: ActionResult = { ok: true, data: undefined };
 
+// PRD v2.33: trigger database tolak nyahaktif / padam jika resource masih digunakan (RAC_RESOURCE_IN_USE:<bilangan>)
+function inUseResult(message: string | undefined): ActionResult | null {
+  const match = message?.match(/RAC_RESOURCE_IN_USE:(\d+)/);
+  return match ? { ok: false, errorKey: "manageResources.errors.inUse", errorValues: { count: Number(match[1]) } } : null;
+}
+
 // FR8.1 - FR8.3: tambah atau edit. Kod bilik baharu BM-XX ikut nombor terakhir.
 export async function saveResource(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
@@ -38,7 +44,8 @@ export async function saveResource(input: unknown): Promise<ActionResult> {
     };
     if (form.id) {
       const { data, error } = await supabase.from("rooms").update(fields).eq("id", form.id).select("id");
-      if (error || !data?.length) return INVALID;
+      if (error) return inUseResult(error.message) ?? INVALID;
+      if (!data?.length) return INVALID;
     } else {
       const { data: codes, error: codeError } = await supabase.from("rooms").select("code");
       if (codeError) return INVALID;
@@ -63,7 +70,8 @@ export async function saveResource(input: unknown): Promise<ActionResult> {
     const { data, error } = form.id
       ? await supabase.from("equipments").update(fields).eq("id", form.id).select("id")
       : await supabase.from("equipments").insert(fields).select("id");
-    if (error || !data?.length) return INVALID;
+    if (error) return inUseResult(error.message) ?? INVALID;
+    if (!data?.length) return INVALID;
   }
 
   revalidatePath("/", "layout");
@@ -84,7 +92,8 @@ export async function deactivateResource(input: unknown): Promise<ActionResult> 
     .update({ status: "inactive" })
     .eq("id", parsed.data.id)
     .select("id");
-  if (error || !data?.length) return { ok: false, errorKey: "errors.invalidInput" };
+  if (error) return inUseResult(error.message) ?? { ok: false, errorKey: "errors.invalidInput" };
+  if (!data?.length) return { ok: false, errorKey: "errors.invalidInput" };
   revalidatePath("/", "layout");
   return SAVED;
 }

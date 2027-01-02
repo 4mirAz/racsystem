@@ -11,6 +11,7 @@ const RPC_ERROR_KEYS: Record<string, MessageKey> = {
   RAC_NOT_ADMIN: "errors.noAccess",
   RAC_NO_ACCESS: "errors.noAccess",
   RAC_ALREADY_DECIDED: "approvals.errors.alreadyDecided",
+  RAC_EXPIRED: "approvals.errors.expired",
   RAC_NOT_CANCELLABLE: "bookingDetail.errors.notCancellable",
   RAC_MUST_REQUEST: "bookingDetail.errors.mustRequest",
   RAC_ALREADY_RETURNED: "approvals.errors.alreadyReturned",

@@ -98,7 +98,7 @@ export function CalendarView({
           {t("calendar.maintenance")}
         </span>
         {viewerRole === "staff" && (
-          <span className="inline-flex h-5 items-center gap-1 rounded-4xl bg-primary px-2 text-xs font-medium text-primary-foreground">
+          <span className="inline-flex h-5 items-center gap-1 rounded-4xl bg-primary-soft px-2 text-xs font-medium text-foreground">
             <UserRound className="size-3" aria-hidden />
             {t("calendar.myBooking")}
           </span>

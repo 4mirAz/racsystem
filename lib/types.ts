@@ -73,6 +73,7 @@ export type ApprovalSection = {
   decided_by: string | null;
   decided_at: string | null;
   rejection_reason: string | null;
+  auto_rejected: boolean; // PRD v2.33: ditolak sistem kerana tamat tanpa keputusan Admin
   created_at: string;
 };
 

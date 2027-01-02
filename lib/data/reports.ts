@@ -14,6 +14,7 @@ import {
   type ReportPeriod,
   trendMonths,
 } from "@/lib/report-period";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type { Reservation, ResourceRef, ResourceType } from "@/lib/types";
 
@@ -157,9 +158,10 @@ export async function getUsageReport(
   const decidedSections = (reservationIds: Set<string>) =>
     sections.filter(
       (section) =>
-        reservationIds.has(section.reservation_id) && section.decided_at !== null,
+        reservationIds.has(section.reservation_id) && section.decided_at !== null && !section.auto_rejected,
     );
-  // Purata (decided_at - created_at) bahagian yang sudah diputuskan, dalam jam
+  // Purata (decided_at - created_at) bahagian yang diputuskan Admin, dalam jam.
+  // Penolakan automatik (PRD v2.33) bukan keputusan Admin, jadi tidak dikira.
   const averageHours = (reservationIds: Set<string>) => {
     const decided = decidedSections(reservationIds);
     if (decided.length === 0) return null;
@@ -437,9 +439,15 @@ type ScheduleRow = z.infer<typeof scheduleSchema>;
 
 async function loadMaintenanceSchedules(): Promise<ScheduleRow[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("maintenance_schedules")
-    .select(Object.keys(scheduleSchema.shape).join(", "));
+  // Berperingkat 1,000 (had PostgREST), ikut id menaik
+  const { data, error } = await fetchAllRows((afterId, limit) => {
+    const query = supabase
+      .from("maintenance_schedules")
+      .select(["id", ...Object.keys(scheduleSchema.shape)].join(", "))
+      .order("id")
+      .limit(limit);
+    return afterId ? query.gt("id", afterId) : query;
+  });
   if (error) throw new Error(`Failed to load maintenance schedules: ${error.code}`);
   return z.array(scheduleSchema).parse(data);
 }

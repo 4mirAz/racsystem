@@ -63,6 +63,7 @@ const detailSchema = z.object({
       status: z.enum(APPROVAL_SECTION_STATUSES),
       decided_at: z.string().nullable(),
       rejection_reason: z.string().nullable(),
+      auto_rejected: z.boolean(),
       // Staff tidak boleh baca profil Admin (RLS), jadi nama pembuat keputusan null untuk Staff
       decider: z.object({ full_name: z.string() }).nullable(),
     }),
@@ -140,7 +141,7 @@ export async function getSupabaseBookingDetail(reservationId: string): Promise<B
       `id, reference_number, title, purpose, refreshment_provider, start_at, end_at, status, created_at, requester_id,
        cancel_reason, cancel_request_reason, cancel_requested_at, cancelled_at,
        requester:profiles!reservations_requester_id_fkey(full_name, department, position, phone),
-       approval_sections(id, section_type, status, decided_at, rejection_reason,
+       approval_sections(id, section_type, status, decided_at, rejection_reason, auto_rejected,
          decider:profiles!approval_sections_decided_by_fkey(full_name)),
        reservation_items(id, resource_type, room_id, equipment_id, quantity, return_status, returned_at, rooms(code, name), equipments(name))`,
     )
@@ -179,6 +180,7 @@ export async function getSupabaseBookingDetail(reservationId: string): Promise<B
         decidedByName: section.decider?.full_name ?? null,
         decidedAt: isoOrNull(section.decided_at),
         rejectionReason: section.rejection_reason,
+        autoRejected: section.auto_rejected,
         items: row.reservation_items
           .filter((item) => item.resource_type === section.section_type)
           .map((item) => ({

@@ -56,7 +56,7 @@ export function ActionDialog({
         setIsOpen(false);
         setText("");
       } else {
-        toast.error(t(result.errorKey));
+        toast.error(t(result.errorKey, result.errorValues));
       }
     });
   }

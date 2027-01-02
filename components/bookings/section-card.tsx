@@ -44,11 +44,12 @@ export async function SectionCard({ section, actions }: { section: BookingSectio
           ))}
         </ul>
 
-        {section.status === "rejected" && section.rejectionReason && (
+        {section.status === "rejected" && (section.autoRejected || section.rejectionReason) && (
           <Alert variant="destructive">
             <CircleAlert aria-hidden />
             <AlertTitle>{t("rejectionReason")}</AlertTitle>
-            <AlertDescription>{section.rejectionReason}</AlertDescription>
+            {/* PRD v2.33: sebab penolakan automatik ikut bahasa pengguna */}
+            <AlertDescription>{section.autoRejected ? t("autoRejectedReason") : section.rejectionReason}</AlertDescription>
           </Alert>
         )}
 

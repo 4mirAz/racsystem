@@ -7,4 +7,4 @@ export type MessageKey = MessageKeys<Messages, NestedKeyOf<Messages>>;
 // errorKey ialah kunci terjemahan supaya ralat dipapar ikut bahasa pengguna.
 export type ActionResult<T = void> =
   | { ok: true; data: T }
-  | { ok: false; errorKey: MessageKey };
+  | { ok: false; errorKey: MessageKey; errorValues?: Record<string, string | number> };

@@ -74,6 +74,7 @@ export type BookingSectionDetail = {
   decidedByName: string | null;
   decidedAt: string | null;
   rejectionReason: string | null;
+  autoRejected: boolean;
   items: {
     id: string;
     resourceId: string | null; // room_id atau equipment_id, untuk borang edit (PRD v2.24)
@@ -146,6 +147,7 @@ export function buildBookingDetail(reservation: Reservation, snapshot: Snapshot)
         decidedByName: section.decided_by ? profileSummary(section.decided_by, snapshot).name : null,
         decidedAt: section.decided_at,
         rejectionReason: section.rejection_reason,
+        autoRejected: section.auto_rejected,
         items: items
           .filter((item) => item.reservation_id === reservation.id && item.resource_type === section.section_type)
           .map((item) => ({

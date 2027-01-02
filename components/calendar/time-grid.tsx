@@ -308,7 +308,7 @@ function DayColumn({ day, isToday, now, events, slotLabelPrefix, onSlot, targetO
                 </span>
               )}
               <span className="shrink-0 truncate text-[13px] leading-tight font-semibold">{label}</span>
-              <span className={cn("shrink-0 truncate text-xs", isOwn ? "text-primary-foreground/85" : "text-muted-foreground")}>{timeText}</span>
+              <span className={cn("shrink-0 truncate text-xs", isOwn ? "text-foreground" : "text-muted-foreground")}>{timeText}</span>
               {heightPx >= 80 && !event.isMaintenance && (
                 <span className="shrink-0 truncate text-xs">
                   {statusText}

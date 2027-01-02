@@ -10,6 +10,7 @@ import {
   REFRESHMENT_PROVIDERS,
   WAITING_LIST_STATUSES,
 } from "@/lib/constants";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type {
   ActivityAction,
@@ -88,6 +89,7 @@ const sectionSchema = z.object({
   decided_by: z.string().nullable(),
   decided_at: optionalInstant,
   rejection_reason: z.string().nullable(),
+  auto_rejected: z.boolean(),
   created_at: instant,
 });
 
@@ -160,17 +162,21 @@ const profileSchema = z.object({
 
 async function loadSupabaseSnapshot(rooms: Room[], equipments: Equipment[]): Promise<Snapshot> {
   const supabase = await createClient();
+  // Semua baris, berperingkat 1,000 (had PostgREST), ikut id menaik
+  const all = (table: string, columns: string, actions?: readonly string[]) =>
+    fetchAllRows((afterId, limit) => {
+      let query = supabase.from(table).select(columns).order("id").limit(limit);
+      if (actions) query = query.in("action", [...actions]);
+      return afterId ? query.gt("id", afterId) : query;
+    });
   const [reservations, sections, items, waitingList, notifications, activityLogs, profiles] = await Promise.all([
-    supabase.from("reservations").select(Object.keys(reservationSchema.shape).join(", ")),
-    supabase.from("approval_sections").select(Object.keys(sectionSchema.shape).join(", ")),
-    supabase.from("reservation_items").select(Object.keys(itemSchema.shape).join(", ")),
-    supabase.from("waiting_list").select(Object.keys(waitingSchema.shape).join(", ")),
-    supabase.from("notifications").select(Object.keys(notificationSchema.shape).join(", ")),
-    supabase
-      .from("activity_logs")
-      .select(Object.keys(activitySchema.shape).join(", "))
-      .in("action", [...ACTIVITY_ACTIONS]),
-    supabase.from("profiles").select("id, full_name, department, position, phone"),
+    all("reservations", Object.keys(reservationSchema.shape).join(", ")),
+    all("approval_sections", Object.keys(sectionSchema.shape).join(", ")),
+    all("reservation_items", Object.keys(itemSchema.shape).join(", ")),
+    all("waiting_list", Object.keys(waitingSchema.shape).join(", ")),
+    all("notifications", Object.keys(notificationSchema.shape).join(", ")),
+    all("activity_logs", Object.keys(activitySchema.shape).join(", "), ACTIVITY_ACTIONS),
+    all("profiles", Object.keys(profileSchema.shape).join(", ")),
   ]);
   const failed = [reservations, sections, items, waitingList, notifications, activityLogs, profiles].find(
     (result) => result.error,

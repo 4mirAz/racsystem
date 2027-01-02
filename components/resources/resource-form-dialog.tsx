@@ -90,7 +90,7 @@ export function ResourceFormDialog(props: ResourceFormDialogProps) {
         toast.success(t("common.saved"));
         setIsOpen(false);
       } else {
-        toast.error(t(result.errorKey));
+        toast.error(t(result.errorKey, result.errorValues));
       }
     });
   }

@@ -22,9 +22,9 @@ export const STATUS_BLOCK_CLASSES: Record<ActiveBookingStatus, string> = {
   approved: "border-l-status-approved bg-status-approved/15",
 };
 
-// Tempahan sendiri Staff (diluluskan pemilik 2 Jan 2027, DESIGN_SYSTEM Seksyen 7): latar primary pejal, teks putih.
-// Status kekal pada garis kiri warna Seksyen 6; jalur warna surface memisahkan garis status daripada latar biru.
-export const OWN_BLOCK_CLASS = "bg-primary text-primary-foreground shadow-[inset_3px_0_0_0_var(--surface)]";
+// Tempahan sendiri Staff (PRD v2.33, DESIGN_SYSTEM Seksyen 7): latar biru lembut token primary-soft,
+// teks warna utama (kontras 14.6:1 cerah, 9.9:1 gelap). Status kekal pada garis kiri warna Seksyen 6.
+export const OWN_BLOCK_CLASS = "bg-primary-soft text-foreground";
 export const STATUS_BORDER_CLASSES: Record<ActiveBookingStatus, string> = {
   pending: "border-l-status-pending",
   approved: "border-l-status-approved",

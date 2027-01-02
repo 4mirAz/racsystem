@@ -384,7 +384,8 @@
       "mustRequest": "Kurang 24 jam sebelum mula. Sila hantar permohonan batal.",
       "reasonRequired": "Sebab wajib diisi."
     },
-    "refreshment": "Makan/Minum"
+    "refreshment": "Makan/Minum",
+    "autoRejectedReason": "Tamat masa tanpa keputusan Admin."
   },
   "resourcesPage": {
     "description": "Bilik mesyuarat dan peralatan IT yang boleh ditempah.",
@@ -467,7 +468,8 @@
     "errors": {
       "reasonRequired": "Sebab penolakan wajib diisi.",
       "alreadyDecided": "Bahagian ini sudah diputuskan.",
-      "alreadyReturned": "Item ini sudah dipulangkan."
+      "alreadyReturned": "Item ini sudah dipulangkan.",
+      "expired": "Tempahan ini sudah tamat masanya. Keputusan tidak lagi boleh dibuat."
     },
     "description": "Semua permintaan yang perlu tindakan anda. Yang paling mendesak di atas.",
     "filterLabel": "Jenis tindakan",
@@ -522,7 +524,8 @@
       "invalid": "Sila semak medan yang wajib.",
       "nameRequired": "Nama wajib diisi.",
       "positiveNumber": "Mesti nombor bulat lebih 0.",
-      "floorRange": "Aras 1 hingga 4."
+      "floorRange": "Aras 1 hingga 4.",
+      "inUse": "Tidak boleh dipadam atau dinyahaktifkan: {count} tempahan akan datang atau peralatan belum dipulangkan. Batalkan atau selesaikan tempahan itu dahulu."
     },
     "colNow": "Sekarang",
     "viewCalendar": "Lihat kalendar {name}"

@@ -146,14 +146,15 @@ Satu bahagian untuk bilik jika ada bilik, satu bahagian untuk equipment jika ada
 | reservation_id | uuid not null FK reservations.id | |
 | section_type | text not null | room atau equipment |
 | status | text not null default pending | pending, approved, rejected |
-| decided_by | uuid nullable FK profiles.id | Siapa buat keputusan |
+| decided_by | uuid nullable FK profiles.id | Siapa buat keputusan. Null jika auto_rejected |
 | decided_at | timestamptz nullable | Untuk Average Approval Time |
 | rejection_reason | text nullable | Wajib jika rejected, ikut BR8 |
 | decision_note | text nullable | Nota pilihan untuk approved |
+| auto_rejected | boolean not null default false | PRD v2.33: ditolak sistem kerana tempahan tamat tanpa keputusan Admin. Tidak dikira dalam Average Approval Time |
 | created_at | timestamptz default now() | |
 | updated_at | timestamptz default now() | |
 
-Constraint: unique(reservation_id, section_type). Satu tempahan tidak boleh ada dua section bilik.
+Constraint: unique(reservation_id, section_type). Satu tempahan tidak boleh ada dua section bilik. Bahagian diputuskan mesti ada decided_at, dan decided_by kecuali auto_rejected. auto_rejected hanya untuk status rejected tanpa decided_by (`20270102000200_data_integrity.sql`).
 
 ## 7. reservation_items
 
@@ -327,7 +328,7 @@ Fail `20261209000200_workflow_functions.sql`. Semua security definer, semak pera
 
 | Fungsi | Siapa | Peraturan |
 |---|---|---|
-| decide_section(p_section_id, p_decision, p_reason) | Admin | FR9.1, BR7, BR8. Tolak tanpa sebab: RAC_REASON_REQUIRED. Bahagian ditolak bebaskan slot kepada waiting list. Pulangkan status keseluruhan. |
+| decide_section(p_section_id, p_decision, p_reason) | Admin | FR9.1, BR7, BR8. Tolak tanpa sebab: RAC_REASON_REQUIRED. Tempahan yang sudah tamat: RAC_EXPIRED (PRD v2.33). Bahagian ditolak bebaskan slot kepada waiting list. Pulangkan status keseluruhan. |
 | cancel_booking(p_reservation_id, p_reason) | Staff pemilik | BR9: lebih 24 jam sebelum mula (PRD v2.27). Jika tidak: RAC_MUST_REQUEST. |
 | request_cancellation(p_reservation_id, p_reason) | Staff pemilik | BR9: sebab wajib, notifikasi cancel_request kepada semua Admin. |
 | admin_cancel(p_reservation_id, p_reason) | Admin Bilik jika ada bilik, Admin IT jika ada equipment (v2.25) | FR9.2: sahkan permohonan atau batal tempahan aktif. Sebab ambil dari permohonan jika kosong. |
@@ -335,11 +336,11 @@ Fail `20261209000200_workflow_functions.sql`. Semua security definer, semak pera
 | join_waiting_list(p_start, p_end, p_resources) | Staff | FR5.1: satu entri bagi setiap resource, entri aktif sama tidak digandakan. |
 | waiting_list_action(p_entry_id, p_action) | Staff pemilik | FR5.4, FR5.5: claim (notified dan belum tamat) atau leave. Leave semasa notified: orang seterusnya dimaklumkan. |
 | my_waiting_list_positions() | Staff | Kedudukan FIFO entri sendiri tanpa dedahkan entri orang lain. |
-| run_maintenance() | Sesiapa yang login | Proses malas: notified lepas 2 jam jadi expired dan orang seterusnya dimaklumkan (BR10). Tempahan approved yang tamat tanpa peralatan belum pulang jadi completed (FR9.3, FR9.4). Dipanggil dari layout, paling kerap sekali seminit. |
+| run_maintenance() | Sesiapa yang login | Proses malas: notified lepas 2 jam jadi expired dan orang seterusnya dimaklumkan (BR10). Tempahan pending yang sudah tamat: bahagian pending ditolak automatik (auto_rejected, sebab "Tamat masa tanpa keputusan Admin", notifikasi booking_rejected), bahagian approved kekal, status dikira semula ikut BR7 (PRD v2.33). Tempahan approved yang tamat tanpa peralatan belum pulang jadi completed (FR9.3, FR9.4). Dipanggil dari layout, paling kerap sekali seminit. |
 
 Pembantu dalaman, tiada hak laksana untuk client: rac_notify, rac_release_reservation, rac_cancel_reservation.
 
-Ralat tambahan: RAC_NOT_ADMIN, RAC_NO_ACCESS, RAC_REASON_REQUIRED, RAC_ALREADY_DECIDED, RAC_NOT_CANCELLABLE, RAC_MUST_REQUEST, RAC_ALREADY_RETURNED, RAC_NOT_CLAIMABLE, RAC_NOT_IN_QUEUE, RAC_OUTSIDE_HOURS (masa di luar 08:00 hingga 17:00).
+Ralat tambahan: RAC_NOT_ADMIN, RAC_NO_ACCESS, RAC_REASON_REQUIRED, RAC_ALREADY_DECIDED, RAC_NOT_CANCELLABLE, RAC_MUST_REQUEST, RAC_ALREADY_RETURNED, RAC_NOT_CLAIMABLE, RAC_NOT_IN_QUEUE, RAC_OUTSIDE_HOURS (masa di luar 08:00 hingga 17:00), RAC_EXPIRED (keputusan selepas tempahan tamat), RAC_RESOURCE_IN_USE:<bilangan> (nyahaktif / padam resource yang masih digunakan).
 
 ### Fungsi bantuan (Fasa 1)
 
@@ -393,6 +394,7 @@ Tambahan pelaksanaan (Fasa 1):
 - anon tiada hak pada mana-mana table.
 - Hak lajur: profiles hanya full_name, department, position, phone, language, theme boleh dikemas kini oleh pengguna. notifications hanya is_read.
 - Tiada delete atau truncate dari client pada mana-mana table (`20270102000100_lock_direct_writes.sql`).
+- rooms / equipments (PRD v2.33, `20270102000200_data_integrity.sql`): trigger rac_block_resource_deactivation tolak tukar status ke inactive atau padam jika rac_resource_in_use(type, id) > 0, iaitu tempahan pending / approved yang belum tamat dengan bahagian jenis itu tidak ditolak, atau peralatan belum dipulangkan. Ralat RAC_RESOURCE_IN_USE:<bilangan>.
 - Hanya rooms dan equipments (Admin ikut bahagian), profiles dan notifications (lajur di atas) dan activity_logs (booking_conflict) boleh ditulis terus oleh client. service_role kekal hak penuh untuk skrip dev:accounts.
 - Kekangan database: BR2 (tempoh), BR3 (unique index satu bilik), BR8 (sebab tolak), refreshment_provider, satu entri aktif waiting list bagi setiap pengguna dan slot.
 - Fail SQL: supabase/migrations/ (skema, fungsi, RLS) dan supabase/seed.sql. Langkah pasang dalam supabase/SETUP.md.

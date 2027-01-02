@@ -384,7 +384,8 @@
       "mustRequest": "Less than 24 hours before start. Please send a cancellation request.",
       "reasonRequired": "A reason is required."
     },
-    "refreshment": "Food and drinks"
+    "refreshment": "Food and drinks",
+    "autoRejectedReason": "Expired without an Admin decision."
   },
   "resourcesPage": {
     "description": "Meeting rooms and IT equipment you can book.",
@@ -467,7 +468,8 @@
     "errors": {
       "reasonRequired": "A rejection reason is required.",
       "alreadyDecided": "This section has already been decided.",
-      "alreadyReturned": "This item has already been returned."
+      "alreadyReturned": "This item has already been returned.",
+      "expired": "This booking has already ended. A decision can no longer be made."
     },
     "description": "Everything that needs your action. Most urgent first.",
     "filterLabel": "Action type",
@@ -522,7 +524,8 @@
       "invalid": "Please check the required fields.",
       "nameRequired": "Name is required.",
       "positiveNumber": "Must be a whole number above 0.",
-      "floorRange": "Floor 1 to 4."
+      "floorRange": "Floor 1 to 4.",
+      "inUse": "Cannot be deleted or deactivated: {count, plural, one {# upcoming booking or unreturned item} other {# upcoming bookings or unreturned items}}. Cancel or complete {count, plural, one {it} other {them}} first."
     },
     "colNow": "Now",
     "viewCalendar": "View calendar for {name}"
